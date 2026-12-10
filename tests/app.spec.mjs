@@ -131,7 +131,7 @@ test.describe('升重', () => {
 
     /* 標籤：當天用的重量 + 一個升重徽章，不能出現兩份重量 */
     const label = page.locator('[data-ex-weight="chest_press"]');
-    await expect(label).toContainText('36kg · 6-10');
+    await expect(label).toContainText('36kg · 6–10');
     await expect(label).toContainText('+2.5kg ▲');
     expect((await label.textContent()).match(/kg · /g)).toHaveLength(1);
 
@@ -516,7 +516,9 @@ test.describe('今日畫面：一次展開一個動作', () => {
     const line = await page.locator('#weekProgressBody').boundingBox();
     const workout = await page.locator('#dpWorkout').boundingBox();
     expect(line.y).toBeGreaterThan(strip.y);
-    expect(line.y).toBeLessThan(workout.y);
+    /* 手機是一欄：摘要在課表上面。寬螢幕是兩欄：摘要在左欄，課表在右欄 */
+    if(page.viewportSize().width < 840) expect(line.y).toBeLessThan(workout.y);
+    else expect(line.x).toBeLessThan(workout.x);
     expect(line.height).toBeLessThan(40);
   });
 });
@@ -538,19 +540,38 @@ test.describe('版面', () => {
     expect(grid.y).toBeLessThan(actions.y);
   });
 
-  test('文字大小會存起來，重新整理後仍然有效；並排的東西不會跑出畫面', async ({ page }) => {
+  test('文字大小只放大文字，最大兩倍，會存起來；並排的東西不會跑出畫面', async ({ page }) => {
     await open(page);
+    const sizes = () => page.evaluate(() => ({
+      text: parseFloat(getComputedStyle(document.querySelector('#dpMeta')).fontSize),
+      tab: parseFloat(getComputedStyle(document.querySelector('.tabbar-btn span')).fontSize),
+      icon: document.querySelector('#settingsBtn').getBoundingClientRect().width,
+      gutter: parseFloat(getComputedStyle(document.querySelector('#screenToday .screen-inner')).paddingLeft),
+    }));
+    const before = await sizes();
     await page.click('#settingsBtn');
-    await page.click('#settingsList [data-textsize="1.2"]');
-    expect(await stored(page, 'rcmeta_textsize')).toBe('1.2');
+    await page.click('#settingsList [data-textsize="2"]');
+    expect(await stored(page, 'rcmeta_textsize')).toBe('2');
     await page.keyboard.press('Escape');
     await page.reload();
-    expect(await page.evaluate(() => document.documentElement.style.zoom)).toBe('1.2');
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
-    for(const s of ['calendar', 'progress', 'weight', 'today']){
+    const after = await sizes();
+    expect(after.text).toBeCloseTo(before.text * 2, 0);
+    /* 分頁列、圖示按鈕、邊距都不跟著放大 */
+    expect(after.tab).toBe(before.tab);
+    expect(after.icon).toBe(before.icon);
+    expect(after.gutter).toBe(before.gutter);
+    expect(await page.evaluate(() => document.documentElement.style.zoom)).toBe('');
+    for(const s of ['today', 'calendar', 'progress', 'weight']){
       await page.click(`.tabbar-btn[data-screen="${s}"]`);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), s).toBe(true);
     }
+  });
+
+  test('舊版存的文字大小（整頁縮放 1.2）會對應到新的級距', async ({ page }) => {
+    await open(page, () => localStorage.setItem('rcmeta_textsize', '1.2'));
+    expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--ts'))).toBe('1.5');
+    await page.click('#settingsBtn');
+    await expect(page.locator('#settingsList [data-textsize="1.5"]')).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('設定：每次加重量收在可展開的區塊裡', async ({ page }) => {
@@ -559,6 +580,123 @@ test.describe('版面', () => {
     await expect(page.locator('.increment-input').first()).toBeHidden();
     await page.click('.settings-more summary');
     await expect(page.locator('.increment-input').first()).toBeVisible();
+  });
+});
+
+
+test.describe('無障礙', () => {
+  /* 可點的東西至少 48×48（可點範圍可以用 ::after 往外延伸） */
+  const tooSmall = (page, scope) => page.evaluate(scope => {
+    const out = [];
+    document.querySelectorAll('button, a[href], input:not([type=file]), summary, [role=button], [role=radio], [role=switch]').forEach(el => {
+      if(scope && !el.closest(scope)) return;
+      const r = el.getBoundingClientRect();
+      if(!r.width || !r.height || getComputedStyle(el).visibility === 'hidden' || el.closest('[hidden]')) return;
+      const a = getComputedStyle(el, '::after'); let w = r.width, h = r.height;
+      if(a.content !== 'none' && a.position === 'absolute'){ const g = k => Math.min(0, parseFloat(a[k]) || 0); w -= g('left') + g('right'); h = Math.max(h, parseFloat(a.height) || 0) - g('top') - g('bottom'); }
+      if(w < 47.5 || h < 47.5) out.push(`${el.id || el.className || el.tagName} ${Math.round(w)}x${Math.round(h)}`);
+    });
+    return [...new Set(out)];
+  }, scope);
+
+  test('每個畫面的觸控目標都夠大', async ({ page }, info) => {
+    test.skip(info.project.name !== 'iphone', '以手機尺寸為準');
+    await page.route(/unpkg\.com/, r => r.fulfill({ contentType:'text/css', body:'.ph{display:inline-block;width:1em;height:1em}' }));
+    await open(page);
+    expect(await tooSmall(page, '#screenToday'), 'today').toEqual([]);
+    expect(await tooSmall(page, '.app-bar'), 'app bar').toEqual([]);
+    await page.click('#condCard .cond-open');
+    await page.click('#condCard [data-cond="s"][data-v="2"]');
+    expect(await tooSmall(page, '#condCard'), 'check-in').toEqual([]);
+    for(const s of ['calendar', 'progress', 'weight']){
+      await page.click(`.tabbar-btn[data-screen="${s}"]`);
+      expect(await tooSmall(page, '.screen.is-active'), s).toEqual([]);
+    }
+    await page.click('#settingsBtn');
+    await page.click('.settings-more summary');
+    expect(await tooSmall(page, '#settingsModal'), 'settings').toEqual([]);
+  });
+
+  test('彈窗開著時背景不可操作；關掉後恢復', async ({ page }) => {
+    await open(page);
+    expect(await page.evaluate(() => document.querySelector('.app-main').inert)).toBe(false);
+    await page.click('#settingsBtn');
+    await expect.poll(() => page.evaluate(() => document.querySelector('.app-main').inert)).toBe(true);
+    await expect(page.locator('#settingsCloseBtn')).toHaveAttribute('aria-label', '關閉');
+    await page.keyboard.press('Escape');
+    await expect.poll(() => page.evaluate(() => document.querySelector('.tabbar').inert)).toBe(false);
+  });
+
+  test('視窗關閉後焦點回到打開它的按鈕；關著的視窗 Tab 不會走進去', async ({ page }) => {
+    await open(page);
+    const active = () => page.evaluate(() => document.activeElement && document.activeElement.id);
+    for(const [trigger, inside] of [['#settingsBtn', '#settingsModal'], ['#searchOpenBtn', '#searchDrawer']]){
+      await page.focus(trigger);
+      await page.keyboard.press('Enter');
+      await expect.poll(() => page.evaluate(s => !!document.activeElement.closest(s), inside)).toBe(true);
+      await page.keyboard.press('Escape');
+      await expect.poll(active).toBe(trigger.slice(1));
+    }
+    /* 從設定打開課表：關掉課表後回到最初的設定按鈕 */
+    await page.click('#settingsBtn');
+    await page.click('#planEditBtn');
+    await expect(page.locator('#planModal')).toHaveClass(/show/);
+    await page.keyboard.press('Escape');
+    await expect.poll(active).toBe('settingsBtn');
+    /* 全部關著的時候，一路 Tab 都不會落在視窗裡 */
+    for(let i = 0; i < 40; i++){
+      await page.keyboard.press('Tab');
+      expect(await page.evaluate(() => !!document.activeElement.closest('.modal, #searchDrawer')), 'tab ' + i).toBe(false);
+    }
+  });
+
+  test('Escape 一次只關最上面一層', async ({ page }) => {
+    await open(page);
+    await page.click('.tabbar-btn[data-screen="calendar"]');
+    await page.click('#exportCalBtn');
+    await expect(page.locator('#exportCalModal')).toHaveClass(/show/);
+    await page.evaluate(() => document.getElementById('settingsModal').classList.add('show'));
+    await page.keyboard.press('Escape');
+    const open2 = await page.evaluate(() => [...document.querySelectorAll('.modal.show')].map(m => m.id));
+    expect(open2.length).toBe(1);
+  });
+
+  test('分頁列：手機在底部，600 以上移到左側，方向鍵可以切換', async ({ page }, info) => {
+    await open(page);
+    const nav = await page.locator('.tabbar').boundingBox();
+    const vp = page.viewportSize();
+    if(vp.width >= 600){
+      expect(nav.height).toBeGreaterThan(nav.width);
+      expect(nav.x).toBeLessThan(40);
+      /* 在畫面左邊，DOM 裡也排在內容前面 */
+      expect(await page.evaluate(() => !!(document.querySelector('.tabbar').compareDocumentPosition(document.querySelector('.app-main')) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+    }else{
+      expect(nav.width).toBeGreaterThan(nav.height);
+      expect(nav.y).toBeGreaterThan(vp.height / 2);
+    }
+    await page.focus('#tab-today');
+    await page.keyboard.press(vp.width >= 600 ? 'ArrowDown' : 'ArrowRight');
+    await expect(page.locator('#tab-calendar')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#screenCalendar')).toBeVisible();
+  });
+
+  test('每個畫面只有一個 h1，區塊標題是 h2 層級', async ({ page }) => {
+    await open(page);
+    for(const s of ['today', 'calendar', 'progress', 'weight']){
+      await page.click(`.tabbar-btn[data-screen="${s}"]`);
+      expect(await page.locator('.screen.is-active h1').count(), s).toBe(1);
+      expect(await page.locator('.screen.is-active [role=heading][aria-level="2"]').count(), s).toBeGreaterThan(0);
+      await expect(page.locator(`#tab-${s}`)).toHaveAttribute('aria-controls', /^screen/);
+    }
+  });
+
+  test('寬螢幕：今日分成兩欄，課表在右邊', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', '只在桌面尺寸檢查');
+    await open(page);
+    const title = await page.locator('#dpTitle').boundingBox();
+    const workout = await page.locator('#dpWorkout').boundingBox();
+    expect(workout.x).toBeGreaterThan(title.x + 200);
+    expect(Math.abs(workout.y - title.y)).toBeLessThan(120);
   });
 });
 
