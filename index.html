@@ -295,7 +295,7 @@
     '合式胸部推舉機':'Chest press machine', '肩胛夾緊':'Squeeze your shoulder blades',
     '蝴蝶機':'Pec fly machine', '三頭肌推舉機':'Triceps press machine',
     '散式高拉訓練機':'Lat pulldown machine', '握窄，上背厚度':'Narrow grip, for upper-back thickness', '握寬，背闊':'Wide grip, for lat width',
-    '腹部訓練機':'Ab crunch machine', '大腿推蹬訓練機':'Leg press machine', '同機順便補小腿，不另記一個動作':'Do calf presses on the same machine; no separate entry',
+    '腹部訓練機':'Ab crunch machine', '大腿推蹬訓練機':'Leg press machine',
     '二頭肌彎舉訓練機':'Biceps curl machine', '下背訓練機':'Back extension machine',
     '小腿推蹬':'Calf press', '後三角訓練機':'Rear delt machine',
     /* 今日狀況 */
@@ -3897,15 +3897,15 @@ const SCHEMA_VERSION = 3;
    ══════════════════════════════════════════════ */
 const LEGACY_WORKOUTS = {
   A: [
-    { id:'chest_press',         name:'合式胸部推舉機',   sets:4, reps:'6-10',  kg:36, note:'肩胛夾緊' },
+    { id:'chest_press',         name:'合式胸部推舉機',   sets:4, reps:'6-10',  kg:36, note:'' },
     { id:'pec_fly',             name:'蝴蝶機',           sets:3, reps:'10-15', kg:36, note:'' },
     { id:'triceps_press',       name:'三頭肌推舉機',     sets:3, reps:'8-12',  kg:43, note:'' },
-    { id:'lat_pulldown_narrow', name:'散式高拉訓練機',   sets:3, reps:'8-12',  kg:36, note:'握窄，上背厚度' },
+    { id:'lat_pulldown_narrow', name:'散式高拉訓練機',   sets:3, reps:'8-12',  kg:36, note:'' },
     { id:'ab_machine',          name:'腹部訓練機',       sets:3, reps:'12-15', kg:63, note:'' },
   ],
   B: [
-  { id:'leg_press',           name:'大腿推蹬訓練機',   sets:4, reps:'6-10',  kg:60, note:'同機順便補小腿，不另記一個動作' },
-  { id:'lat_pulldown_wide',   name:'散式高拉訓練機',   sets:4, reps:'6-10',  kg:36, note:'握寬，背闊' },
+  { id:'leg_press',           name:'大腿推蹬訓練機',   sets:4, reps:'6-10',  kg:60, note:'' },
+  { id:'lat_pulldown_wide',   name:'散式高拉訓練機',   sets:4, reps:'6-10',  kg:36, note:'' },
   { id:'bicep_curl',          name:'二頭肌彎舉訓練機', sets:3, reps:'8-12',  kg:36, note:'' },
   { id:'lower_back',          name:'下背訓練機',       sets:2, reps:'12',    kg:63, note:'' },
 ]
@@ -4344,7 +4344,9 @@ function applyPlan(p){
       sets:Math.max(1, Math.min(10, parseInt(e.sets, 10) || 3)),
       reps:String(e.reps || '8-12'),
       kg:Number(e.kg) || 0,
-      note:e.note || '',
+      /* 動作底下的說明文字（握法、姿勢提示）全部不顯示了；
+         已存在 recomp_plan 裡的舊備註不刪，只是不讀 */
+      note:'',
     }));
     WORKOUT_NAMES[code] = p.workouts[code].name || code;
   });
@@ -7633,14 +7635,14 @@ const TEMPLATES = {
     title:'全身入門', days:3, blurb:'每週 3 天 · 兩套全身課表輪替 · 第一次重訓從這裡開始',
     plan: () => ({ cycle:['A','休','B','休','A','休','休','B','休','A','休','B','休','休'], workouts:{
       A:{ name:'全身・臥推', exercises:[
-        E('squat','槓鈴深蹲',3,'5',20,'膝蓋與腳尖同方向'),
-        E('bench_press','槓鈴臥推',3,'5',20,'肩胛後收下壓'),
-        E('barbell_row','槓鈴划船',3,'5',20,''),
+        E('squat','槓鈴深蹲',3,'5',20),
+        E('bench_press','槓鈴臥推',3,'5',20),
+        E('barbell_row','槓鈴划船',3,'5',20),
       ]},
       B:{ name:'全身・肩推', exercises:[
-        E('squat','槓鈴深蹲',3,'5',20,'膝蓋與腳尖同方向'),
-        E('overhead_press','站姿肩推',3,'5',15,'核心收緊不後仰'),
-        E('deadlift','硬舉',1,'5',40,'背打直，槓貼腿'),
+        E('squat','槓鈴深蹲',3,'5',20),
+        E('overhead_press','站姿肩推',3,'5',15),
+        E('deadlift','硬舉',1,'5',40),
       ]},
     }}),
   },
@@ -7648,18 +7650,18 @@ const TEMPLATES = {
     title:'上下半身', days:4, blurb:'每週 4 天 · 上半身 / 下半身輪替 · 有一點基礎之後最穩的選擇',
     plan: () => ({ cycle:['A','B','休','A','B','休','休'], workouts:{
       A:{ name:'上半身', exercises:[
-        E('bench_press','槓鈴臥推',4,'6-8',30,''),
-        E('lat_pulldown','滑輪下拉',4,'8-10',30,''),
-        E('db_shoulder_press','啞鈴肩推',3,'8-12',10,''),
-        E('seated_row','坐姿划船',3,'10-12',30,''),
-        E('db_curl','啞鈴彎舉',2,'12',8,''),
+        E('bench_press','槓鈴臥推',4,'6-8',30),
+        E('lat_pulldown','滑輪下拉',4,'8-10',30),
+        E('db_shoulder_press','啞鈴肩推',3,'8-12',10),
+        E('seated_row','坐姿划船',3,'10-12',30),
+        E('db_curl','啞鈴彎舉',2,'12',8),
       ]},
       B:{ name:'下半身', exercises:[
-        E('squat','槓鈴深蹲',4,'6-8',40,''),
-        E('romanian_deadlift','羅馬尼亞硬舉',3,'8-10',40,''),
-        E('leg_press','腿推機',3,'10-12',60,''),
-        E('leg_curl','腿後勾',3,'12',20,''),
-        E('calf_raise','提踵',3,'15',30,''),
+        E('squat','槓鈴深蹲',4,'6-8',40),
+        E('romanian_deadlift','羅馬尼亞硬舉',3,'8-10',40),
+        E('leg_press','腿推機',3,'10-12',60),
+        E('leg_curl','腿後勾',3,'12',20),
+        E('calf_raise','提踵',3,'15',30),
       ]},
     }}),
   },
@@ -7667,25 +7669,25 @@ const TEMPLATES = {
     title:'推拉腿', days:6, blurb:'每週 6 天 · 推 / 拉 / 腿各練兩次 · 訓練量最大',
     plan: () => ({ cycle:['A','B','C','A','B','C','休'], workouts:{
       A:{ name:'推', exercises:[
-        E('bench_press','槓鈴臥推',4,'6-8',30,''),
-        E('incline_db_press','上斜啞鈴臥推',3,'8-12',12,''),
-        E('overhead_press','站姿肩推',3,'8-10',20,''),
-        E('lateral_raise','側平舉',3,'12-15',5,''),
-        E('triceps_pushdown','三頭下壓',3,'10-12',15,''),
+        E('bench_press','槓鈴臥推',4,'6-8',30),
+        E('incline_db_press','上斜啞鈴臥推',3,'8-12',12),
+        E('overhead_press','站姿肩推',3,'8-10',20),
+        E('lateral_raise','側平舉',3,'12-15',5),
+        E('triceps_pushdown','三頭下壓',3,'10-12',15),
       ]},
       B:{ name:'拉', exercises:[
-        E('deadlift','硬舉',3,'5',50,''),
-        E('lat_pulldown','滑輪下拉',3,'8-10',35,''),
-        E('barbell_row','槓鈴划船',3,'8-10',30,''),
-        E('face_pull','臉拉',3,'15',10,''),
-        E('db_curl','啞鈴彎舉',3,'10-12',8,''),
+        E('deadlift','硬舉',3,'5',50),
+        E('lat_pulldown','滑輪下拉',3,'8-10',35),
+        E('barbell_row','槓鈴划船',3,'8-10',30),
+        E('face_pull','臉拉',3,'15',10),
+        E('db_curl','啞鈴彎舉',3,'10-12',8),
       ]},
       C:{ name:'腿', exercises:[
-        E('squat','槓鈴深蹲',4,'6-8',40,''),
-        E('leg_press','腿推機',3,'10-12',60,''),
-        E('leg_curl','腿後勾',3,'12',20,''),
-        E('calf_raise','提踵',4,'12-15',30,''),
-        E('cable_crunch','繩索捲腹',3,'15',20,''),
+        E('squat','槓鈴深蹲',4,'6-8',40),
+        E('leg_press','腿推機',3,'10-12',60),
+        E('leg_curl','腿後勾',3,'12',20),
+        E('calf_raise','提踵',4,'12-15',30),
+        E('cable_crunch','繩索捲腹',3,'15',20),
       ]},
     }}),
   },
