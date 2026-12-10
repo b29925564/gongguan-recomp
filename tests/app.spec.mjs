@@ -496,7 +496,8 @@ test.describe('今日畫面：一次展開一個動作', () => {
     await expect(page.locator('[data-ex-mini="pec_fly"]')).toContainText('36kg');
     const sets = chestSets(page);
     for(let i = 0; i < 4; i++) await sets.nth(i).click();
-    await expect(openRows).toHaveAttribute('data-ex-row', 'pec_fly');     /* 自動展開下一個 */
+    await expect(openRows).toHaveAttribute('data-ex-row', 'chest_press');  /* 先不動：最後一組可能還要再點一下標「上限」 */
+    await expect(openRows).toHaveAttribute('data-ex-row', 'pec_fly');     /* 約一秒後自動展開下一個 */
     await expect(page.locator('[data-ex-mini="chest_press"] .mini-dot.is-done')).toHaveCount(4);
     await page.click('[data-ex-toggle="ab_machine"]');
     await expect(openRows).toHaveAttribute('data-ex-row', 'ab_machine');

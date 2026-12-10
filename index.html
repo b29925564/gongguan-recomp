@@ -2379,7 +2379,6 @@ body{
 .week-dot.is-rest .week-dot-mark{color:var(--concrete);font-weight:var(--fw-medium)}
 
 /* 匯出按鈕不必整塊反白，細框就夠 */
-#exportTrainCardBtn{margin-top:var(--s4)!important}
 
 
 /* ══════════════════════════════════════════════════════════════
@@ -3021,7 +3020,8 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
   font-size:var(--fs-small);font-weight:var(--fw-strong);
 }
 .cond-row{
-  width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:var(--s3);
+  width:100%;min-height:44px;margin:-10px 0;
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s3);
   padding:0;background:none;border:none;color:var(--ink);font-family:inherit;text-align:left;cursor:pointer;
   -webkit-tap-highlight-color:transparent;
 }
@@ -3098,7 +3098,7 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 #screenToday .ex-row.is-complete:not(.is-open) .ex-name{color:var(--concrete)}
 .ex-export{
   display:flex;align-items:center;justify-content:center;gap:var(--s2);
-  width:100%;min-height:44px;margin:0!important;padding:0;
+  width:100%;min-height:44px;margin:0;padding:0;
   background:none;border:none;color:var(--concrete);
   font-family:inherit;font-size:var(--fs-small);cursor:pointer;
 }
@@ -3133,8 +3133,11 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 }
 
 /* 上列、下列：內容從毛玻璃底下滑過去 */
+/* 上下列比其他玻璃更實：深色的內容滑過底下時，標籤仍要讀得清楚 */
+.tabbar-btn{color:color-mix(in srgb,var(--ink) 72%,var(--paper))}
+.tabbar-btn.is-active{color:var(--ink)}
 .app-bar,.tabbar{
-  background:var(--glass-strong);
+  background:color-mix(in srgb,var(--paper) 88%,transparent);
   -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
   border-color:var(--glass-edge);
 }
@@ -3144,18 +3147,19 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 .btn{
   background:var(--glass);border-color:var(--glass-edge);
   box-shadow:var(--glass-hi);
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
 }
 [data-theme="dark"] .btn{background:var(--glass);border-color:var(--glass-edge);box-shadow:var(--glass-hi)}
 .btn.btn-primary,[data-theme="dark"] .btn.btn-primary{
   background:var(--ink);border-color:var(--ink);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 4px 14px color-mix(in srgb,var(--ink) 22%,transparent);
 }
-.btn-quiet,#screenToday .day-nav .btn{box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.btn-quiet,#screenToday .day-nav .btn{box-shadow:none}
+.btn-quiet{background:none}
+.btn.btn-danger,[data-theme="dark"] .btn.btn-danger{border-color:var(--signal)}
 .btn-signal{border-radius:var(--r-ctl);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 .range-switch,.cond-seg{border-radius:var(--r-ctl);overflow:hidden;background:var(--glass);border-color:var(--glass-edge);box-shadow:var(--glass-hi)}
 .cond-seg button{background:none}
-.cond-chip,.search-chip{background:var(--glass);border-color:var(--glass-edge);box-shadow:var(--glass-hi);border-radius:var(--r-pill)}
+.cond-chip,.search-chip:not(.active),[data-theme="dark"] .search-chip:not(.active){background:var(--glass);border-color:var(--glass-edge);box-shadow:var(--glass-hi);border-radius:var(--r-pill)}
 .cond-chip[aria-pressed="true"]{box-shadow:none}
 
 /* 打勾按鈕、日期列、動作小方塊 */
@@ -3167,7 +3171,7 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 .sb-seg{border-radius:3px}
 .progress-track,.progress-fill{border-radius:var(--r-pill)}
 .rest-next,.ob-cta{border-radius:var(--r-sheet)}
-.cal-cell{border-radius:10px}
+.cal-cell{border-radius:10px;overflow:hidden}
 .recovery-check{box-shadow:var(--glass-hi)}
 
 /* 浮層：計時器、提示、更新與備份提醒、彈窗 */
@@ -3179,7 +3183,7 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 }
 #restTimer button{border-radius:var(--r-pill);background:rgba(255,255,255,.1)}
 [data-theme="dark"] #restTimer button{background:rgba(0,0,0,.08);border-color:rgba(0,0,0,.25)}
-#toast{
+#toast,[data-theme="dark"] #toast{
   border-radius:var(--r-pill);
   background:color-mix(in srgb,var(--ink) 84%,transparent);
   -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
@@ -3199,7 +3203,11 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 @media(max-width:640px){ .modal-card{border-radius:var(--r-sheet) var(--r-sheet) 0 0} }
 .today-pill{box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
 @media(prefers-reduced-transparency:reduce){
-  .app-bar,.tabbar,.modal-card{background:var(--paper);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .app-bar,.tabbar,#pwaUpdateBanner,#pwaInstallBanner,#versionUpdateBanner,#backupNagBanner{background:var(--paper)}
+  .modal-card,[data-theme="dark"] .modal-card{background:var(--card)}
+  #restTimer,#toast,[data-theme="dark"] #toast{background:var(--ink)}
+  .app-bar,.tabbar,#restTimer,#toast,.modal-card,[data-theme="dark"] .modal-card,
+  #pwaUpdateBanner,#pwaInstallBanner,#versionUpdateBanner,#backupNagBanner{-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 
 /* 進步頁的狀況格：14 天 × 三列，綠 = 好、紅 = 差，沒回答的留空框 */
@@ -3730,7 +3738,7 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 <div id="toast" role="status" aria-live="polite">已複製</div>
 <script>
 'use strict';
-const APP_VERSION = 'v3.5.0';
+const APP_VERSION = 'v3.6.0';
 const SCHEMA_VERSION = 3;
 
 /* ── visible error banner ── */
@@ -5320,8 +5328,10 @@ function renderWorkoutSection(plan, dateStr){
    現在只展開「正在做的那一個」，其餘收成一行（重量＋每一組的小方塊）；
    做完一個自動展開下一個，也可以點任何一行自己展開或收起。 */
 let _exOpen = { ds:null, id:null };
+let _exAdvanceTimer = null;
 function currentOpenExercise(plan, dateStr){
-  if(_exOpen.ds === dateStr) return _exOpen.id;
+  /* 記住的那一個還在今天的課表裡才算數（匯入、清除、改課表之後可能已經不在了） */
+  if(_exOpen.ds === dateStr && (_exOpen.id === null || (WORKOUTS[plan.train] || []).some(x => x.id === _exOpen.id))) return _exOpen.id;
   const np = nextPendingSet(plan, dateStr);
   return np ? np.ex.id : null;
 }
@@ -6878,15 +6888,25 @@ document.getElementById('dpWorkout').addEventListener('keydown', e => {
     renderSessionBar(plan, dateStr);
     const mini = row.querySelector('[data-ex-mini]');
     if(mini) mini.innerHTML = exMiniHtml(ex, dateStr);
-    if(next !== '0' && doneAfter === ex.sets){
-      /* 剛升重的話多留 10 秒：「撤銷」按鈕在這一列裡，馬上收起來就按不到了。
-         期間使用者自己切到別的動作，就不再幫他換 */
-      setTimeout(() => {
+    /* 做完一個動作 → 展開下一個。
+       只在「剛剛變成做完」的那一下排程：最後一組要點兩下才是「上限」，
+       第一下就收起來的話，第二下會點到下一個動作。每次點擊都重新計時，
+       剛升重則多留 10 秒（「撤銷」在這一列裡）。 */
+    clearTimeout(_exAdvanceTimer);
+    const doneBefore = before.filter(v => v !== '0').length;
+    if(doneAfter === ex.sets && (doneBefore < ex.sets || next === '2')){
+      _exAdvanceTimer = setTimeout(() => {
         if(!selectedDateObj || formatDateStr(selectedDateObj) !== dateStr) return;
         if(!row.isConnected || !row.classList.contains('is-open')) return;
+        if(setsDoneFor(ex, dateStr) < ex.sets) return;
         const np = nextPendingSet(plan, dateStr);
+        const hadFocus = row.contains(document.activeElement);
         openExercise(np ? np.ex.id : null);
-      }, bumped > 0 ? 10000 : 450);
+        if(hadFocus){
+          const t = np ? document.querySelector('#dpWorkout .ex-row.is-open .ex-head') : row.querySelector('.ex-head');
+          if(t) t.focus({ preventScroll:true });
+        }
+      }, bumped > 0 ? 10000 : 1200);
     }
 
     /* 剛打完一組（不是取消）就開始倒數，並告訴你下一組是什麼；
@@ -7023,6 +7043,7 @@ haptic(50);
     const head = e.target.closest('[data-ex-toggle]');
     if(!head) return;
     const row = head.closest('.ex-row');
+    clearTimeout(_exAdvanceTimer);
     openExercise(row.classList.contains('is-open') ? null : head.dataset.exToggle);
   });
 
@@ -7212,7 +7233,7 @@ searchClearBtn.addEventListener('click', () => {
         }
         if(snapped) parts.push('可用「還原上一次變更」回到匯入前');
         showDataMsg(parts.join('，'));
-        loadPlan(); renderPlanLabels();
+        loadPlan(); renderPlanLabels(); _exOpen = { ds:null, id:null };
 
         renderCalendar(calYear, calMonth); if(selectedDateObj) selectDate(selectedDateObj);
         refreshChestWeightStat(); renderBwStats(); renderBwChart(); renderBwWeekly(); refreshWeeklyIfOpen(); refreshSearchIfOpen();
@@ -7234,7 +7255,7 @@ searchClearBtn.addEventListener('click', () => {
     allRecompKeys().forEach(k => lsRemove(k));
     invalidateHistory();
     showDataMsg(`已清除 ${n} 筆紀錄，可按「還原上一次變更」救回`);
-    loadPlan(); renderPlanLabels();
+    loadPlan(); renderPlanLabels(); _exOpen = { ds:null, id:null };
     renderCalendar(calYear, calMonth); if(selectedDateObj) selectDate(selectedDateObj);
     refreshChestWeightStat(); renderBwStats(); renderBwChart(); renderBwWeekly(); refreshWeeklyIfOpen(); refreshSearchIfOpen();
     renderStorageStatus();
@@ -7250,7 +7271,7 @@ searchClearBtn.addEventListener('click', () => {
     const n = restoreSnapshot();
     invalidateHistory();
     showDataMsg(`已還原 ${n} 筆紀錄`);
-    loadPlan(); renderPlanLabels();
+    loadPlan(); renderPlanLabels(); _exOpen = { ds:null, id:null };
     renderCalendar(calYear, calMonth); if(selectedDateObj) selectDate(selectedDateObj);
     refreshChestWeightStat(); renderBwStats(); renderBwChart(); renderBwWeekly(); refreshWeeklyIfOpen(); refreshSearchIfOpen();
     renderStorageStatus();
@@ -8077,6 +8098,9 @@ function initCondition(){
       default: return;
     }
     renderCondition();
+    /* 整張卡片重畫了，把焦點放回對應的位置，鍵盤與螢幕閱讀器才不會掉到頁首 */
+    const f = card.querySelector(act.dataset.condAct === 'edit' ? '[role=radio]' : '.cond-row, .cond-open');
+    if(f) f.focus({ preventScroll:true });
   });
 }
 
