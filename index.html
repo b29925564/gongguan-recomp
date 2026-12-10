@@ -24,7 +24,7 @@
     var z = localStorage.getItem('rcmeta_textsize');
     /* 只放大文字，間距與沒有文字的元件不變。舊版存的 1.1 / 1.2（整頁縮放）對應到新的兩級 */
     if(z === '1.1') z = '1.3'; else if(z === '1.2') z = '1.5';
-    if(z === '1.3' || z === '1.5' || z === '2') document.documentElement.style.setProperty('--ts', z);
+    if(z === '1.3' || z === '1.5' || z === '2'){ document.documentElement.style.setProperty('--ts', z); document.documentElement.setAttribute('data-ts', z); }
     document.getElementById('themeColorMeta').setAttribute('content', m === 'dark' ? '#1a1a1e' : '#F5F3F0');
   }catch(e){}
 })();
@@ -338,6 +338,7 @@
     '發生錯誤，畫面可能不完整。重新整理就能恢復，紀錄不會受影響。':'Something went wrong and the screen may be incomplete. Reload to fix it. Your records are not affected.',
     '無法啟動。重新整理再試一次，紀錄不會受影響。':'The app couldn’t start. Reload to try again. Your records are not affected.',
     '體重 {}kg':'Weight {0} kg',
+    '{} 每次加重量': function(n){ return tr(n) + ' weight increment'; },
     '每日狀況詢問':'Daily check-in', '在今日畫面詢問痠痛、睡眠與精神，並給訓練建議':'Ask about soreness, sleep and energy on Today, and give training advice',
     '本週狀況':'This week’s check-ins', '狀況：{}':'Check-ins: {0}', '無紀錄':'None logged',
     /* 整句一起比對：分開寫的話，「痠痛明顯 {} 天」會把後面兩段一起吃進 {} 裡 */
@@ -3594,12 +3595,17 @@ button:disabled,.btn:disabled{opacity:.38;cursor:not-allowed;filter:none!importa
 .cond-chip{min-width:var(--target)}
 #exportCalCloseBtn,#planCancelBtn,#restTimerStop,#restTimerAdd{min-width:var(--target)}
 
+.ws-day,.cal-cell{position:relative}
+.ws-day::after,.cal-cell:not(.is-other)::after{content:'';position:absolute;top:0;bottom:0;left:-3px;right:-3px}
+#screenToday .ex-weight-display::after{left:-10px;right:-10px}
+.ex-export{min-height:var(--target)}
+.weekly-nav{grid-template-columns:var(--target) 1fr var(--target)}
 /* 關著的視窗不能被鍵盤或螢幕閱讀器走到 */
 .modal{visibility:hidden;transition:opacity .2s, visibility 0s .2s}
 .modal.show{visibility:visible;transition:opacity .2s}
 
 /* 文字放大：只放大文字。上列與分頁列維持原尺寸，把空間留給內容 */
-.app-bar,.tabbar{
+.app-bar,.tabbar,svg{
   --ts:1; --ts-lg:1;
   --fs-micro:11px; --fs-small:13px; --fs-body:15px; --fs-lead:17px; --fs-title:22px; --fs-display:34px;
 }
@@ -3610,6 +3616,14 @@ button:disabled,.btn:disabled{opacity:.38;cursor:not-allowed;filter:none!importa
 .btn,.range-btn,.cond-chip,.cond-seg button,.search-chip{height:auto;white-space:normal}
 .day-title,.modal-title,.settings-label,.settings-desc,.ex-name,.pg-lift-name{overflow-wrap:anywhere}
 
+#restTimer{flex-wrap:wrap;row-gap:var(--s2)}
+[data-ts="1.5"] .bw-entry,[data-ts="2"] .bw-entry{display:flex;flex-direction:column;align-items:stretch}
+[data-ts="2"] .stat-cell{border-left:none;padding-left:0}
+[data-ts="1.5"] .stat-row,[data-ts="2"] .stat-row,[data-ts="1.5"] .msum-grid,[data-ts="2"] .msum-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+[data-ts="2"] .stat-row,[data-ts="2"] .msum-grid{grid-template-columns:minmax(0,1fr)}
+[data-ts="2"] .settings-row{flex-direction:column;align-items:flex-start}
+.tabbar-btn{border-radius:var(--r-pill)}
+#restTimer .rest-timer-label{flex:1 1 9em}
 /* 全部用一般大小寫，不用整段大寫 */
 .kicker,.bw-field label,.stat-cell-label{text-transform:none}
 
@@ -6906,7 +6920,8 @@ document.getElementById('settingsList').addEventListener('click', e => {
   if(ts){
     const v = ts.dataset.textsize;
     if(v === '1') lsRemove('rcmeta_textsize'); else lsSet('rcmeta_textsize', v);
-    if(v === '1') document.documentElement.style.removeProperty('--ts'); else document.documentElement.style.setProperty('--ts', v);
+    if(v === '1'){ document.documentElement.style.removeProperty('--ts'); document.documentElement.removeAttribute('data-ts'); }
+    else{ document.documentElement.style.setProperty('--ts', v); document.documentElement.setAttribute('data-ts', v); }
     window.dispatchEvent(new Event('resize'));
     renderSettings();
     const again = document.querySelector(`#settingsList [data-textsize="${v}"]`);
@@ -9149,7 +9164,12 @@ function restoreLayerFocus(){
     if(layerOpen(layer) || !layer._returnTo) return;
     let to = layer._returnTo; layer._returnTo = null;
     const a = document.activeElement;
-    if(a && a !== document.body && !layer.contains(a) && !a.closest('[inert]')) return;
+    if(a && a !== document.body && !layer.contains(a) && !a.closest('[inert]')){
+      /* 焦點已經進到另一個開著的視窗（從設定打開課表）：把來源交給它 */
+      const other = a.closest(LAYER_SEL);
+      if(other && layerOpen(other) && (!other._returnTo || layer.contains(other._returnTo))) other._returnTo = to;
+      return;
+    }
     /* 觸發的按鈕如果在另一個已經關掉的視窗裡，就往回找它的來源 */
     for(let hop = 0; to && hop < 4; hop++){
       const host = to.closest(LAYER_SEL);
@@ -9181,6 +9201,8 @@ document.addEventListener('keydown', e => {
     nav.setAttribute('aria-orientation', mq.matches ? 'vertical' : 'horizontal');
   };
   place();
+  /* 只有圖示的按鈕：滑鼠停留時顯示名稱 */
+  document.querySelectorAll('.icon-btn[aria-label]:not([title])').forEach(el => el.setAttribute('title', el.getAttribute('aria-label')));
   /* 分頁列裡用方向鍵在分頁之間移動 */
   nav.addEventListener('keydown', e => {
     const step = { ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1 }[e.key];
