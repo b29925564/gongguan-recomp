@@ -5859,6 +5859,8 @@ function cardKit(ctx, W, H){
     font: (weight, size, stack) => `${weight} ${size}px ${stack || SANS}`,
     ls: v => { try{ ctx.letterSpacing = v; }catch(e){} },
     fit(text, maxW){
+      /* 先翻成顯示用的語言再截斷：截到一半的中文在英文模式下翻不出來 */
+      text = window.tr ? window.tr(text) : text;
       if(ctx.measureText(text).width <= maxW) return text;
       let t = text;
       while(t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
