@@ -3202,8 +3202,103 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 }
 @media(max-width:640px){ .modal-card{border-radius:var(--r-sheet) var(--r-sheet) 0 0} }
 .today-pill{box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+/* ── 第二版：讓玻璃看得出來 ──
+   第一版只有半透明，但底下是單色的紙，疊上去看不出差別。
+   玻璃感其實來自三件事：東西「浮」在內容上面（有陰影、內容從底下滑過）、
+   上緣一條亮邊、表面一層由亮到暗的光澤。 */
+:root{
+  --sheen:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.10) 55%,rgba(255,255,255,.22));
+  --glass-ring:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(0,0,0,.05), inset 0 0 0 1px rgba(255,255,255,.28);
+  --glass-drop:0 1px 2px rgba(0,0,0,.05), 0 6px 16px rgba(0,0,0,.07);
+  --tab-float:10px;
+}
+[data-theme="dark"]{
+  --sheen:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.02) 55%,rgba(255,255,255,.06));
+  --glass-ring:inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.3), inset 0 0 0 1px rgba(255,255,255,.05);
+  --glass-drop:0 1px 2px rgba(0,0,0,.3), 0 6px 16px rgba(0,0,0,.35);
+}
+
+/* 分頁列：離開螢幕邊緣，變成浮動的玻璃膠囊；選中的分頁是一顆會滑動的玻璃片 */
+.tabbar{
+  left:12px;right:12px;bottom:calc(var(--tab-float) + env(safe-area-inset-bottom,0px));
+  max-width:520px;margin-inline:auto;padding:0;
+  border:1px solid var(--glass-edge);border-radius:var(--r-pill);
+  background:var(--sheen), color-mix(in srgb,var(--card) 66%,transparent);
+  -webkit-backdrop-filter:blur(22px) saturate(1.9);backdrop-filter:blur(22px) saturate(1.9);
+  box-shadow:var(--glass-ring), 0 10px 30px rgba(0,0,0,.16), 0 2px 6px rgba(0,0,0,.08);
+}
+.tabbar-btn{position:relative;z-index:1;color:color-mix(in srgb,var(--ink) 78%,var(--paper))}
+.tabbar-ink{
+  top:5px;bottom:5px;left:5px;height:auto;width:calc((100% - 10px) / 4);
+  border-radius:var(--r-pill);
+  background:color-mix(in srgb,var(--ink) 9%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent);
+}
+[data-theme="dark"] .tabbar-ink{background:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+body{padding-bottom:calc(var(--tabbar-h) + var(--tab-float) + 14px + env(safe-area-inset-bottom,0px))}
+#restTimer,#backupNagBanner{bottom:calc(var(--tabbar-h) + var(--tab-float) + 12px + env(safe-area-inset-bottom,0px))}
+
+/* 上列：沒有底線，內容往上滑時漸漸隱入毛玻璃；圖示按鈕是一顆顆玻璃圓鈕 */
+.app-bar{
+  border-bottom:none;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--paper) 94%,transparent),color-mix(in srgb,var(--paper) 72%,transparent));
+  -webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);
+}
+.app-bar-actions{gap:var(--s2)}
+.app-bar .icon-btn,.cal-arrows .icon-btn{
+  border-radius:50%;border:1px solid var(--glass-edge);
+  background:var(--sheen), var(--glass);
+  box-shadow:var(--glass-ring), var(--glass-drop);
+}
+.cal-arrows{gap:var(--s2)}
+
+/* 按鈕、選項、打勾：光澤 + 亮邊 + 一點浮起來的陰影 */
+.btn,[data-theme="dark"] .btn,
+.range-switch,.cond-seg,.weekly-nav,.plan-summary,.bw-input-shell,
+.cond-chip,.search-chip:not(.active),[data-theme="dark"] .search-chip:not(.active),
+#screenToday .set-check{
+  background:var(--sheen), var(--glass);
+  box-shadow:var(--glass-ring), var(--glass-drop);
+}
+.btn-quiet,[data-theme="dark"] .btn-quiet,#screenToday .day-nav .btn{background:none;box-shadow:none}
+#screenToday .day-nav #dpToday{background:var(--sheen), var(--glass);box-shadow:var(--glass-ring), var(--glass-drop)}
+.btn.btn-primary,[data-theme="dark"] .btn.btn-primary,.cond-pill,.today-pill{
+  background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 60%), var(--ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 6px 16px color-mix(in srgb,var(--ink) 26%,transparent);
+}
+[data-theme="dark"] .btn.btn-primary,[data-theme="dark"] .cond-pill,[data-theme="dark"] .today-pill{
+  background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 60%), var(--ink);
+}
+.btn-signal,[data-theme="dark"] .btn-signal{
+  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 60%), var(--signal-fill);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 6px 16px color-mix(in srgb,var(--signal-fill) 30%,transparent);
+}
+.cond-seg button[aria-checked="true"],.range-btn.is-active,.cond-chip[aria-pressed="true"],.ws-day.is-selected{
+  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 60%), var(--ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3);
+}
+[data-theme="dark"] .cond-seg button[aria-checked="true"],[data-theme="dark"] .range-btn.is-active,
+[data-theme="dark"] .cond-chip[aria-pressed="true"],[data-theme="dark"] .ws-day.is-selected{
+  background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 60%), var(--ink);
+}
+.ws-day.is-selected{box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 6px 14px color-mix(in srgb,var(--ink) 22%,transparent)}
+#screenToday .set-check.done{
+  background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 60%), var(--ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 4px 12px color-mix(in srgb,var(--ink) 24%,transparent);
+}
+#screenToday .set-check.cap{
+  background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 60%), var(--signal-fill);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 4px 12px color-mix(in srgb,var(--signal-fill) 32%,transparent);
+}
+.switch{box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
+.switch-knob{background:linear-gradient(180deg,#fff,#f1f1f1);box-shadow:0 1px 1px rgba(0,0,0,.2), 0 3px 8px rgba(0,0,0,.18)}
+#restTimer{
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 50%), color-mix(in srgb,var(--ink) 80%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 14px 36px rgba(0,0,0,.28);
+}
+
 @media(prefers-reduced-transparency:reduce){
-  .app-bar,.tabbar,#pwaUpdateBanner,#pwaInstallBanner,#versionUpdateBanner,#backupNagBanner{background:var(--paper)}
+  .app-bar,.tabbar,#pwaUpdateBanner,#pwaInstallBanner,#versionUpdateBanner,#backupNagBanner{background:var(--card)}
   .modal-card,[data-theme="dark"] .modal-card{background:var(--card)}
   #restTimer,#toast,[data-theme="dark"] #toast{background:var(--ink)}
   .app-bar,.tabbar,#restTimer,#toast,.modal-card,[data-theme="dark"] .modal-card,
