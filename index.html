@@ -3469,7 +3469,7 @@ body::after{
 
 /* 琥珀：需要注意 */
 .day-title.is-down,.pg-delta.is-down,#pgVolume .chart-foot-delta.is-up{color:var(--warn-text)}
-.makeup-banner{border-left-color:var(--warn-fill)}
+.makeup-banner,[data-theme="dark"] .makeup-banner{border-left-color:var(--warn-fill);background:none}
 .makeup-banner b,[data-theme="dark"] .makeup-banner b{color:var(--warn-text)}
 .week-dot.is-miss .week-dot-mark{color:var(--warn-text)}
 
@@ -3525,9 +3525,9 @@ body::after{
 .cd-cell{display:block;aspect-ratio:1;border:var(--hairline) solid var(--line)}
 .pg-heat-legend .cd-cell{width:10px;height:10px}
 .cd-cell.good-2,.cd-cell.sore-0{border:none;background:var(--positive-fill)}
-.cd-cell.good-1,.cd-cell.sore-1{border:none;background:color-mix(in srgb,var(--positive-fill) 42%,transparent)}
-.cd-cell.sore-2{border:none;background:color-mix(in srgb,var(--signal-fill) 30%,transparent)}
-.cd-cell.good-0,.cd-cell.sore-3{border:none;background:color-mix(in srgb,var(--signal-fill) 62%,transparent)}
+.cd-cell.good-1,.cd-cell.sore-1{border:none;background:linear-gradient(0deg,var(--positive-fill) 50%,color-mix(in srgb,var(--positive-fill) 20%,transparent) 50%)}
+.cd-cell.sore-2{border:none;background:color-mix(in srgb,var(--warn-fill) 36%,transparent)}
+.cd-cell.good-0,.cd-cell.sore-3{border:none;background:repeating-linear-gradient(135deg,var(--warn-fill) 0 2px,color-mix(in srgb,var(--warn-fill) 22%,transparent) 2px 5px)}
 .cd-sum{flex-wrap:wrap;gap:var(--s2) var(--s4)}
 
 @media(prefers-reduced-motion:reduce){
