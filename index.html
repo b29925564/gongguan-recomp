@@ -21,6 +21,8 @@
       m = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }
     document.documentElement.setAttribute('data-theme', m);
+    var z = localStorage.getItem('rcmeta_textsize');
+    if(z === '1.1' || z === '1.2') document.documentElement.style.zoom = z;
     document.getElementById('themeColorMeta').setAttribute('content', m === 'dark' ? '#1a1a1e' : '#F5F3F0');
   }catch(e){}
 })();
@@ -293,7 +295,7 @@
     '合式胸部推舉機':'Chest press machine', '肩胛夾緊':'Squeeze your shoulder blades',
     '蝴蝶機':'Pec fly machine', '三頭肌推舉機':'Triceps press machine',
     '散式高拉訓練機':'Lat pulldown machine', '握窄，上背厚度':'Narrow grip, for upper-back thickness', '握寬，背闊':'Wide grip, for lat width',
-    '腹部訓練機':'Ab crunch machine', '大腿推蹬訓練機':'Leg press machine', '同機順便補小腿，不另記一個動作':'Do calf presses on the same machine; no separate entry',
+    '腹部訓練機':'Ab crunch machine', '大腿推蹬訓練機':'Leg press machine',
     '二頭肌彎舉訓練機':'Biceps curl machine', '下背訓練機':'Back extension machine',
     '小腿推蹬':'Calf press', '後三角訓練機':'Rear delt machine',
     /* 今日狀況 */
@@ -329,6 +331,8 @@
     '在「今日」回答痠痛、睡眠與精神之後，這裡會看到它們的變化。':'Answer the check-in on Today and you’ll see how soreness, sleep and energy change here.',
     '好':'Good', '差':'Poor', '痠痛天數':'Sore days', '睡不足天數':'Short-sleep days', '最常痠':'Most often sore',
     '近 {} 天狀況：記錄 {} 天，明顯痠痛 {} 天，睡不足 {} 天':'Last {0} days: {1} logged, {2} sore, {3} short on sleep',
+    '回答':'Answer', '修改回答':'Edit answers', '{}/{} 組完成':'{0}/{1} sets done',
+    '文字大小':'Text size', '整個畫面一起放大，放不下的內容會自動換行':'Scales the whole screen; content that no longer fits wraps', '標準':'Standard', '大':'Large', '特大':'Largest',
     '每日狀況詢問':'Daily check-in', '在今日畫面詢問痠痛、睡眠與精神，並給訓練建議':'Ask about soreness, sleep and energy on Today, and give training advice',
     '本週狀況':'This week’s check-ins', '狀況：{}':'Check-ins: {0}', '無紀錄':'None logged',
     /* 整句一起比對：分開寫的話，「痠痛明顯 {} 天」會把後面兩段一起吃進 {} 裡 */
@@ -442,7 +446,7 @@
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --paper:#F5F3F0;
@@ -736,8 +740,8 @@ a{color:inherit}
 button{font-family:inherit;cursor:pointer}
 button:disabled{opacity:.45;cursor:not-allowed}
 
-.mono{font-family:'Fragment Mono',monospace}
-.mono-num{font-family:'Fragment Mono',monospace;font-variant-numeric:tabular-nums}
+.mono{font-family:'Geist Mono',monospace}
+.mono-num{font-family:'Geist Mono',monospace;font-variant-numeric:tabular-nums}
 .kicker{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--concrete)}
 .muted{color:var(--concrete)}
 .small{font-size:11px}
@@ -832,7 +836,7 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
   box-shadow:4px 4px 0 var(--ink);
 }
 .cal-cell.is-selected .cal-meta{color:#ffd7da!important}
-.cal-daynum{font-family:'Fragment Mono',monospace;font-size:12px}
+.cal-daynum{font-family:'Geist Mono',monospace;font-size:12px}
 .cal-tag{
   font-size:10px;
   border:2px solid var(--ink);
@@ -945,7 +949,7 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
   border-radius:0;
   padding:7px 9px;
   font-size:14px;
-  font-family:'Fragment Mono',monospace;
+  font-family:'Geist Mono',monospace;
   width:96px;
   background:#fff;
   box-shadow:2px 2px 0 var(--ink);
@@ -998,7 +1002,7 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
   display:none;background:#fff0f0;border:1px solid #e66;
   color:#b00;padding:12px 16px;margin:12px auto;
   max-width:1040px;border-radius:4px;font-size:13px;
-  font-family:'Fragment Mono',monospace;white-space:pre-wrap;
+  font-family:'Geist Mono',monospace;white-space:pre-wrap;
 }
 
 #toast{
@@ -1593,7 +1597,7 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
   width:60px;
   padding:2px 5px;
   font-size:13px;
-  font-family:'Fragment Mono',monospace;
+  font-family:'Geist Mono',monospace;
   border:1px solid var(--signal);
   border-radius:3px;
   background:var(--card);
@@ -1828,7 +1832,7 @@ body{
   flex:1;min-width:0;height:100%;width:auto;
   border:none!important;background:none!important;
   box-shadow:none!important;outline:none;padding:0;
-  font-family:'Fragment Mono',ui-monospace,monospace;
+  font-family:'Geist Mono',ui-monospace,monospace;
   font-size:var(--fs-title);font-weight:700;
   color:var(--ink);
 }
@@ -1901,15 +1905,15 @@ body{
 .bw-chart-wrap{position:relative}
 .bw-svg{width:100%;height:auto;display:block;overflow:visible}
 .chart-axis{
-  font-family:'Fragment Mono',ui-monospace,monospace;
+  font-family:'Geist Mono',ui-monospace,monospace;
   font-size:15px;fill:var(--concrete);
 }
 .chart-note{
-  font-family:'Fragment Mono',ui-monospace,monospace;
+  font-family:'Geist Mono',ui-monospace,monospace;
   font-size:14px;font-weight:600;fill:var(--concrete);
 }
 .chart-value{
-  font-family:'Fragment Mono',ui-monospace,monospace;
+  font-family:'Geist Mono',ui-monospace,monospace;
   font-size:20px;font-weight:700;fill:var(--ink);
 }
 .chart-hot{cursor:crosshair}
@@ -1924,7 +1928,7 @@ body{
   display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3);
   margin-top:var(--s2);font-size:var(--fs-micro);color:var(--concrete);
 }
-.chart-foot-delta{font-weight:800;font-family:'Fragment Mono',ui-monospace,monospace}
+.chart-foot-delta{font-weight:800;font-family:'Geist Mono',ui-monospace,monospace}
 .chart-foot-delta.is-down{color:#2a8}
 .chart-foot-delta.is-up{color:var(--signal)}
 .chart-key{
@@ -1993,7 +1997,7 @@ body{
 }
 #restTimer.show{display:flex;animation:bannerSlideIn .22s ease both}
 .rest-timer-num{
-  font-family:'Fragment Mono',ui-monospace,monospace;
+  font-family:'Geist Mono',ui-monospace,monospace;
   font-size:30px;font-weight:700;line-height:1;
   font-variant-numeric:tabular-nums;min-width:74px;
 }
@@ -2012,7 +2016,7 @@ body{
 /* ── 上次表現 ── */
 .ex-last{
   font-size:var(--fs-micro);color:var(--concrete);
-  margin-top:2px;font-family:'Fragment Mono',ui-monospace,monospace;
+  margin-top:2px;font-family:'Geist Mono',ui-monospace,monospace;
 }
 .ex-last.is-better{color:#2a8}
 
@@ -2378,7 +2382,6 @@ body{
 .week-dot.is-rest .week-dot-mark{color:var(--concrete);font-weight:var(--fw-medium)}
 
 /* 匯出按鈕不必整塊反白，細框就夠 */
-#exportTrainCardBtn{margin-top:var(--s4)!important}
 
 
 /* ══════════════════════════════════════════════════════════════
@@ -2414,12 +2417,12 @@ body{
 .pg-lift-name{font-size:var(--fs-body);font-weight:var(--fw-strong);line-height:var(--lh-snug)}
 .pg-lift-meta{
   font-size:var(--fs-micro);color:var(--concrete);margin-top:2px;
-  font-family:'Fragment Mono',ui-monospace,monospace;
+  font-family:'Geist Mono',ui-monospace,monospace;
 }
 .pg-lift-right{display:flex;align-items:center;gap:var(--s3)}
 .pg-spark{width:76px;height:26px;display:block;overflow:visible}
 .pg-delta{
-  font-family:'Fragment Mono',ui-monospace,monospace;font-weight:var(--fw-strong);
+  font-family:'Geist Mono',ui-monospace,monospace;font-weight:var(--fw-strong);
   font-size:var(--fs-small);min-width:5.2ch;text-align:right;color:var(--concrete);
 }
 .pg-delta.is-up{color:var(--positive)}
@@ -2437,7 +2440,7 @@ body{
 .pg-session{
   display:grid;grid-template-columns:4.6em 1fr auto;gap:var(--s3);align-items:baseline;
   padding:6px 0;border-top:var(--hairline) solid var(--line);
-  font-family:'Fragment Mono',ui-monospace,monospace;font-size:var(--fs-small);
+  font-family:'Geist Mono',ui-monospace,monospace;font-size:var(--fs-small);
 }
 .pg-session .muted{font-size:var(--fs-micro)}
 .pg-session .is-bump{color:var(--signal-text);font-weight:var(--fw-strong)}
@@ -2458,7 +2461,7 @@ body{
   gap:3px;align-items:center;
 }
 .pg-heat-month,.pg-heat-dow{
-  font-size:9px;color:var(--concrete);font-family:'Fragment Mono',ui-monospace,monospace;
+  font-size:9px;color:var(--concrete);font-family:'Geist Mono',ui-monospace,monospace;
   line-height:1;white-space:nowrap;
 }
 .pg-heat-month{height:12px;overflow:visible}
@@ -2542,7 +2545,7 @@ body{
   transition:background var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out);
 }
 .ws-dow{font-size:10px;font-weight:var(--fw-medium);color:var(--concrete);letter-spacing:.04em}
-.ws-num{font-family:'Fragment Mono',ui-monospace,monospace;font-size:17px;font-weight:700;line-height:1.15}
+.ws-num{font-family:'Geist Mono',ui-monospace,monospace;font-size:17px;font-weight:700;line-height:1.15}
 .ws-tag{font-size:10px;font-weight:var(--fw-strong);color:var(--concrete);line-height:1}
 .ws-bar{position:absolute;left:22%;right:22%;bottom:3px;height:3px;background:var(--line);overflow:hidden}
 .ws-bar i{display:block;height:100%;background:var(--positive-fill);transition:width var(--dur-slow) var(--ease-out)}
@@ -2621,7 +2624,7 @@ body{
   background:var(--card);
   border:1.5px solid var(--line);border-radius:0;box-shadow:none;
   color:var(--concrete);
-  font-family:'Fragment Mono',ui-monospace,monospace;font-size:13px;
+  font-family:'Geist Mono',ui-monospace,monospace;font-size:13px;
   -webkit-tap-highlight-color:transparent;touch-action:manipulation;
   transition:background var(--dur-fast) var(--ease-out),
              border-color var(--dur-fast) var(--ease-out),
@@ -2655,7 +2658,7 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 #screenToday .bump-badge{
   display:inline-flex;align-items:center;
   background:var(--signal-fill);color:#fff;border-radius:0;
-  font-family:'Fragment Mono',ui-monospace,monospace;font-size:10px;font-weight:700;
+  font-family:'Geist Mono',ui-monospace,monospace;font-size:10px;font-weight:700;
   padding:2px 6px;margin-left:6px;vertical-align:1px;
 }
 [data-theme="dark"] #screenToday .bump-badge{color:#18181b}
@@ -2779,11 +2782,11 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 }
 .finish-stats > div{display:grid;gap:2px;padding:0 var(--s3);border-left:var(--hairline) solid var(--line)}
 .finish-stats > div:first-child{padding-left:0;border-left:none}
-.finish-stats b{font-family:'Fragment Mono',ui-monospace,monospace;font-size:var(--fs-title);font-weight:700;letter-spacing:-.02em}
+.finish-stats b{font-family:'Geist Mono',ui-monospace,monospace;font-size:var(--fs-title);font-weight:700;letter-spacing:-.02em}
 .finish-bumps{display:grid;gap:4px;font-size:var(--fs-small)}
 .finish-bumps:empty{display:none}
 .finish-bump{display:flex;justify-content:space-between;gap:var(--s3);padding:6px 0;border-top:var(--hairline) solid var(--line)}
-.finish-bump b{font-family:'Fragment Mono',ui-monospace,monospace;color:var(--signal-text)}
+.finish-bump b{font-family:'Geist Mono',ui-monospace,monospace;color:var(--signal-text)}
 .finish-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:var(--s2);margin-top:var(--s3)}
 
 /* ══════════════════════════════════════════════════════════════
@@ -2816,7 +2819,7 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
   border-left:var(--hairline) solid var(--line);padding:0 var(--s3);
 }
 #screenCalendar .msum-cell:first-child{border-left:none;padding-left:0}
-#screenCalendar .msum-num{font-family:'Fragment Mono',ui-monospace,monospace;font-size:var(--fs-title);font-weight:700;letter-spacing:-.02em}
+#screenCalendar .msum-num{font-family:'Geist Mono',ui-monospace,monospace;font-size:var(--fs-title);font-weight:700;letter-spacing:-.02em}
 #screenCalendar .msum-num span{font-size:var(--fs-micro)!important}
 #screenCalendar .progress-track{height:3px;border-radius:0;margin-top:var(--s2)}
 
@@ -2835,7 +2838,7 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 }
 #weeklyModal .week-cell:nth-child(odd){padding-right:var(--s3);border-right:var(--hairline) solid var(--line)}
 #weeklyModal .week-cell:nth-child(even){padding-left:var(--s3)}
-#weeklyModal .msum-num{font-family:'Fragment Mono',ui-monospace,monospace;font-size:var(--fs-title)!important;font-weight:700}
+#weeklyModal .msum-num{font-family:'Geist Mono',ui-monospace,monospace;font-size:var(--fs-title)!important;font-weight:700}
 #weeklyModal .week-row{border-bottom:var(--hairline) solid var(--line)}
 .weekly-copy{width:100%;margin-top:var(--s4)}
 #weeklyModal .week-change-list{gap:0}
@@ -2915,7 +2918,7 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 .ob-plan:active{opacity:.6}
 .ob-plan:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 .ob-plan-days{display:grid;justify-items:start}
-.ob-plan-days b{font-family:'Fragment Mono',ui-monospace,monospace;font-size:36px;line-height:1;font-weight:700;letter-spacing:-.04em}
+.ob-plan-days b{font-family:'Geist Mono',ui-monospace,monospace;font-size:36px;line-height:1;font-weight:700;letter-spacing:-.04em}
 .ob-plan-days small{font-size:10px;color:var(--concrete);letter-spacing:.06em;margin-top:2px}
 .ob-plan-text b{display:block;font-size:var(--fs-lead);font-weight:var(--fw-strong)}
 .ob-plan-text span{display:block;font-size:var(--fs-small);color:var(--concrete);line-height:1.5;margin-top:2px}
@@ -2940,13 +2943,13 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
   transition:background var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out);
 }
 .pe-day span{font-size:10px;opacity:.7}
-.pe-day b{font-family:'Fragment Mono',ui-monospace,monospace;font-size:18px;line-height:1.1}
+.pe-day b{font-family:'Geist Mono',ui-monospace,monospace;font-size:18px;line-height:1.1}
 .pe-day.is-rest{background:var(--card);color:var(--concrete);border-color:var(--line)}
 .pe-day:active{transform:scale(.94)}
 .pe-day:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 .pe-workout{display:grid;gap:4px;border-top:2px solid var(--ink);padding-top:12px;margin-top:8px}
 .pe-w-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-.pe-code{font-family:'Fragment Mono',ui-monospace,monospace;font-weight:700;font-size:22px;min-width:22px}
+.pe-code{font-family:'Geist Mono',ui-monospace,monospace;font-weight:700;font-size:22px;min-width:22px}
 .pe-input{
   font:inherit;font-size:16px;color:var(--ink);background:var(--card);
   border:var(--hairline) solid var(--line);border-radius:0;
@@ -2958,7 +2961,7 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 .pe-ex-top{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px}
 .pe-ex-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .pe-ex-row label{display:grid;gap:3px;font-size:10px;font-weight:var(--fw-strong);letter-spacing:.06em;color:var(--concrete)}
-.pe-num{font-family:'Fragment Mono',ui-monospace,monospace;text-align:center}
+.pe-num{font-family:'Geist Mono',ui-monospace,monospace;text-align:center}
 .pe-add{justify-self:start;min-height:40px}
 .pe-add-workout{width:100%}
 .plan-summary{
@@ -3014,11 +3017,24 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 .cond-open b{display:block;font-size:var(--fs-body);font-weight:var(--fw-strong)}
 .cond-open span span{display:block;font-size:var(--fs-small);color:var(--concrete)}
 .cond-open i{color:var(--concrete)}
-.cond-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
-.cond-facts > div{display:grid;gap:2px;align-content:start;padding:0 var(--s3);border-left:var(--hairline) solid var(--line);min-width:0}
-.cond-facts > div:first-child{padding-left:0;border-left:none}
-.cond-facts dt{font-size:10px;font-weight:var(--fw-strong);letter-spacing:.1em;color:var(--concrete)}
-.cond-facts dd{margin:0;font-size:var(--fs-body);font-weight:var(--fw-strong);line-height:var(--lh-snug)}
+.cond-pill{
+  flex:0 0 auto;display:inline-flex;align-items:center;height:32px;padding:0 var(--s4);
+  background:var(--ink);color:var(--paper);border-radius:999px;
+  font-size:var(--fs-small);font-weight:var(--fw-strong);
+}
+.cond-row{
+  width:100%;min-height:44px;margin:-10px 0;
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s3);
+  padding:0;background:none;border:none;color:var(--ink);font-family:inherit;text-align:left;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.cond-row:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.cond-facts{display:flex;flex-wrap:wrap;gap:2px var(--s3);font-size:var(--fs-small);font-weight:var(--fw-strong);min-width:0}
+.cond-facts i{font-style:normal;font-weight:var(--fw-regular);color:var(--concrete);margin-right:4px}
+.cond-chev{color:var(--concrete);font-size:14px;align-self:center;transition:transform var(--dur-fast) var(--ease-out)}
+.cond-row[aria-expanded="true"] .cond-chev{transform:rotate(180deg)}
+.cond-edit{justify-self:start;padding-left:0}
+#condCard{gap:var(--s3)}
 .cond-advice{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}
 .cond-advice li{
   padding-left:var(--s3);border-left:2px solid var(--line);
@@ -3034,24 +3050,484 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 .deload-badge{
   display:inline-flex;align-items:center;margin-left:6px;padding:2px 6px;vertical-align:1px;
   background:var(--ink);color:var(--paper);
-  font-family:'Fragment Mono',ui-monospace,monospace;font-size:10px;font-weight:700;
+  font-family:'Geist Mono',ui-monospace,monospace;font-size:10px;font-weight:700;
 }
 
 /* 深色模式的主要按鈕：早期的 [data-theme="dark"] .btn 把底色蓋成卡片色，
    「完成」「今天減量」「紀錄體重」這些主要按鈕在深色下看起來跟次要按鈕一樣 */
 [data-theme="dark"] .btn.btn-primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 
+/* ══ 今日 v6：一個螢幕看完 ══
+   原本頁首、日期列、問卷、五個攤開的動作、本週、胸推進度一路排下去，
+   要滑三個螢幕，下面的東西很容易被忽略。
+   · 區塊間距 32 → 24，標題小一級
+   · 本週摘要併到日期列下面的一行
+   · 動作一次只展開一個，其餘一行
+   · 使用說明收進「訓練規則」，匯出按鈕改成一行文字 */
+#screenToday .screen-inner{gap:var(--s5)}
+#screenToday .day-title{font-size:clamp(34px, 10.5vw, 46px)}
+.week-line{
+  display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:6px var(--s3);
+  margin-top:calc(var(--s3) * -1);
+}
+.week-line:empty{display:none}
+#screenToday .week-line .week-sum{display:flex;justify-content:flex-end;gap:var(--s3);margin:0;font-size:var(--fs-micro);color:var(--concrete)}
+#screenToday .week-line .week-sum b{font-size:var(--fs-small);color:var(--ink)}
+.week-line .progress-track{grid-column:1 / -1;height:2px;margin:0}
+
+#screenToday .ex-row{padding:0}
+.ex-head{
+  width:100%;min-height:52px;
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:var(--s3);
+  padding:var(--s2) 0;background:none;border:none;border-radius:0;
+  color:var(--ink);font-family:inherit;text-align:left;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.ex-head:focus-visible{outline:2px solid var(--signal);outline-offset:-2px}
+.ex-head:active{opacity:.6}
+#screenToday .ex-head .ex-name{min-width:0;font-size:var(--fs-body)}
+#screenToday .ex-row.is-open .ex-head .ex-name{font-size:var(--fs-lead)}
+.ex-mini{display:flex;align-items:center;gap:var(--s2);font-size:var(--fs-small);color:var(--concrete)}
+.mini-dots{display:flex;gap:3px}
+.mini-dot{display:block;width:9px;height:9px;border:1.5px solid var(--line)}
+.mini-dot.is-done{background:var(--ink);border-color:var(--ink)}
+.mini-dot.is-cap{background:var(--signal-fill);border-color:var(--signal-fill)}
+.ex-chev{color:var(--concrete);font-size:14px;transition:transform var(--dur-fast) var(--ease-out)}
+.ex-row.is-open .ex-chev{transform:rotate(180deg)}
+.ex-row.is-open .ex-mini{display:none}
+.ex-detail{display:none;padding-bottom:var(--s4)}
+.ex-row.is-open .ex-detail{display:block}
+#screenToday .ex-row.is-open .ex-sub{margin-top:-4px}
+#screenToday .ex-row.is-complete:not(.is-open) .ex-name{color:var(--concrete)}
+.ex-export{
+  display:flex;align-items:center;justify-content:center;gap:var(--s2);
+  width:100%;min-height:44px;margin:0;padding:0;
+  background:none;border:none;color:var(--concrete);
+  font-family:inherit;font-size:var(--fs-small);cursor:pointer;
+}
+.ex-export:active{opacity:.6}
+.ex-export:focus-visible{outline:2px solid var(--signal);outline-offset:-2px}
+
+/* ══════════════════════════════════════════════════════════════
+   Liquid Glass（輕量）
+   ──────────────────────────────────────────────────────────────
+   只動「浮在內容上面的東西」和「可以按的東西」：
+   上下列、計時器、提示、彈窗變成半透明的毛玻璃；按鈕與選項變成圓角、
+   帶一條高光邊。版面、字體、配色、紅色的用法都不變。
+   全部集中在這一段，要調整或拿掉只要動這裡。
+   ══════════════════════════════════════════════════════════════ */
+:root{
+  --r-ctl:14px;                 /* 按鈕、輸入框 */
+  --r-pill:999px;
+  --r-sheet:22px;               /* 浮層 */
+  --glass:color-mix(in srgb,var(--card) 62%,transparent);
+  --glass-strong:color-mix(in srgb,var(--paper) 72%,transparent);
+  --glass-edge:color-mix(in srgb,var(--ink) 9%,transparent);
+  --glass-hi:inset 0 1px 0 rgba(255,255,255,.7);
+  --glass-shadow:0 8px 24px rgba(0,0,0,.08);
+  --glass-blur:blur(18px) saturate(1.6);
+}
+[data-theme="dark"]{
+  --glass:color-mix(in srgb,var(--card) 58%,transparent);
+  --glass-strong:color-mix(in srgb,var(--paper) 66%,transparent);
+  --glass-edge:rgba(255,255,255,.12);
+  --glass-hi:inset 0 1px 0 rgba(255,255,255,.14);
+  --glass-shadow:0 8px 24px rgba(0,0,0,.4);
+}
+
+/* 上列、下列：內容從毛玻璃底下滑過去 */
+/* 上下列比其他玻璃更實：深色的內容滑過底下時，標籤仍要讀得清楚 */
+.tabbar-btn{color:color-mix(in srgb,var(--ink) 72%,var(--paper))}
+.tabbar-btn.is-active{color:var(--ink)}
+.app-bar,.tabbar{
+  background:color-mix(in srgb,var(--paper) 88%,transparent);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  border-color:var(--glass-edge);
+}
+
+/* 按鈕與選項 */
+.btn,.cal-arrows .icon-btn,.pe-input,.bw-input-shell,.weekly-nav,.plan-summary{border-radius:var(--r-ctl)}
+.btn{
+  background:var(--glass);border-color:var(--glass-edge);
+  box-shadow:var(--glass-hi);
+}
+[data-theme="dark"] .btn{background:var(--glass);border-color:var(--glass-edge);box-shadow:var(--glass-hi)}
+.btn.btn-primary,[data-theme="dark"] .btn.btn-primary{
+  background:var(--ink);border-color:var(--ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 4px 14px color-mix(in srgb,var(--ink) 22%,transparent);
+}
+.btn-quiet,#screenToday .day-nav .btn{box-shadow:none}
+.btn-quiet{background:none}
+.btn.btn-danger,[data-theme="dark"] .btn.btn-danger{border-color:var(--signal)}
+.btn-signal{border-radius:var(--r-ctl);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.range-switch,.cond-seg{border-radius:var(--r-ctl);overflow:hidden;background:var(--glass);border-color:var(--glass-edge);box-shadow:var(--glass-hi)}
+.cond-seg button{background:none}
+.cond-chip,.search-chip:not(.active),[data-theme="dark"] .search-chip:not(.active){background:var(--glass);border-color:var(--glass-edge);box-shadow:var(--glass-hi);border-radius:var(--r-pill)}
+.cond-chip[aria-pressed="true"]{box-shadow:none}
+
+/* 打勾按鈕、日期列、動作小方塊 */
+#screenToday .set-check{border-radius:var(--r-ctl);background:var(--glass);border-color:var(--glass-edge);box-shadow:var(--glass-hi)}
+#screenToday .set-check.done{background:var(--ink);border-color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+#screenToday .set-check.cap{background:var(--signal-fill);border-color:var(--signal-fill);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.ws-day{border-radius:var(--r-ctl)}
+.mini-dot{border-radius:3px}
+.sb-seg{border-radius:3px}
+.progress-track,.progress-fill{border-radius:var(--r-pill)}
+.rest-next,.ob-cta{border-radius:var(--r-sheet)}
+.cal-cell{border-radius:10px;overflow:hidden}
+.recovery-check{box-shadow:var(--glass-hi)}
+
+/* 浮層：計時器、提示、更新與備份提醒、彈窗 */
+#restTimer{
+  border-radius:var(--r-sheet);overflow:hidden;
+  background:color-mix(in srgb,var(--ink) 82%,transparent);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 12px 32px rgba(0,0,0,.22);
+}
+#restTimer button{border-radius:var(--r-pill);background:rgba(255,255,255,.1)}
+[data-theme="dark"] #restTimer button{background:rgba(0,0,0,.08);border-color:rgba(0,0,0,.25)}
+#toast,[data-theme="dark"] #toast{
+  border-radius:var(--r-pill);
+  background:color-mix(in srgb,var(--ink) 84%,transparent);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+}
+#pwaUpdateBanner,#pwaInstallBanner,#versionUpdateBanner,#backupNagBanner{
+  border-radius:var(--r-sheet);
+  background:var(--glass-strong);border-color:var(--glass-edge);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  box-shadow:var(--glass-hi), var(--glass-shadow);
+}
+[data-theme="dark"] #pwaUpdateBanner,[data-theme="dark"] #pwaInstallBanner,[data-theme="dark"] #versionUpdateBanner{background:var(--glass-strong);border-color:var(--glass-edge)}
+.modal-card,[data-theme="dark"] .modal-card{
+  border-radius:var(--r-sheet);
+  background:color-mix(in srgb,var(--card) 86%,transparent);border-color:var(--glass-edge);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+}
+@media(max-width:640px){ .modal-card{border-radius:var(--r-sheet) var(--r-sheet) 0 0} }
+.today-pill{box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+/* ── 第二版：讓玻璃看得出來 ──
+   第一版只有半透明，但底下是單色的紙，疊上去看不出差別。
+   玻璃感其實來自三件事：東西「浮」在內容上面（有陰影、內容從底下滑過）、
+   上緣一條亮邊、表面一層由亮到暗的光澤。 */
+:root{
+  --sheen:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.10) 55%,rgba(255,255,255,.22));
+  --glass-ring:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(0,0,0,.05), inset 0 0 0 1px rgba(255,255,255,.28);
+  --glass-drop:0 1px 2px rgba(0,0,0,.05), 0 6px 16px rgba(0,0,0,.07);
+  --tab-float:10px;
+}
+[data-theme="dark"]{
+  --sheen:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.02) 55%,rgba(255,255,255,.06));
+  --glass-ring:inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.3), inset 0 0 0 1px rgba(255,255,255,.05);
+  --glass-drop:0 1px 2px rgba(0,0,0,.3), 0 6px 16px rgba(0,0,0,.35);
+}
+
+/* 分頁列：離開螢幕邊緣，變成浮動的玻璃膠囊；選中的分頁是一顆會滑動的玻璃片 */
+.tabbar{
+  left:12px;right:12px;bottom:calc(var(--tab-float) + env(safe-area-inset-bottom,0px));
+  max-width:520px;margin-inline:auto;padding:0;
+  border:1px solid var(--glass-edge);border-radius:var(--r-pill);
+  background:var(--sheen), color-mix(in srgb,var(--card) 66%,transparent);
+  -webkit-backdrop-filter:blur(22px) saturate(1.9);backdrop-filter:blur(22px) saturate(1.9);
+  box-shadow:var(--glass-ring), 0 10px 30px rgba(0,0,0,.16), 0 2px 6px rgba(0,0,0,.08);
+}
+.tabbar-btn{position:relative;z-index:1;color:color-mix(in srgb,var(--ink) 78%,var(--paper))}
+.tabbar-ink{
+  top:5px;bottom:5px;left:5px;height:auto;width:calc((100% - 10px) / 4);
+  border-radius:var(--r-pill);
+  background:color-mix(in srgb,var(--ink) 9%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent);
+}
+[data-theme="dark"] .tabbar-ink{background:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+body{padding-bottom:calc(var(--tabbar-h) + var(--tab-float) + 14px + env(safe-area-inset-bottom,0px))}
+#restTimer,#backupNagBanner{bottom:calc(var(--tabbar-h) + var(--tab-float) + 12px + env(safe-area-inset-bottom,0px))}
+
+/* 上列：沒有底線，內容往上滑時漸漸隱入毛玻璃；圖示按鈕是一顆顆玻璃圓鈕 */
+.app-bar{
+  border-bottom:none;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--paper) 94%,transparent),color-mix(in srgb,var(--paper) 72%,transparent));
+  -webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);
+}
+.app-bar-actions{gap:var(--s2)}
+.app-bar .icon-btn,.cal-arrows .icon-btn{
+  border-radius:50%;border:1px solid var(--glass-edge);
+  background:var(--sheen), var(--glass);
+  box-shadow:var(--glass-ring), var(--glass-drop);
+}
+.cal-arrows{gap:var(--s2)}
+
+/* 按鈕、選項、打勾：光澤 + 亮邊 + 一點浮起來的陰影 */
+/* 黑色（選取、主要按鈕、已完成）維持純色：在深色面上疊由亮到暗的光澤，看起來會髒髒灰灰的 */
+.btn,[data-theme="dark"] .btn,
+.range-switch,.cond-seg,.weekly-nav,.plan-summary,.bw-input-shell,
+.cond-chip,.search-chip:not(.active),[data-theme="dark"] .search-chip:not(.active),
+#screenToday .set-check{
+  background:var(--sheen), var(--glass);
+  box-shadow:var(--glass-ring), var(--glass-drop);
+}
+.btn-quiet,[data-theme="dark"] .btn-quiet,#screenToday .day-nav .btn{background:none;box-shadow:none}
+#screenToday .day-nav #dpToday{background:var(--sheen), var(--glass);box-shadow:var(--glass-ring), var(--glass-drop)}
+.btn.btn-primary,[data-theme="dark"] .btn.btn-primary,.cond-pill,.today-pill{
+  background:var(--ink);
+  box-shadow:0 6px 16px color-mix(in srgb,var(--ink) 22%,transparent);
+}
+[data-theme="dark"] .btn.btn-primary,[data-theme="dark"] .cond-pill,[data-theme="dark"] .today-pill{
+  background:var(--ink);
+}
+.btn-signal,[data-theme="dark"] .btn-signal{
+  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 60%), var(--signal-fill);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 6px 16px color-mix(in srgb,var(--signal-fill) 30%,transparent);
+}
+.cond-seg button[aria-checked="true"],.range-btn.is-active,.cond-chip[aria-pressed="true"],.ws-day.is-selected{
+  background:var(--ink);
+  box-shadow:none;
+}
+[data-theme="dark"] .cond-seg button[aria-checked="true"],[data-theme="dark"] .range-btn.is-active,
+[data-theme="dark"] .cond-chip[aria-pressed="true"],[data-theme="dark"] .ws-day.is-selected{
+  background:var(--ink);
+}
+.ws-day.is-selected{box-shadow:0 6px 14px color-mix(in srgb,var(--ink) 22%,transparent)}
+#screenToday .set-check.done{
+  background:var(--ink);
+  box-shadow:0 4px 12px color-mix(in srgb,var(--ink) 20%,transparent);
+}
+#screenToday .set-check.cap{
+  background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 60%), var(--signal-fill);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 4px 12px color-mix(in srgb,var(--signal-fill) 32%,transparent);
+}
+.switch{box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
+.switch-knob{background:linear-gradient(180deg,#fff,#f1f1f1);box-shadow:0 1px 1px rgba(0,0,0,.2), 0 3px 8px rgba(0,0,0,.18)}
+#restTimer{
+  background:color-mix(in srgb,var(--ink) 84%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 14px 36px rgba(0,0,0,.28);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   版面檢查（依通用的版面原則）
+   · 對齊：上列與內容共用同一條左右邊界（原本上列 16px、內容 20px，標誌與標題差 4px）
+   · 重要的放前面：月曆格子在按鈕之前
+   · 漸進揭露：很少用的設定收起來
+   · 控制項與內容分開：浮動分頁列下方加一道捲動邊緣的淡出，內容不會硬生生被切掉
+   · 適應：橫向時避開瀏海、文字放大時並排的東西改成換行、寬螢幕限制閱讀寬度
+   ══════════════════════════════════════════════════════════════ */
+:root{ --gutter:20px; }
+.app-bar-inner{padding:0 max(var(--gutter), env(safe-area-inset-right,0px)) 0 max(var(--gutter), env(safe-area-inset-left,0px))}
+.screen-inner,#screenToday .screen-inner{
+  padding-left:max(var(--gutter), env(safe-area-inset-left,0px));
+  padding-right:max(var(--gutter), env(safe-area-inset-right,0px));
+}
+.tabbar{left:max(12px, env(safe-area-inset-left,0px));right:max(12px, env(safe-area-inset-right,0px))}
+/* 捲動邊緣：內容滑到分頁列底下時漸漸淡出 */
+body::after{
+  content:'';position:fixed;left:0;right:0;bottom:0;z-index:44;pointer-events:none;
+  height:calc(var(--tabbar-h) + var(--tab-float) + 28px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--paper) 88%,transparent) 62%,var(--paper));
+}
+/* 月曆的動作按鈕現在在格子下面 */
+#screenCalendar .cal-actions{margin-top:calc(var(--s3) * -1)}
+/* 設定裡收起來的區塊 */
+.settings-more{margin-top:var(--s5)}
+.settings-more summary{padding:var(--s3) 0}
+.text-switch{flex:none}
+/* 文字放大或螢幕很窄時：並排放不下就換行，不要擠壓或裁切 */
+#screenToday .ex-body{flex-wrap:wrap;row-gap:var(--s2)}
+#screenToday .ex-last{margin-left:auto}
+.settings-row{flex-wrap:wrap;row-gap:var(--s2)}
+.settings-row > div:first-child{flex:1 1 10em;min-width:0}
+.stat-cell-val,.finish-stats b{overflow-wrap:anywhere}
+.ex-head .ex-name{overflow-wrap:anywhere}
+/* 寬螢幕：內容維持好讀的寬度並置中，彈窗不要撐滿 */
+@media(min-width:900px){
+  .app-main,.app-bar-inner{max-width:720px}
+  #screenToday .day-title,#screenCalendar .day-title{font-size:56px}
+}
+
+/* ══════════════════════════════════════════════════════════════
+   七條規則的檢查（Erik Kennedy, 7 Rules for Creating Gorgeous UI）
+   ══════════════════════════════════════════════════════════════ */
+
+/* ① 光從上面來。
+   凸起的東西（按鈕、卡片、滑塊）上亮下暗、下方有影子；
+   凹下去的東西（輸入框、還沒打勾的格子、軌道）上緣有內陰影、底色比周圍深。
+   原本的光澤在最底下又亮回來，等於光從下面打；空的打勾格和輸入框也都畫成凸的。 */
+:root{
+  --sheen:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.12) 55%,rgba(255,255,255,0));
+  --well:color-mix(in srgb,var(--ink) 5%,var(--paper));
+  --inset:inset 0 1.5px 3px rgba(0,0,0,.11), inset 0 0 0 1px rgba(0,0,0,.035);
+}
+[data-theme="dark"]{
+  --sheen:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 55%,rgba(255,255,255,0));
+  --well:color-mix(in srgb,#000 26%,var(--paper));
+  --inset:inset 0 1.5px 3px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.3);
+}
+.bw-input-shell,.pe-input,.search-input,[data-theme="dark"] .search-input,.ex-weight-input,[data-theme="dark"] .ex-weight-input,
+#screenToday .set-check:not(.done){
+  background:var(--well);box-shadow:var(--inset);border-color:transparent;
+}
+.increment-input{background:var(--well)!important;box-shadow:var(--inset);border-color:transparent!important;border-radius:10px!important}
+.search-input{border-radius:var(--r-ctl)}
+.progress-track,.switch[aria-checked="false"]{background:var(--well);box-shadow:inset 0 1px 1.5px rgba(0,0,0,.14)}
+.sb-seg:not(.is-done):not(.is-cap){background:var(--well);box-shadow:inset 0 1px 1px rgba(0,0,0,.12)}
+/* 分段選項：軌道是凹的，選中的那一段浮在上面 */
+.cond-seg,.range-switch{background:var(--well);box-shadow:var(--inset);border-color:transparent;padding:3px;gap:2px}
+.cond-seg button,.range-btn{border:none;border-radius:11px}
+.cond-seg button{min-height:40px}
+.cond-seg button[aria-checked="true"],.range-btn.is-active,
+[data-theme="dark"] .cond-seg button[aria-checked="true"],[data-theme="dark"] .range-btn.is-active{
+  box-shadow:0 1px 2px rgba(0,0,0,.28), 0 3px 8px rgba(0,0,0,.12);
+}
+/* 按下去：整體變暗、影子消失、往下沉 1px */
+.btn:active,.cond-chip:active,.app-bar .icon-btn:active,.cal-arrows .icon-btn:active{
+  transform:translateY(1px);opacity:1;filter:brightness(.94);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.2);
+}
+[data-theme="dark"] .btn:not(.btn-primary):not(.btn-signal):active{background:var(--well)!important;color:var(--ink)!important}
+#screenToday .set-check:active{transform:translateY(1px) scale(.96)}
+
+/* ② 先黑白，顏色最後才加，而且要有用途。
+   紅色在這裡只有三個意思：今天、升重／達上限、危險的操作。
+   「立即備份」「立即更新」「安裝」只是主要按鈕，不該是紅的；分頁列也已經有玻璃片標示位置。 */
+.btn-signal,[data-theme="dark"] .btn-signal,[data-theme="auto"] .btn-signal{
+  background:var(--ink);border-color:var(--ink);color:var(--paper);
+  box-shadow:0 6px 16px color-mix(in srgb,var(--ink) 22%,transparent);
+}
+.tabbar-btn.is-active i{color:var(--ink)}
+
+/* ③ 留白加倍。「今日」是刻意做緊的（一個螢幕看完），所以加在元素裡面與行距，
+   以及其他不趕時間的畫面：彈窗、設定、進步、週報。 */
+.modal-body{padding:22px 20px 28px}
+.modal-head{padding:18px 20px}
+.settings-row{padding:16px 0}
+.settings-desc{margin-top:3px;line-height:1.55}
+.pg-lift{padding:16px 0}
+.pg-session{padding:10px 0}
+.pg-group{margin-top:var(--s5)}
+.recovery-item{padding:var(--s4) 0}
+.cond-advice{gap:var(--s3)}
+.cond-advice li{line-height:1.7}
+.disclosure-body{line-height:2}
+#condCard .cond-q{gap:10px}
+#weeklyModal .week-row{padding:14px 0}
+#weeklyModal .week-cell{padding:var(--s4) 0}
+.ex-head{min-height:56px}
+.ob-plan{padding:20px 0}
+.screen-inner{row-gap:var(--s6)}
+#screenToday .screen-inner{row-gap:var(--s5)}
+
+/* ⑤ 讓文字跳出來，也讓它退下去。
+   大的數字已經夠顯眼，字重退一級；小標籤小而淡，所以用粗體、全大寫、加字距（.kicker 已經是）。
+   選取狀態不改字重與字級 —— 一改寬度就會跳。 */
+.cond-seg button,.range-btn,.cond-chip{font-weight:var(--fw-medium)}
+.cond-seg button[aria-checked="true"],.range-btn.is-active,.cond-chip[aria-pressed="true"]{font-weight:var(--fw-medium)}
+#screenToday .ex-head .ex-name,#screenToday .ex-row.is-open .ex-head .ex-name{font-size:16px}
+.stat-cell-val,#screenCalendar .msum-num,#weeklyModal .msum-num,.finish-stats b,.week-sum b{font-weight:600}
+.finish-big{font-weight:600}
+#pgTitle{font-weight:800}
+.ws-num{font-weight:600}
+.ws-day.is-rest .ws-num{font-weight:400}
+.cond-facts{font-weight:600}
+.ex-mini{font-weight:500}
+
+/* ══════════════════════════════════════════════════════════════
+   顏色檢查
+   ──────────────────────────────────────────────────────────────
+   一個顏色只代表一件事：
+   · 紅  = 今天，以及「達上限／升重」這個事件；還有不可復原的操作
+   · 綠  = 完成、變好
+   · 琥珀 = 需要注意：缺席、狀況差、退步、補回提醒
+   · 墨色 = 其餘一切（進度、選取、開關、圖表的線、「現在」的點）
+   原本紅色同時是進度條、選取的日期、缺席、體重上升、圖表主線……
+   既是好事（升重）也是壞事（缺席），讀不出意思。
+   另外：資訊不能只靠顏色（加上形狀或紋路）、高對比設定要有對應、廣色域螢幕用更準的紅綠。
+   ══════════════════════════════════════════════════════════════ */
+:root{
+  --warn-text:#8A5A00;          /* 5.9:1 on --paper */
+  --warn-fill:#E0A030;
+}
+[data-theme="dark"]{
+  --warn-text:#F0B860;
+  --warn-fill:#D99A2B;
+}
+@media (color-gamut:p3){
+  :root{ --signal-fill:color(display-p3 .86 .10 .12); --positive-fill:color(display-p3 .22 .66 .52); }
+  [data-theme="dark"]{ --signal-fill:color(display-p3 .98 .34 .36); --positive-fill:color(display-p3 .30 .82 .60); }
+}
+
+/* 墨色：進度、選取、開關 */
+.progress-fill{background:var(--ink)}
+.switch[aria-checked="true"]{background:var(--ink)}
+[data-theme="dark"] .switch[aria-checked="true"] .switch-knob{background:linear-gradient(180deg,#3a3a40,#2a2a2e)}
+.key-line{background:var(--ink)}
+.chart-bar-now{fill:var(--ink)}
+.chart-bar{opacity:.38}
+.finish-big{color:var(--ink)}
+.ob-points li::before{background:var(--ink)}
+.cal-cell.is-selected,[data-theme="dark"] .cal-cell.is-selected{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.cal-cell.is-selected .cal-tag,#screenCalendar .cal-cell.is-selected .cal-tag{color:var(--paper)}
+/* 體重的增減沒有好壞之分 */
+#bwStatsRow .stat-cell-val.is-up,#bwStatsRow .stat-cell-val.is-down,
+#bwChartWrap .chart-foot-delta,#bwWeeklyWrap .chart-foot-delta{color:var(--ink)}
+
+/* 琥珀：需要注意 */
+.day-title.is-down,.pg-delta.is-down,#pgVolume .chart-foot-delta.is-up{color:var(--warn-text)}
+.makeup-banner,[data-theme="dark"] .makeup-banner{border-left-color:var(--warn-fill);background:none}
+.makeup-banner b,[data-theme="dark"] .makeup-banner b{color:var(--warn-text)}
+.week-dot.is-miss .week-dot-mark{color:var(--warn-text)}
+
+/* 不只靠顏色：缺席與狀況差加斜紋，部分完成只填一半，達上限的形狀不同 */
+.ws-day.is-miss .ws-bar{background:repeating-linear-gradient(90deg,var(--warn-fill) 0 4px,transparent 4px 7px)}
+.pg-cell.h-miss,.cd-cell.good-0,.cd-cell.sore-3{
+  border:none;
+  background:repeating-linear-gradient(135deg,var(--warn-fill) 0 2px,color-mix(in srgb,var(--warn-fill) 22%,transparent) 2px 5px);
+}
+.cd-cell.sore-2{border:none;background:color-mix(in srgb,var(--warn-fill) 34%,transparent)}
+.pg-cell.h-partial,.cd-cell.good-1,.cd-cell.sore-1{
+  border:none;
+  background:linear-gradient(0deg,var(--positive-fill) 50%,color-mix(in srgb,var(--positive-fill) 20%,transparent) 50%);
+}
+.mini-dot.is-cap{border-radius:50%}
+.sb-seg.is-cap{transform:scaleY(1.7)}
+.cal-heat-bar.partial{opacity:.55}
+
+/* 對比：凹下去的底色比較深，上面的灰字要再深一點 */
+#screenToday .set-check:not(.done) .set-n{color:color-mix(in srgb,var(--ink) 72%,var(--paper))}
+.cond-seg button,.range-btn{color:var(--ink)}
+.cond-seg button[aria-checked="true"],.range-btn.is-active{color:var(--paper)}
+
+/* 高對比設定（iPhone 的「增加對比」、其他系統的同類選項） */
+@media (prefers-contrast:more){
+  :root{ --concrete:#4A4A4A; --line:#8E8A85; --positive:#0A5C43; --signal-text:#A3000B; --warn-text:#6B4400;
+         --glass:var(--card); --glass-strong:var(--paper); --glass-edge:color-mix(in srgb,var(--ink) 45%,transparent); }
+  [data-theme="dark"]{ --concrete:#C9C6C2; --line:#77777f; --positive:#6EE7B0; --signal-text:#FF9AA0; --warn-text:#FFD27A;
+         --glass:var(--card); --glass-strong:var(--paper); --glass-edge:rgba(255,255,255,.5); }
+  .app-bar,.tabbar,.modal-card,[data-theme="dark"] .modal-card,#restTimer,#toast,[data-theme="dark"] #toast,
+  #pwaUpdateBanner,#pwaInstallBanner,#versionUpdateBanner,#backupNagBanner{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .app-bar,.tabbar{background:var(--paper)}
+  .tabbar{border-color:var(--ink)}
+  .modal-card,[data-theme="dark"] .modal-card{background:var(--card)}
+  #restTimer,#toast,[data-theme="dark"] #toast{background:var(--ink)}
+  .btn,.cond-chip,.ex-head,.cond-seg,.range-switch,#screenToday .set-check:not(.done),.bw-input-shell,.pe-input,.search-input{border-color:var(--ink)}
+  body::after{display:none}
+}
+
+@media(prefers-reduced-transparency:reduce){
+  .app-bar,.tabbar,#pwaUpdateBanner,#pwaInstallBanner,#versionUpdateBanner,#backupNagBanner{background:var(--card)}
+  .modal-card,[data-theme="dark"] .modal-card{background:var(--card)}
+  #restTimer,#toast,[data-theme="dark"] #toast{background:var(--ink)}
+  .app-bar,.tabbar,#restTimer,#toast,.modal-card,[data-theme="dark"] .modal-card,
+  #pwaUpdateBanner,#pwaInstallBanner,#versionUpdateBanner,#backupNagBanner{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+
 /* 進步頁的狀況格：14 天 × 三列，綠 = 好、紅 = 差，沒回答的留空框 */
 .cd-grid{display:grid;grid-template-columns:auto repeat(14,minmax(0,1fr));gap:3px;align-items:center}
-.cd-day{font-size:9px;color:var(--concrete);font-family:'Fragment Mono',ui-monospace,monospace;white-space:nowrap;height:12px;overflow:visible}
+.cd-day{font-size:9px;color:var(--concrete);font-family:'Geist Mono',ui-monospace,monospace;white-space:nowrap;height:12px;overflow:visible}
 .cd-day:last-child{direction:rtl}
 .cd-label{font-size:var(--fs-micro);color:var(--concrete);padding-right:var(--s2);white-space:nowrap}
 .cd-cell{display:block;aspect-ratio:1;border:var(--hairline) solid var(--line)}
 .pg-heat-legend .cd-cell{width:10px;height:10px}
 .cd-cell.good-2,.cd-cell.sore-0{border:none;background:var(--positive-fill)}
-.cd-cell.good-1,.cd-cell.sore-1{border:none;background:color-mix(in srgb,var(--positive-fill) 42%,transparent)}
-.cd-cell.sore-2{border:none;background:color-mix(in srgb,var(--signal-fill) 30%,transparent)}
-.cd-cell.good-0,.cd-cell.sore-3{border:none;background:color-mix(in srgb,var(--signal-fill) 62%,transparent)}
+.cd-cell.good-1,.cd-cell.sore-1{border:none;background:linear-gradient(0deg,var(--positive-fill) 50%,color-mix(in srgb,var(--positive-fill) 20%,transparent) 50%)}
+.cd-cell.sore-2{border:none;background:color-mix(in srgb,var(--warn-fill) 36%,transparent)}
+.cd-cell.good-0,.cd-cell.sore-3{border:none;background:repeating-linear-gradient(135deg,var(--warn-fill) 0 2px,color-mix(in srgb,var(--warn-fill) 22%,transparent) 2px 5px)}
 .cd-sum{flex-wrap:wrap;gap:var(--s2) var(--s4)}
 
 @media(prefers-reduced-motion:reduce){
@@ -3115,6 +3591,8 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
         </button>
       </div>
 
+      <div class="week-line" id="weekProgressBody"></div>
+
       <div class="card" id="condCard" hidden></div>
 
       <div class="card">
@@ -3124,14 +3602,6 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
         </div>
         <div class="session-bar" id="sessionBar" aria-hidden="true"></div>
         <div id="dpWorkout"></div>
-      </div>
-
-      <div class="card" id="weekProgressCard">
-        <div class="card-head">
-          <span class="kicker">本週</span>
-          <span class="card-head-note mono-num" id="weekRangeNote">—</span>
-        </div>
-        <div id="weekProgressBody"></div>
       </div>
 
       <div class="card card-tight" id="chestProgressCard">
@@ -3150,6 +3620,8 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
       <details class="disclosure">
         <summary>訓練規則</summary>
         <div class="disclosure-body">
+          點一下 = 完成，再點一下 = 達到次數上限（紅）<br>
+          同一個動作全部紅色 → 下次自動加重 · 點重量數字可以修改<br>
           RPE 7-8 · 組間 90 秒<br>
           第一組做到次數上限 → 下次 +2.5kg<br>
           睡眠未滿 6 小時，隔天重量 -10%<br>
@@ -3179,12 +3651,6 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
         </div>
       </div>
 
-      <div class="action-row cal-actions">
-        <button type="button" id="calToday" class="btn btn-quiet"><i class="ph ph-arrow-u-up-left icon" aria-hidden="true"></i>本月</button>
-        <button type="button" id="weekReportBtn" class="btn btn-quiet"><i class="ph ph-list-checks icon" aria-hidden="true"></i>週報</button>
-        <button type="button" id="exportCalBtn" class="btn btn-quiet"><i class="ph ph-image icon" aria-hidden="true"></i>匯出圖片</button>
-      </div>
-
       <div class="card card-tight">
         <div class="cal-grid cal-dow mono-num">
           <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
@@ -3195,6 +3661,12 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
           <span><i class="tag-chip">B</i> 下肢背</span>
           <span><i class="tag-chip is-rest">休</i> 休息</span>
         </div>
+      </div>
+
+      <div class="action-row cal-actions">
+        <button type="button" id="calToday" class="btn btn-quiet"><i class="ph ph-arrow-u-up-left icon" aria-hidden="true"></i>本月</button>
+        <button type="button" id="weekReportBtn" class="btn btn-quiet"><i class="ph ph-list-checks icon" aria-hidden="true"></i>週報</button>
+        <button type="button" id="exportCalBtn" class="btn btn-quiet"><i class="ph ph-image icon" aria-hidden="true"></i>匯出圖片</button>
       </div>
 
       <div class="card">
@@ -3573,7 +4045,7 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 <div id="toast" role="status" aria-live="polite">已複製</div>
 <script>
 'use strict';
-const APP_VERSION = 'v3.5.0';
+const APP_VERSION = 'v3.6.0';
 const SCHEMA_VERSION = 3;
 
 /* ── visible error banner ── */
@@ -3594,15 +4066,15 @@ const SCHEMA_VERSION = 3;
    ══════════════════════════════════════════════ */
 const LEGACY_WORKOUTS = {
   A: [
-    { id:'chest_press',         name:'合式胸部推舉機',   sets:4, reps:'6-10',  kg:36, note:'肩胛夾緊' },
+    { id:'chest_press',         name:'合式胸部推舉機',   sets:4, reps:'6-10',  kg:36, note:'' },
     { id:'pec_fly',             name:'蝴蝶機',           sets:3, reps:'10-15', kg:36, note:'' },
     { id:'triceps_press',       name:'三頭肌推舉機',     sets:3, reps:'8-12',  kg:43, note:'' },
-    { id:'lat_pulldown_narrow', name:'散式高拉訓練機',   sets:3, reps:'8-12',  kg:36, note:'握窄，上背厚度' },
+    { id:'lat_pulldown_narrow', name:'散式高拉訓練機',   sets:3, reps:'8-12',  kg:36, note:'' },
     { id:'ab_machine',          name:'腹部訓練機',       sets:3, reps:'12-15', kg:63, note:'' },
   ],
   B: [
-  { id:'leg_press',           name:'大腿推蹬訓練機',   sets:4, reps:'6-10',  kg:60, note:'同機順便補小腿，不另記一個動作' },
-  { id:'lat_pulldown_wide',   name:'散式高拉訓練機',   sets:4, reps:'6-10',  kg:36, note:'握寬，背闊' },
+  { id:'leg_press',           name:'大腿推蹬訓練機',   sets:4, reps:'6-10',  kg:60, note:'' },
+  { id:'lat_pulldown_wide',   name:'散式高拉訓練機',   sets:4, reps:'6-10',  kg:36, note:'' },
   { id:'bicep_curl',          name:'二頭肌彎舉訓練機', sets:3, reps:'8-12',  kg:36, note:'' },
   { id:'lower_back',          name:'下背訓練機',       sets:2, reps:'12',    kg:63, note:'' },
 ]
@@ -4041,7 +4513,9 @@ function applyPlan(p){
       sets:Math.max(1, Math.min(10, parseInt(e.sets, 10) || 3)),
       reps:String(e.reps || '8-12'),
       kg:Number(e.kg) || 0,
-      note:e.note || '',
+      /* 動作底下的說明文字（握法、姿勢提示）全部不顯示了；
+         已存在 recomp_plan 裡的舊備註不刪，只是不讀 */
+      note:'',
     }));
     WORKOUT_NAMES[code] = p.workouts[code].name || code;
   });
@@ -4664,7 +5138,8 @@ function renderBwWeekly(){
     const cx = padL + slot * i + slot / 2;
     const h = Math.abs(x.d) * scale;
     const y = x.d <= 0 ? zeroY : zeroY - h;
-    const color = x.d < 0 ? 'var(--positive-fill)' : x.d > 0 ? 'var(--signal-fill)' : 'var(--concrete)';
+    /* 往上或往下由位置表示；體重增減本身沒有好壞，不上色 */
+    const color = x.d === 0 ? 'var(--concrete)' : 'var(--ink)';
     bars += `<rect x="${(cx - barW/2).toFixed(1)}" y="${y.toFixed(1)}"
                width="${barW.toFixed(1)}" height="${Math.max(2, h).toFixed(1)}"
                fill="${color}"/>`;
@@ -4777,7 +5252,7 @@ function renderBwChart(){
   /* ── 趨勢線 ── */
   const maPath = ma.map((m,i) =>
     `${i ? 'L' : 'M'}${xFor(m.e).toFixed(1)},${yFor(m.v).toFixed(1)}`).join(' ');
-  const trend = `<path d="${maPath}" fill="none" stroke="var(--signal)" stroke-width="2"
+  const trend = `<path d="${maPath}" fill="none" stroke="var(--ink)" stroke-width="2"
                    stroke-linecap="round" stroke-linejoin="round"/>`;
 
   /* ── 里程碑：只標端點與極值，不是每個點都標 ── */
@@ -4803,7 +5278,7 @@ function renderBwChart(){
   /* 最新值直接標在線尾 */
   const endX = xFor(last), endY = yFor(last.w);
   const endLabel =
-    `<circle cx="${endX.toFixed(1)}" cy="${endY.toFixed(1)}" r="4" fill="var(--signal)"
+    `<circle cx="${endX.toFixed(1)}" cy="${endY.toFixed(1)}" r="4" fill="var(--ink)"
        stroke="var(--card)" stroke-width="2"/>`
     + `<text x="${(endX+11).toFixed(1)}" y="${(endY+7).toFixed(1)}" class="chart-value">${last.w}</text>`;
 
@@ -4827,7 +5302,7 @@ function renderBwChart(){
       ${grid}${band}${dots}${trend}${marks}${endLabel}${xAxis}
       <g class="chart-cursor" hidden>
         <line y1="${padT}" y2="${padT+plotH}" stroke="var(--ink)" stroke-width="1" opacity=".3"/>
-        <circle r="4" fill="var(--signal)" stroke="var(--card)" stroke-width="2"/>
+        <circle r="4" fill="var(--ink)" stroke="var(--card)" stroke-width="2"/>
       </g>
       ${hot}
     </svg>
@@ -4886,6 +5361,7 @@ function selectDate(dateObj){
   const plan = getPlanForDate(selectedDateObj);
   const dateStr = formatDateStr(selectedDateObj);
 
+  if(_exOpen.ds !== dateStr) _exOpen = { ds:null, id:null };
   renderDayHeader(plan, dateStr);
   renderCondition();
   renderWorkoutSection(plan, dateStr);
@@ -4979,10 +5455,11 @@ function renderWeekProgress(){
 
   const pct = setsTotal ? Math.round(setsDone / setsTotal * 100) : 0;
   body.innerHTML = `
-    <div class="week-sum">
+    <span class="kicker">本週</span>
+    <span class="week-sum">
       <span><b class="mono-num">${dayDone}</b>/${dayTotal} 天完成</span>
       <span><b class="mono-num">${setsDone}</b>/${setsTotal} 組</span>
-    </div>
+    </span>
     <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>`;
 }
 
@@ -5110,6 +5587,7 @@ function renderWorkoutSection(plan, dateStr){
   }
   const list = WORKOUTS[plan.train];
 
+  const openId = currentOpenExercise(plan, dateStr);
   workoutDiv.innerHTML = makeupHtml + list.map((ex, i) => {
     const id = escapeHtml(ex.id);
     const liveKg = displayKg(ex, dateStr);
@@ -5131,22 +5609,61 @@ function renderWorkoutSection(plan, dateStr){
         <b>${prev.kg}kg</b> · ${prev.done}/${prev.total}${better ? ' ↑' : ''}</div>`;
     }
 
-    return `<div class="ex-row${done === ex.sets ? ' is-complete' : ''}" data-ex-row="${id}" style="--i:${i}">
-      <div class="ex-name">${escapeHtml(ex.name)}<i class="ph ph-check-circle ex-done" aria-hidden="true"></i></div>
-      <div class="ex-sub">
-        <span class="mono-num ex-weight-label weight-display" data-ex-weight="${id}">${weightLabelHtml(ex, dateStr)}</span>
-        ${ex.note ? `<span class="ex-note">${escapeHtml(ex.note)}</span>` : ''}
-      </div>
-      <div class="ex-body">
-        <div class="ex-checks">${setsHtml}</div>
-        ${lastHtml}
+    const open = ex.id === openId;
+    return `<div class="ex-row${done === ex.sets ? ' is-complete' : ''}${open ? ' is-open' : ''}" data-ex-row="${id}" style="--i:${i}">
+      <button type="button" class="ex-head" data-ex-toggle="${id}" aria-expanded="${open}">
+        <span class="ex-name">${escapeHtml(ex.name)}<i class="ph ph-check-circle ex-done" aria-hidden="true"></i></span>
+        <span class="ex-mini" data-ex-mini="${id}">${exMiniHtml(ex, dateStr)}</span>
+        <i class="ph ph-caret-down ex-chev" aria-hidden="true"></i>
+      </button>
+      <div class="ex-detail">
+        <div class="ex-sub">
+          <span class="mono-num ex-weight-label weight-display" data-ex-weight="${id}">${weightLabelHtml(ex, dateStr)}</span>
+          ${ex.note ? `<span class="ex-note">${escapeHtml(ex.note)}</span>` : ''}
+        </div>
+        <div class="ex-body">
+          <div class="ex-checks">${setsHtml}</div>
+          ${lastHtml}
+        </div>
       </div>
     </div>`;
   }).join('') +
-  `<div class="ex-hint">點一下 = 完成，再點一下 = 達到次數上限（紅）<br>同一個動作全部紅色 → 下次自動加重 · 點重量數字可以修改</div>
-   <button type="button" id="exportTrainCardBtn" class="btn" style="width:100%">
+  `<button type="button" id="exportTrainCardBtn" class="ex-export">
      <i class="ph ph-share-network icon" aria-hidden="true"></i>匯出今日訓練卡（社群打卡）
    </button>`;
+}
+
+/* ── 一次只展開一個動作 ──
+   五個動作全部攤開要滑三個螢幕，下面的東西很容易被忽略。
+   現在只展開「正在做的那一個」，其餘收成一行（重量＋每一組的小方塊）；
+   做完一個自動展開下一個，也可以點任何一行自己展開或收起。 */
+let _exOpen = { ds:null, id:null };
+let _exAdvanceTimer = null;
+function currentOpenExercise(plan, dateStr){
+  /* 記住的那一個還在今天的課表裡才算數（匯入、清除、改課表之後可能已經不在了） */
+  if(_exOpen.ds === dateStr && (_exOpen.id === null || (WORKOUTS[plan.train] || []).some(x => x.id === _exOpen.id))) return _exOpen.id;
+  const np = nextPendingSet(plan, dateStr);
+  return np ? np.ex.id : null;
+}
+function openExercise(id){
+  if(!selectedDateObj) return;
+  _exOpen = { ds:formatDateStr(selectedDateObj), id:id || null };
+  document.querySelectorAll('#dpWorkout .ex-row').forEach(r => {
+    const on = r.dataset.exRow === id;
+    r.classList.toggle('is-open', on);
+    const h = r.querySelector('.ex-head');
+    if(h) h.setAttribute('aria-expanded', String(on));
+  });
+}
+function exMiniHtml(ex, dateStr){
+  let dots = '', done = 0;
+  for(let s = 1; s <= ex.sets; s++){
+    const v = lsGet(`recomp_set_id_${dateStr}_${ex.id}_${s}`, '0');
+    if(v !== '0') done++;
+    dots += `<i class="mini-dot${v === '2' ? ' is-cap' : v === '1' ? ' is-done' : ''}"></i>`;
+  }
+  return `<span class="mono-num">${displayKg(ex, dateStr)}kg</span>
+    <span class="mini-dots" role="img" aria-label="${done}/${ex.sets} 組完成">${dots}</span>`;
 }
 
 /* 目前這一天的下一個還沒做的組，用在計時器上：「下一組 · 蝴蝶機 第 2 組」 */
@@ -5529,211 +6046,203 @@ function findMakeupReminders(dateObj){
 
   return reminders;
 }
+/* ══════════════════════════════════════════════
+   分享卡的共用畫法（訓練卡、進步卡）
+   跟 app 一樣的玻璃質感：柔和的底色光暈、圓角的玻璃面板
+   （半透明白 + 上緣亮邊 + 柔和陰影）、圓角的組數方塊。
+   ══════════════════════════════════════════════ */
+const LOGO_R_PATH = 'M188.64 379.68L121.57 379.68L121.57 132.32L228.15 132.32Q255.71 132.32 276.38 142.36Q297.05 152.41 308.59 171.25Q320.13 190.09 320.13 216.32Q320.13 242.88 308.34 261.15Q296.55 279.41 275.30 288.71Q254.05 298 225.83 298L162.08 298L162.08 245.87L212.22 245.87Q224.17 245.87 232.64 242.88Q241.10 239.90 245.59 233.42Q250.07 226.95 250.07 216.32Q250.07 205.70 245.59 199.06Q241.10 192.42 232.64 189.26Q224.17 186.11 212.22 186.11L188.64 186.11L188.64 379.68M328.43 379.68L255.38 379.68L194.95 266.13L266.34 266.13';
+function cardKit(ctx, W, H){
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const c = isDark
+    ? { bg:'#17171a', fg:'#e8e4df', muted:'#9a9a9a', accent:'#ff4d58', track:'rgba(255,255,255,.10)', rule:'rgba(255,255,255,.09)',
+        pos:'#35d195', warn:'#f0b860', onAccent:'#18181b', panel:'rgba(255,255,255,.055)', panelEdge:'rgba(255,255,255,.14)', hi:'rgba(255,255,255,.22)',
+        shadow:'rgba(0,0,0,.45)', glowA:'rgba(255,77,88,.20)', glowB:'rgba(120,140,255,.10)' }
+    : { bg:'#F5F3F0', fg:'#141414', muted:'#6F6F6F', accent:'#E30613', track:'rgba(20,20,20,.08)', rule:'rgba(20,20,20,.08)',
+        pos:'#0F7A5A', warn:'#8A5A00', onAccent:'#ffffff', panel:'rgba(255,255,255,.62)', panelEdge:'rgba(255,255,255,.9)', hi:'rgba(255,255,255,.95)',
+        shadow:'rgba(40,30,20,.13)', glowA:'rgba(227,6,19,.13)', glowB:'rgba(255,190,120,.20)' };
+  const SANS = '-apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+  const MONO = 'ui-monospace, "SF Mono", Menlo, monospace';
+  const rr = (x, y, w, h, r) => {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+    else{ ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  };
+  return {
+    c, isDark, SANS, MONO, rr,
+    font: (weight, size, stack) => `${weight} ${size}px ${stack || SANS}`,
+    ls: v => { try{ ctx.letterSpacing = v; }catch(e){} },
+    fit(text, maxW){
+      /* 先翻成顯示用的語言再截斷：截到一半的中文在英文模式下翻不出來 */
+      text = window.tr ? window.tr(text) : text;
+      if(ctx.measureText(text).width <= maxW) return text;
+      let t = text;
+      while(t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+      return t + '…';
+    },
+    /* 底：紙色 + 兩團很淡的光暈，玻璃面板疊在上面才看得出是玻璃 */
+    background(){
+      ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H);
+      const glow = (x, y, r, col) => {
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      };
+      glow(W * .92, H * .10, W * .75, c.glowA);
+      glow(W * .05, H * .88, W * .80, c.glowB);
+    },
+    /* 玻璃面板 */
+    panel(x, y, w, h, r){
+      ctx.save();
+      ctx.shadowColor = c.shadow; ctx.shadowBlur = 48; ctx.shadowOffsetY = 18;
+      rr(x, y, w, h, r); ctx.fillStyle = c.panel; ctx.fill();
+      ctx.restore();
+      const g = ctx.createLinearGradient(0, y, 0, y + h);
+      g.addColorStop(0, isDark ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.55)');
+      g.addColorStop(.5, 'rgba(255,255,255,0)');
+      rr(x, y, w, h, r); ctx.fillStyle = g; ctx.fill();
+      rr(x + 1.5, y + 1.5, w - 3, h - 3, r - 1.5); ctx.strokeStyle = c.panelEdge; ctx.lineWidth = 3; ctx.stroke();
+    },
+    /* 實心的圓角色塊，上半部帶一層光澤 */
+    pill(x, y, w, h, r, fill){
+      rr(x, y, w, h, r); ctx.fillStyle = fill; ctx.fill();
+      const g = ctx.createLinearGradient(0, y, 0, y + h);
+      g.addColorStop(0, 'rgba(255,255,255,.30)'); g.addColorStop(.6, 'rgba(255,255,255,0)');
+      rr(x, y, w, h, r); ctx.fillStyle = g; ctx.fill();
+    },
+    /* 「R.」標誌，h 是字高 */
+    logo(x, y, h){
+      const k = h / 247.36;
+      ctx.save();
+      ctx.translate(x - 121.57 * k, y - 132.32 * k); ctx.scale(k, k);
+      ctx.fillStyle = c.fg; ctx.fill(new Path2D(LOGO_R_PATH));
+      ctx.fillStyle = c.accent; ctx.fillRect(342.43, 331.68, 48, 48);
+      ctx.restore();
+      return 268.86 * k;      /* 標誌寬度 */
+    },
+    header(title, right){
+      const PAD = 72;
+      const lw = this.logo(PAD, 78, 58);
+      ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+      ctx.fillStyle = c.fg; ctx.font = this.font(900, 58); this.ls('-1.5px');
+      ctx.fillText('RECOMP', PAD + lw + 20, 76); this.ls('0px');
+      ctx.fillStyle = c.fg; ctx.font = this.font(800, 34);
+      ctx.fillText(title, PAD, 168);
+      ctx.fillStyle = c.muted; ctx.font = this.font(500, 26, MONO); ctx.textAlign = 'right';
+      ctx.fillText(right, W - PAD, 174);
+      ctx.textAlign = 'left';
+    },
+    footer(right){
+      const PAD = 72, y = H - 78;
+      ctx.fillStyle = c.muted; ctx.font = this.font(600, 22, MONO); ctx.textAlign = 'left';
+      ctx.fillText(`RECOMP ${APP_VERSION}`, PAD, y);
+      if(right){
+        ctx.textAlign = 'right'; ctx.fillStyle = c.fg; ctx.font = this.font(700, 24, MONO);
+        ctx.fillText(right, W - PAD, y - 1);
+        ctx.textAlign = 'left';
+      }
+    },
+  };
+}
+
 function drawTrainingCard(){
   if(!selectedDateObj) return null;
-
   const plan = getPlanForDate(selectedDateObj);
   const dateStr = formatDateStr(selectedDateObj);
   if(!isTrainDay(plan.train)) return null;
-
   const list = WORKOUTS[plan.train];
 
-  /* 固定 4:5（1080×1350）—— IG / Threads 動態牆最吃得開的比例。
-     之前是 540 寬、高度隨動作數變動，貼上去會被裁切。 */
-  const W = 1080, H = 1350;
-  const PAD = 72;
-
+  /* 固定 4:5（1080×1350）—— IG / Threads 動態牆最吃得開的比例 */
+  const W = 1080, H = 1350, PAD = 72;
   const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
+  canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
   if(!ctx) return null;
   ctx.textBaseline = 'top';
+  const k = cardKit(ctx, W, H), c = k.c;
 
-  /* 「跟隨系統」已在 initTheme 解析成實際的 light / dark */
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-
-  const bg     = isDark ? '#1a1a1e' : '#F5F3F0';
-  const fg     = isDark ? '#e8e4df' : '#141414';
-  const muted  = isDark ? '#9a9a9a' : '#6F6F6F';
-  const accent = isDark ? '#ff4d58' : '#E30613';
-  const cardBg = isDark ? '#242428' : '#FFFCF9';
-  const track  = isDark ? '#333338' : '#D9D4CE';
-
-  /* 明確指定中文字型，不然各裝置 fallback 出來的字重差很多 */
-  const SANS = '-apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
-  const MONO = 'ui-monospace, "SF Mono", Menlo, monospace';
-  const font = (weight, size, stack) => `${weight} ${size}px ${stack || SANS}`;
-
-  const setLS = v => { try{ ctx.letterSpacing = v; }catch(e){} };
-
-  /* 文字過長就截斷加省略號 */
-  function fitText(text, maxW){
-    if(ctx.measureText(text).width <= maxW) return text;
-    let t = text;
-    while(t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
-    return t + '…';
-  }
-
-  /* Neo-Brutalist 硬陰影：先畫一塊位移的實心色，再疊卡片 */
-  function hardCard(x, y, w, h, fill){
-    ctx.fillStyle = fg;
-    ctx.fillRect(x + 8, y + 8, w, h);
-    ctx.fillStyle = fill;
-    ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = fg;
-    ctx.lineWidth = 3;
-    ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
-  }
-
-  /* ── 底 ── */
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = accent;
-  ctx.fillRect(0, 0, W, 16);
-
-  /* ── 抬頭 ── */
-  ctx.fillStyle = fg;
-  ctx.font = font(900, 72);
-  setLS('-2px');
-  ctx.fillText('RECOMP', PAD, 78);
-  setLS('0px');
-
-  ctx.fillStyle = accent;
-  ctx.font = font(800, 30);
-  ctx.fillText(getTrainText(plan.train), PAD, 170);
-
-  ctx.fillStyle = muted;
-  ctx.font = font(500, 26, MONO);
-  ctx.textAlign = 'right';
-  ctx.fillText(formatDateStrPad(selectedDateObj), W - PAD, 174);
-  ctx.textAlign = 'left';
+  k.background();
+  k.header(getTrainText(plan.train), formatDateStrPad(selectedDateObj));
 
   /* ── 完成度 ── */
   const totalSets = list.reduce((s, ex) => s + ex.sets, 0);
   let doneSets = 0;
-  list.forEach(ex => {
-    for(let s = 1; s <= ex.sets; s++){
-      if(lsGet(`recomp_set_id_${dateStr}_${ex.id}_${s}`, '0') !== '0') doneSets++;
-    }
-  });
+  list.forEach(ex => { doneSets += setsDoneFor(ex, dateStr); });
   const pct = totalSets ? Math.round(doneSets / totalSets * 100) : 0;
+  const allDone = pct === 100;
 
-  /* ── 主視覺卡：把完成率放大成主角 ── */
-  const heroY = 232, heroH = 286;
-  hardCard(PAD, heroY, W - PAD * 2, heroH, cardBg);
+  /* ── 主視覺：一塊玻璃面板，完成率是主角 ── */
+  const heroY = 236, heroH = 270, inX = PAD + 44;
+  k.panel(PAD, heroY, W - PAD * 2, heroH, 44);
 
-  ctx.fillStyle = fg;
-  ctx.font = font(900, 172, MONO);
-  setLS('-6px');
+  ctx.fillStyle = c.fg; ctx.font = k.font(900, 150, k.MONO); k.ls('-6px');
   const pctText = String(pct);
-  ctx.fillText(pctText, PAD + 40, heroY + 52);
-  const pctW = ctx.measureText(pctText).width;
-  setLS('0px');
-
-  ctx.fillStyle = accent;
-  ctx.font = font(900, 64);
-  ctx.fillText('%', PAD + 40 + pctW + 12, heroY + 136);
+  ctx.fillText(pctText, inX, heroY + 40);
+  const pctW = ctx.measureText(pctText).width; k.ls('0px');
+  ctx.fillStyle = c.muted; ctx.font = k.font(900, 60);
+  ctx.fillText('%', inX + pctW + 10, heroY + 118);
 
   ctx.textAlign = 'right';
-  ctx.fillStyle = muted;
-  ctx.font = font(700, 24);
-  setLS('3px');
-  ctx.fillText('COMPLETE', W - PAD - 40, heroY + 56);
-  setLS('0px');
-
-  ctx.fillStyle = fg;
-  ctx.font = font(800, 52, MONO);
-  ctx.fillText(`${doneSets}/${totalSets}`, W - PAD - 40, heroY + 92);
+  ctx.fillStyle = c.muted; ctx.font = k.font(700, 22); k.ls('3px');
+  ctx.fillText('COMPLETE', W - inX, heroY + 50); k.ls('0px');
+  ctx.fillStyle = c.fg; ctx.font = k.font(800, 54, k.MONO);
+  ctx.fillText(`${doneSets}/${totalSets}`, W - inX, heroY + 84);
   /* 全部做完就把標籤換成綠色，讓「完成」在縮圖上一眼看得出來 */
-  const allDone = pct === 100;
-  ctx.fillStyle = allDone ? (isDark ? '#35d195' : '#0F7A5A') : muted;
-  ctx.font = font(allDone ? 800 : 600, 22);
-  ctx.fillText(allDone ? '✓ 全部完成' : '組完成', W - PAD - 40, heroY + 154);
+  ctx.fillStyle = allDone ? c.pos : c.muted;
+  ctx.font = k.font(allDone ? 800 : 600, 22);
+  ctx.fillText(allDone ? '✓ 全部完成' : '組完成', W - inX, heroY + 150);
   ctx.textAlign = 'left';
 
-  /* 進度條 */
-  const barX = PAD + 40, barY = heroY + heroH - 52, barW = W - PAD * 2 - 80, barH = 20;
-  ctx.fillStyle = track;
-  ctx.fillRect(barX, barY, barW, barH);
-  ctx.fillStyle = pct === 100 ? (isDark ? '#35d195' : '#22AA88') : accent;
-  ctx.fillRect(barX, barY, barW * pct / 100, barH);
-  ctx.strokeStyle = fg;
-  ctx.lineWidth = 3;
-  ctx.strokeRect(barX + 1.5, barY + 1.5, barW - 3, barH - 3);
+  /* 進度條：膠囊形 */
+  const barY = heroY + heroH - 56, barW = W - inX * 2, barH = 18;
+  k.rr(inX, barY, barW, barH, 9); ctx.fillStyle = c.track; ctx.fill();
+  if(pct > 0) k.pill(inX, barY, Math.max(barH, barW * pct / 100), barH, 9, allDone ? c.pos : c.fg);
 
-  /* ── 動作清單 ── */
-  const footerY = H - 96;
-  const listArea = heroY + heroH + 40;
-  const avail = footerY - listArea - 24;
-  const rowH = Math.min(140, avail / list.length);
-  /* 動作數不同（A 五項、B 四項），把整塊清單置中，
-     才不會像之前那樣底部空一大塊 */
-  const listTop = listArea + (avail - rowH * list.length) / 2;
-  const dot = 26, dotGap = 9;
+  /* ── 動作清單：第二塊玻璃面板 ── */
+  const listY = heroY + heroH + 36, listBottom = H - 120;
+  const listH = listBottom - listY;
+  k.panel(PAD, listY, W - PAD * 2, listH, 44);
+  const rowH = Math.min(132, (listH - 36) / list.length);
+  const top = listY + (listH - rowH * list.length) / 2;
+  const dot = 36, gap = 10;
 
   list.forEach((ex, i) => {
-    const y = listTop + i * rowH;
-    const liveKg = displayKg(ex, dateStr);
-
-    /* 分隔線 */
+    const y = top + i * rowH, mid = y + rowH / 2;
     if(i > 0){
-      ctx.strokeStyle = isDark ? '#333338' : '#D9D4CE';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(PAD, y - rowH * 0.06);
-      ctx.lineTo(W - PAD, y - rowH * 0.06);
-      ctx.stroke();
+      ctx.strokeStyle = c.rule; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(inX, y); ctx.lineTo(W - inX, y); ctx.stroke();
     }
-
-    /* 名稱 */
-    ctx.fillStyle = fg;
-    ctx.font = font(700, 30);
-    const dotsW = ex.sets * (dot + dotGap);
-    ctx.fillText(fitText(ex.name, W - PAD * 2 - dotsW - 40), PAD, y + 14);
-
-    /* 重量 · 次數 */
-    ctx.fillStyle = muted;
-    ctx.font = font(500, 24, MONO);
-    ctx.fillText(`${liveKg}kg · ${ex.reps}`, PAD, y + 54);
-
+    const dotsW = ex.sets * dot + (ex.sets - 1) * gap;
+    ctx.fillStyle = c.fg; ctx.font = k.font(700, 31);
+    ctx.fillText(k.fit(ex.name, W - inX * 2 - dotsW - 36), inX, mid - 40);
+    const kg = displayKg(ex, dateStr);
+    const inc = parseFloat(lsGet(bumpKey(dateStr, ex.id), '')) || 0;
+    ctx.fillStyle = c.muted; ctx.font = k.font(500, 24, k.MONO);
+    const sub = `${kg}kg · ${ex.reps}`;
+    ctx.fillText(sub, inX, mid + 6);
+    if(inc > 0){
+      /* 這天升重了：紅色只留給這件事 */
+      const sw = ctx.measureText(sub).width;
+      ctx.fillStyle = c.accent; ctx.font = k.font(800, 22, k.MONO);
+      ctx.fillText(`▲ +${inc}`, inX + sw + 18, mid + 8);
+    }
     /* 組數方塊：空 / 完成 / 達上限 */
     for(let s = 0; s < ex.sets; s++){
       const state = lsGet(`recomp_set_id_${dateStr}_${ex.id}_${s+1}`, '0');
-      const bx = W - PAD - dotsW + s * (dot + dotGap) + dotGap;
-      const by = y + 26;
-      ctx.fillStyle = state === '2' ? accent : state === '1' ? fg : 'transparent';
-      if(state !== '0') ctx.fillRect(bx, by, dot, dot);
-      ctx.strokeStyle = state === '0' ? (isDark ? '#44444a' : '#C9C4BE') : fg;
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(bx + 1.25, by + 1.25, dot - 2.5, dot - 2.5);
+      const bx = W - inX - dotsW + s * (dot + gap), by = mid - dot / 2;
+      if(state === '0'){
+        k.rr(bx, by, dot, dot, 11); ctx.fillStyle = c.track; ctx.fill();
+      }else{
+        k.pill(bx, by, dot, dot, 11, state === '2' ? c.accent : c.fg);
+        ctx.strokeStyle = state === '2' ? c.onAccent : c.bg; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(bx + 10, by + 19); ctx.lineTo(bx + 16, by + 25); ctx.lineTo(bx + 27, by + 12); ctx.stroke();
+      }
     }
   });
 
-  /* ── 頁尾 ── */
-  ctx.strokeStyle = fg;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(PAD, footerY);
-  ctx.lineTo(W - PAD, footerY);
-  ctx.stroke();
-
-  ctx.fillStyle = muted;
-  ctx.font = font(600, 22, MONO);
-  ctx.fillText(`RECOMP ${APP_VERSION}`, PAD, footerY + 22);
-
   const bw = getBwEntry(selectedDateObj.getFullYear(), selectedDateObj.getMonth(), selectedDateObj.getDate());
-  if(bw){
-    ctx.textAlign = 'right';
-    ctx.fillStyle = fg;
-    ctx.font = font(700, 24, MONO);
-    ctx.fillText(
-      `BW ${bw.w}kg${bw.bf !== null && bw.bf !== undefined ? ` · BF ${bw.bf}%` : ''}`,
-      W - PAD, footerY + 21
-    );
-    ctx.textAlign = 'left';
-  }
-
+  k.footer(bw ? `BW ${bw.w}kg${bw.bf !== null && bw.bf !== undefined ? ` · BF ${bw.bf}%` : ''}` : '');
   return canvas;
 }
 function drawCalendarToCanvas(){
@@ -6117,6 +6626,7 @@ function setPref(id, val){
   lsSet(pref.key, val ? '1' : '0');
 }
 
+let _incOpen = false;
 function renderSettings(){
   const list = document.getElementById('settingsList');
   const info = document.getElementById('settingsVersionInfo');
@@ -6141,6 +6651,15 @@ function renderSettings(){
       </div>
     </div>`;
 
+  const size = lsGet('rcmeta_textsize', '1');
+  html += `<div class="settings-row">
+      <div><div class="settings-label">文字大小</div><div class="settings-desc">整個畫面一起放大，放不下的內容會自動換行</div></div>
+      <div class="range-switch text-switch" role="group" aria-label="文字大小">
+        ${[['1','標準'],['1.1','大'],['1.2','特大']].map(([v, l]) =>
+          `<button type="button" class="range-btn${size === v ? ' is-active' : ''}" data-textsize="${v}" aria-pressed="${size === v}">${l}</button>`).join('')}
+      </div>
+    </div>`;
+
   html += Object.entries(PREFS).map(([id, pref]) => {
     const isOn = getPref(id);
     return `<div class="settings-row">
@@ -6155,8 +6674,9 @@ function renderSettings(){
 
   /* 訓練器材加重設定 */
   const exList = allExercises();
-  html += '<div style="margin-top:20px;padding-top:14px;border-top:1px solid var(--line)">';
-  html += '<div class="kicker" style="margin-bottom:8px">每次加重量設定</div>';
+  /* 很少改、又有九列：收起來，設定頁才不會一打開就是一長串 */
+  html += `<details class="disclosure settings-more"${_incOpen ? ' open' : ''}>`;
+  html += '<summary>每次加重量設定</summary><div class="disclosure-body">';
   html += '<div class="settings-desc" style="margin-bottom:10px">做滿全部組數時，該動作自動增加的重量（kg）</div>';
 
   html += exList.map(ex => {
@@ -6171,7 +6691,7 @@ function renderSettings(){
         <input type="number" class="increment-input" data-exid="${ex.id}"
           value="${inc}" step="0.5" min="0.5" max="20"
           style="width:64px;padding:5px 7px;font-size:13px;
-          font-family:'Fragment Mono',monospace;
+          font-family:'Geist Mono',monospace;
           border:1px solid var(--line);border-radius:3px;
           background:var(--card);color:var(--ink);text-align:center">
         <span class="small muted">kg</span>
@@ -6179,9 +6699,11 @@ function renderSettings(){
     </div>`;
   }).join('');
 
-  html += '</div>';
+  html += '</div></details>';
 
   list.innerHTML = html;
+  const more = list.querySelector('.settings-more');
+  if(more) more.addEventListener('toggle', () => { _incOpen = more.open; });
 
   if(info){
     info.textContent = `${APP_VERSION} · schema ${SCHEMA_VERSION}`;
@@ -6226,6 +6748,16 @@ function initSettings(){
 });
 document.getElementById('settingsList').addEventListener('click', e => {
   if(e.target.closest('#planEditBtn')){ closeSettings(); openPlanEditor(); return; }
+  const ts = e.target.closest('[data-textsize]');
+  if(ts){
+    const v = ts.dataset.textsize;
+    if(v === '1') lsRemove('rcmeta_textsize'); else lsSet('rcmeta_textsize', v);
+    document.documentElement.style.zoom = v === '1' ? '' : v;
+    renderSettings();
+    const again = document.querySelector(`#settingsList [data-textsize="${v}"]`);
+    if(again) again.focus({ preventScroll:true });
+    return;
+  }
   const btn = e.target.closest('[data-pref]');
   if(!btn) return;
     const prefId = btn.dataset.pref;
@@ -6548,7 +7080,11 @@ function beginWeightEdit(weightSpan){
   const shownKg = displayKg(ex, dateStr);
   const row = weightSpan.closest('[data-ex-row]');
   const label = row && row.querySelector('[data-ex-weight]');
-  const restore = () => { if(label) label.innerHTML = weightLabelHtml(ex, dateStr); };
+  const restore = () => {
+    if(label) label.innerHTML = weightLabelHtml(ex, dateStr);
+    const mini = row && row.querySelector('[data-ex-mini]');
+    if(mini) mini.innerHTML = exMiniHtml(ex, dateStr);
+  };
 
   weightSpan.innerHTML = `<input type="number" class="ex-weight-input" value="${shownKg}" step="0.5" min="0" max="500" inputmode="decimal" aria-label="${escapeHtml(ex.name)} 重量">`;
   const input = weightSpan.querySelector('.ex-weight-input');
@@ -6675,6 +7211,28 @@ document.getElementById('dpWorkout').addEventListener('keydown', e => {
     if(label) label.innerHTML = weightLabelHtml(ex, dateStr);
     row.classList.toggle('is-complete', doneAfter === ex.sets);
     renderSessionBar(plan, dateStr);
+    const mini = row.querySelector('[data-ex-mini]');
+    if(mini) mini.innerHTML = exMiniHtml(ex, dateStr);
+    /* 做完一個動作 → 展開下一個。
+       只在「剛剛變成做完」的那一下排程：最後一組要點兩下才是「上限」，
+       第一下就收起來的話，第二下會點到下一個動作。每次點擊都重新計時，
+       剛升重則多留 10 秒（「撤銷」在這一列裡）。 */
+    clearTimeout(_exAdvanceTimer);
+    const doneBefore = before.filter(v => v !== '0').length;
+    if(doneAfter === ex.sets && (doneBefore < ex.sets || next === '2')){
+      _exAdvanceTimer = setTimeout(() => {
+        if(!selectedDateObj || formatDateStr(selectedDateObj) !== dateStr) return;
+        if(!row.isConnected || !row.classList.contains('is-open')) return;
+        if(setsDoneFor(ex, dateStr) < ex.sets) return;
+        const np = nextPendingSet(plan, dateStr);
+        const hadFocus = row.contains(document.activeElement);
+        openExercise(np ? np.ex.id : null);
+        if(hadFocus){
+          const t = np ? document.querySelector('#dpWorkout .ex-row.is-open .ex-head') : row.querySelector('.ex-head');
+          if(t) t.focus({ preventScroll:true });
+        }
+      }, bumped > 0 ? 10000 : 1200);
+    }
 
     /* 剛打完一組（不是取消）就開始倒數，並告訴你下一組是什麼；
        最後一組打完 → 不用倒數了，直接進完成畫面 */
@@ -6803,6 +7361,15 @@ haptic(50);
       const [y,m,d] = go.dataset.goto.split('-').map(Number);
       goToDate(new Date(y, m-1, d), 1);
     }
+  });
+
+  /* 點動作的標題列：展開或收起 */
+  document.getElementById('dpWorkout').addEventListener('click', e => {
+    const head = e.target.closest('[data-ex-toggle]');
+    if(!head) return;
+    const row = head.closest('.ex-row');
+    clearTimeout(_exAdvanceTimer);
+    openExercise(row.classList.contains('is-open') ? null : head.dataset.exToggle);
   });
 
   /* 訓練完成畫面 */
@@ -6991,7 +7558,7 @@ searchClearBtn.addEventListener('click', () => {
         }
         if(snapped) parts.push('可用「還原上一次變更」回到匯入前');
         showDataMsg(parts.join('，'));
-        loadPlan(); renderPlanLabels();
+        loadPlan(); renderPlanLabels(); _exOpen = { ds:null, id:null };
 
         renderCalendar(calYear, calMonth); if(selectedDateObj) selectDate(selectedDateObj);
         refreshChestWeightStat(); renderBwStats(); renderBwChart(); renderBwWeekly(); refreshWeeklyIfOpen(); refreshSearchIfOpen();
@@ -7013,7 +7580,7 @@ searchClearBtn.addEventListener('click', () => {
     allRecompKeys().forEach(k => lsRemove(k));
     invalidateHistory();
     showDataMsg(`已清除 ${n} 筆紀錄，可按「還原上一次變更」救回`);
-    loadPlan(); renderPlanLabels();
+    loadPlan(); renderPlanLabels(); _exOpen = { ds:null, id:null };
     renderCalendar(calYear, calMonth); if(selectedDateObj) selectDate(selectedDateObj);
     refreshChestWeightStat(); renderBwStats(); renderBwChart(); renderBwWeekly(); refreshWeeklyIfOpen(); refreshSearchIfOpen();
     renderStorageStatus();
@@ -7029,7 +7596,7 @@ searchClearBtn.addEventListener('click', () => {
     const n = restoreSnapshot();
     invalidateHistory();
     showDataMsg(`已還原 ${n} 筆紀錄`);
-    loadPlan(); renderPlanLabels();
+    loadPlan(); renderPlanLabels(); _exOpen = { ds:null, id:null };
     renderCalendar(calYear, calMonth); if(selectedDateObj) selectDate(selectedDateObj);
     refreshChestWeightStat(); renderBwStats(); renderBwChart(); renderBwWeekly(); refreshWeeklyIfOpen(); refreshSearchIfOpen();
     renderStorageStatus();
@@ -7238,14 +7805,14 @@ const TEMPLATES = {
     title:'全身入門', days:3, blurb:'每週 3 天 · 兩套全身課表輪替 · 第一次重訓從這裡開始',
     plan: () => ({ cycle:['A','休','B','休','A','休','休','B','休','A','休','B','休','休'], workouts:{
       A:{ name:'全身・臥推', exercises:[
-        E('squat','槓鈴深蹲',3,'5',20,'膝蓋與腳尖同方向'),
-        E('bench_press','槓鈴臥推',3,'5',20,'肩胛後收下壓'),
-        E('barbell_row','槓鈴划船',3,'5',20,''),
+        E('squat','槓鈴深蹲',3,'5',20),
+        E('bench_press','槓鈴臥推',3,'5',20),
+        E('barbell_row','槓鈴划船',3,'5',20),
       ]},
       B:{ name:'全身・肩推', exercises:[
-        E('squat','槓鈴深蹲',3,'5',20,'膝蓋與腳尖同方向'),
-        E('overhead_press','站姿肩推',3,'5',15,'核心收緊不後仰'),
-        E('deadlift','硬舉',1,'5',40,'背打直，槓貼腿'),
+        E('squat','槓鈴深蹲',3,'5',20),
+        E('overhead_press','站姿肩推',3,'5',15),
+        E('deadlift','硬舉',1,'5',40),
       ]},
     }}),
   },
@@ -7253,18 +7820,18 @@ const TEMPLATES = {
     title:'上下半身', days:4, blurb:'每週 4 天 · 上半身 / 下半身輪替 · 有一點基礎之後最穩的選擇',
     plan: () => ({ cycle:['A','B','休','A','B','休','休'], workouts:{
       A:{ name:'上半身', exercises:[
-        E('bench_press','槓鈴臥推',4,'6-8',30,''),
-        E('lat_pulldown','滑輪下拉',4,'8-10',30,''),
-        E('db_shoulder_press','啞鈴肩推',3,'8-12',10,''),
-        E('seated_row','坐姿划船',3,'10-12',30,''),
-        E('db_curl','啞鈴彎舉',2,'12',8,''),
+        E('bench_press','槓鈴臥推',4,'6-8',30),
+        E('lat_pulldown','滑輪下拉',4,'8-10',30),
+        E('db_shoulder_press','啞鈴肩推',3,'8-12',10),
+        E('seated_row','坐姿划船',3,'10-12',30),
+        E('db_curl','啞鈴彎舉',2,'12',8),
       ]},
       B:{ name:'下半身', exercises:[
-        E('squat','槓鈴深蹲',4,'6-8',40,''),
-        E('romanian_deadlift','羅馬尼亞硬舉',3,'8-10',40,''),
-        E('leg_press','腿推機',3,'10-12',60,''),
-        E('leg_curl','腿後勾',3,'12',20,''),
-        E('calf_raise','提踵',3,'15',30,''),
+        E('squat','槓鈴深蹲',4,'6-8',40),
+        E('romanian_deadlift','羅馬尼亞硬舉',3,'8-10',40),
+        E('leg_press','腿推機',3,'10-12',60),
+        E('leg_curl','腿後勾',3,'12',20),
+        E('calf_raise','提踵',3,'15',30),
       ]},
     }}),
   },
@@ -7272,25 +7839,25 @@ const TEMPLATES = {
     title:'推拉腿', days:6, blurb:'每週 6 天 · 推 / 拉 / 腿各練兩次 · 訓練量最大',
     plan: () => ({ cycle:['A','B','C','A','B','C','休'], workouts:{
       A:{ name:'推', exercises:[
-        E('bench_press','槓鈴臥推',4,'6-8',30,''),
-        E('incline_db_press','上斜啞鈴臥推',3,'8-12',12,''),
-        E('overhead_press','站姿肩推',3,'8-10',20,''),
-        E('lateral_raise','側平舉',3,'12-15',5,''),
-        E('triceps_pushdown','三頭下壓',3,'10-12',15,''),
+        E('bench_press','槓鈴臥推',4,'6-8',30),
+        E('incline_db_press','上斜啞鈴臥推',3,'8-12',12),
+        E('overhead_press','站姿肩推',3,'8-10',20),
+        E('lateral_raise','側平舉',3,'12-15',5),
+        E('triceps_pushdown','三頭下壓',3,'10-12',15),
       ]},
       B:{ name:'拉', exercises:[
-        E('deadlift','硬舉',3,'5',50,''),
-        E('lat_pulldown','滑輪下拉',3,'8-10',35,''),
-        E('barbell_row','槓鈴划船',3,'8-10',30,''),
-        E('face_pull','臉拉',3,'15',10,''),
-        E('db_curl','啞鈴彎舉',3,'10-12',8,''),
+        E('deadlift','硬舉',3,'5',50),
+        E('lat_pulldown','滑輪下拉',3,'8-10',35),
+        E('barbell_row','槓鈴划船',3,'8-10',30),
+        E('face_pull','臉拉',3,'15',10),
+        E('db_curl','啞鈴彎舉',3,'10-12',8),
       ]},
       C:{ name:'腿', exercises:[
-        E('squat','槓鈴深蹲',4,'6-8',40,''),
-        E('leg_press','腿推機',3,'10-12',60,''),
-        E('leg_curl','腿後勾',3,'12',20,''),
-        E('calf_raise','提踵',4,'12-15',30,''),
-        E('cable_crunch','繩索捲腹',3,'15',20,''),
+        E('squat','槓鈴深蹲',4,'6-8',40),
+        E('leg_press','腿推機',3,'10-12',60),
+        E('leg_curl','腿後勾',3,'12',20),
+        E('calf_raise','提踵',4,'12-15',30),
+        E('cable_crunch','繩索捲腹',3,'15',20),
       ]},
     }}),
   },
@@ -7713,7 +8280,7 @@ function condAdvice(dateStr){
   return { items, suggestDeload };
 }
 
-const _condSkipped = new Set();
+const _condOpen = new Set();
 let _condEditing = null;
 
 function renderCondition(){
@@ -7727,12 +8294,13 @@ function renderCondition(){
   const isToday = +day === +today;
   const c = getCond(dateStr);
   const editing = _condEditing === dateStr;
-  const showForm = editing || (!c && isToday && !_condSkipped.has(dateStr));
+  /* 問卷預設收成一行，點了才展開 —— 攤開的話每天一打開就把課表擠到畫面外 */
+  const showForm = editing;
 
   if(!c && !showForm){
     card.innerHTML = `<button type="button" class="cond-open" data-cond-act="edit">
-        <span><b>${isToday ? '記錄今天的狀況' : '補記這天的狀況'}</b><span>痠痛、睡眠、精神</span></span>
-        <i class="ph ph-caret-right" aria-hidden="true"></i></button>`;
+        <span><b>${isToday ? '今天狀況如何？' : '補記這天的狀況'}</b><span>痠痛、睡眠、精神</span></span>
+        <span class="cond-pill">回答</span></button>`;
     return;
   }
 
@@ -7779,14 +8347,18 @@ function renderCondition(){
   }else if(pct){
     deloadHtml = `<div class="cond-deload is-on"><span><b>這天減量 ${pct}%</b></span></div>`;
   }
+  /* 回答完收成一行。需要你決定的事（要不要減量）永遠看得到，其餘點開才顯示 */
+  const open = _condOpen.has(dateStr);
+  const shown = open ? a.items : a.items.filter(it => it.tone === 'warn');
   card.innerHTML = `
-    <div class="card-head">
+    <button type="button" class="cond-row" data-cond-act="toggle" aria-expanded="${open}">
       <span class="kicker">${isToday ? '今日狀況' : '當天狀況'}</span>
-      <button type="button" class="cond-link" data-cond-act="edit">修改</button>
-    </div>
-    <dl class="cond-facts">${facts.map(([k, val]) => `<div><dt>${k}</dt><dd>${val}</dd></div>`).join('')}</dl>
-    <ul class="cond-advice">${a.items.map(it => `<li class="is-${it.tone}">${escapeHtml(it.text)}</li>`).join('')}</ul>
-    ${deloadHtml}`;
+      <span class="cond-facts">${facts.map(([k, val]) => `<span><i>${k}</i>${val}</span>`).join('')}</span>
+      <i class="ph ph-caret-down cond-chev" aria-hidden="true"></i>
+    </button>
+    ${shown.length ? `<ul class="cond-advice">${shown.map(it => `<li class="is-${it.tone}">${escapeHtml(it.text)}</li>`).join('')}</ul>` : ''}
+    ${deloadHtml}
+    ${open ? '<button type="button" class="cond-link cond-edit" data-cond-act="edit">修改回答</button>' : ''}`;
 }
 
 function refreshAfterCondChange(){
@@ -7829,11 +8401,11 @@ function initCondition(){
     if(!act) return;
     const plan = getPlanForDate(selectedDateObj);
     switch(act.dataset.condAct){
-      case 'skip': _condSkipped.add(dateStr); _condEditing = null; break;
+      case 'skip': _condEditing = null; break;
       case 'edit': _condEditing = dateStr; break;
+      case 'toggle': if(_condOpen.has(dateStr)) _condOpen.delete(dateStr); else _condOpen.add(dateStr); break;
       case 'done':
         _condEditing = null;
-        if(!getCond(dateStr)) _condSkipped.add(dateStr);
         refreshAfterCondChange();
         break;
       case 'deload-on':
@@ -7851,6 +8423,9 @@ function initCondition(){
       default: return;
     }
     renderCondition();
+    /* 整張卡片重畫了，把焦點放回對應的位置，鍵盤與螢幕閱讀器才不會掉到頁首 */
+    const f = card.querySelector(act.dataset.condAct === 'edit' ? '[role=radio]' : '.cond-row, .cond-open');
+    if(f) f.focus({ preventScroll:true });
   });
 }
 
@@ -8032,7 +8607,7 @@ function sparkSvg(l, today){
   d += ` H${W} V${Y(l.now).toFixed(1)}`;
   return `<svg class="pg-spark" viewBox="0 0 ${W} ${H}" aria-hidden="true">
     <path d="${d}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>
-    <circle cx="${W}" cy="${Y(l.now).toFixed(1)}" r="2.5" fill="var(--signal-fill)"/></svg>`;
+    <circle cx="${W}" cy="${Y(l.now).toFixed(1)}" r="2.5" fill="var(--ink)"/></svg>`;
 }
 
 function liftDetailHtml(l, today){
@@ -8077,7 +8652,7 @@ function liftDetailHtml(l, today){
   }).join('');
 
   const endX = X(endT), endY = Y(l.now);
-  const end = `<circle cx="${endX.toFixed(1)}" cy="${endY.toFixed(1)}" r="4.5" fill="var(--signal-fill)" stroke="var(--card)" stroke-width="2"/>`
+  const end = `<circle cx="${endX.toFixed(1)}" cy="${endY.toFixed(1)}" r="4.5" fill="var(--ink)" stroke="var(--card)" stroke-width="2"/>`
             + `<text x="${(endX+10).toFixed(1)}" y="${(endY+7).toFixed(1)}" class="chart-value">${l.now}</text>`;
   const xAxis = `<text x="${padL}" y="${H-10}" class="chart-axis">${fmtMD(new Date(t0))}</text>`
               + `<text x="${W-padR}" y="${H-10}" text-anchor="end" class="chart-axis">今天</text>`;
@@ -8270,54 +8845,28 @@ function drawProgressCard(){
   if(!ctx) return null;
   ctx.textBaseline = 'top';
 
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-  const bg     = isDark ? '#1a1a1e' : '#F5F3F0';
-  const fg     = isDark ? '#e8e4df' : '#141414';
-  const muted  = isDark ? '#9a9a9a' : '#6F6F6F';
-  const accent = isDark ? '#ff4d58' : '#E30613';
-  const cardBg = isDark ? '#242428' : '#FFFCF9';
-  const rule   = isDark ? '#333338' : '#D9D4CE';
-  const pos    = isDark ? '#35d195' : '#0F7A5A';
+  /* 與訓練卡共用同一套玻璃畫法 */
+  const k = cardKit(ctx, W, H), c = k.c;
+  const fg = c.fg, muted = c.muted, accent = c.accent, rule = c.rule, pos = c.pos;
+  const MONO = k.MONO, font = k.font, setLS = k.ls, fitText = k.fit.bind(k);
+  const inX = PAD + 44;
 
-  const SANS = '-apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
-  const MONO = 'ui-monospace, "SF Mono", Menlo, monospace';
-  const font = (weight, size, stack) => `${weight} ${size}px ${stack || SANS}`;
-  const setLS = v => { try{ ctx.letterSpacing = v; }catch(e){} };
-  function fitText(text, maxW){
-    if(ctx.measureText(text).width <= maxW) return text;
-    let t = text;
-    while(t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
-    return t + '…';
-  }
-
-  /* ── 底 ── */
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = accent; ctx.fillRect(0, 0, W, 16);
-
-  /* ── 抬頭 ── */
-  ctx.fillStyle = fg; ctx.font = font(900, 72); setLS('-2px');
-  ctx.fillText('RECOMP', PAD, 78); setLS('0px');
-  ctx.fillStyle = accent; ctx.font = font(800, 30);
-  ctx.fillText(`進步報告 · 第 ${p.weekNo} 週`, PAD, 170);
-  ctx.fillStyle = muted; ctx.font = font(500, 26, MONO); ctx.textAlign = 'right';
-  ctx.fillText(`${fmtMD(p.start)} – ${fmtMD(p.today)}`, W - PAD, 174);
-  ctx.textAlign = 'left';
+  k.background();
+  k.header(`進步報告 · 第 ${p.weekNo} 週`, `${fmtMD(p.start)} – ${fmtMD(p.today)}`);
 
   /* ── 主視覺：平均力量提升 ── */
-  const heroY = 232, heroH = 250;
-  ctx.fillStyle = fg; ctx.fillRect(PAD + 8, heroY + 8, W - PAD * 2, heroH);
-  ctx.fillStyle = cardBg; ctx.fillRect(PAD, heroY, W - PAD * 2, heroH);
-  ctx.strokeStyle = fg; ctx.lineWidth = 3; ctx.strokeRect(PAD + 1.5, heroY + 1.5, W - PAD * 2 - 3, heroH - 3);
+  const heroY = 236, heroH = 250;
+  k.panel(PAD, heroY, W - PAD * 2, heroH, 44);
 
   const pct = p.avgPct * 100;
   const pctText = signed(pct, 1).replace('−', '-');
   ctx.fillStyle = pct > 0.05 ? pos : fg; ctx.font = font(900, 140, MONO); setLS('-6px');
-  ctx.fillText(pctText, PAD + 40, heroY + 36);
+  ctx.fillText(pctText, inX, heroY + 36);
   const pw = ctx.measureText(pctText).width; setLS('0px');
-  ctx.fillStyle = accent; ctx.font = font(900, 56);
-  ctx.fillText('%', PAD + 40 + pw + 10, heroY + 110);
+  ctx.fillStyle = muted; ctx.font = font(900, 56);
+  ctx.fillText('%', inX + pw + 10, heroY + 110);
   ctx.fillStyle = muted; ctx.font = font(700, 22); setLS('3px');
-  ctx.fillText('AVG STRENGTH · 平均力量提升', PAD + 40, heroY + heroH - 58); setLS('0px');
+  ctx.fillText('AVG STRENGTH · 平均力量提升', inX, heroY + heroH - 58); setLS('0px');
 
   const stats = [
     [String(p.sessions), '次訓練'],
@@ -8329,34 +8878,35 @@ function drawProgressCard(){
     const y = heroY + 40 + i * 64;
     ctx.fillStyle = muted; ctx.font = font(600, 22);
     const lw = ctx.measureText(lab).width;
-    ctx.fillText(lab, W - PAD - 40, y + 16);
+    ctx.fillText(lab, W - inX, y + 16);
     ctx.fillStyle = fg; ctx.font = font(800, 44, MONO);
-    ctx.fillText(v, W - PAD - 40 - lw - 12, y);
+    ctx.fillText(v, W - inX - lw - 12, y);
   });
   ctx.textAlign = 'left';
 
   /* ── 每個動作 ── */
-  const footerY = H - 96;
-  const listTop = heroY + heroH + 44;
-  const groupH = 40;
+  const panelY = heroY + heroH + 36, panelH = H - 120 - panelY;
+  k.panel(PAD, panelY, W - PAD * 2, panelH, 44);
+  const groups = Object.keys(WORKOUTS).length;
+  const groupH = 44;
   const rows = p.lifts.length;
-  const rowH = Math.min(84, (footerY - 24 - listTop - groupH * 2) / rows);
-  let y = listTop;
+  const rowH = Math.min(84, (panelH - 40 - groupH * groups) / rows);
+  let y = panelY + (panelH - groupH * groups - rowH * rows) / 2;
   Object.keys(WORKOUTS).forEach(t => {
     ctx.fillStyle = muted; ctx.font = font(700, 20); setLS('3px');
-    ctx.fillText(getTrainText(t).replace('日', ''), PAD, y + 8); setLS('0px');
+    ctx.fillText(getTrainText(t).replace('日', ''), inX, y + 12); setLS('0px');
     y += groupH;
     p.lifts.filter(l => l.train === t).forEach((l, i) => {
       if(i > 0){
-        ctx.strokeStyle = rule; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke();
+        ctx.strokeStyle = rule; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(inX, y); ctx.lineTo(W - inX, y); ctx.stroke();
       }
       const mid = y + rowH / 2;
       ctx.fillStyle = fg; ctx.font = font(700, 28);
-      ctx.fillText(fitText(l.ex.name, 360), PAD, mid - 17);
+      ctx.fillText(fitText(l.ex.name, 330), inX, mid - 17);
 
       /* 小階梯線 */
-      const sx = 470, sw = 180, sh = 34, sy = mid - sh / 2;
+      const sx = 468, sw = 160, sh = 34, sy = mid - sh / 2;
       const { pts, endT } = stepPoints(l, p.today);
       if(pts.length){
         const t0 = pts[0].t, span = Math.max(1, endT - t0);
@@ -8365,36 +8915,27 @@ function drawProgressCard(){
         if(hi - lo < 1){ const m = (hi + lo) / 2; lo = m - .5; hi = m + .5; }
         const X = tt => sx + ((tt - t0) / span) * sw;
         const Y = kg => sy + sh - ((kg - lo) / (hi - lo)) * sh;
-        ctx.strokeStyle = fg; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+        ctx.strokeStyle = fg; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(X(pts[0].t), Y(pts[0].kg));
         for(let k = 1; k < pts.length; k++){ ctx.lineTo(X(pts[k].t), Y(pts[k-1].kg)); ctx.lineTo(X(pts[k].t), Y(pts[k].kg)); }
         ctx.lineTo(sx + sw, Y(pts[pts.length-1].kg)); ctx.lineTo(sx + sw, Y(l.now));
         ctx.stroke();
-        ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(sx + sw, Y(l.now), 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(sx + sw, Y(l.now), 6, 0, Math.PI * 2); ctx.fill();
       }
 
       ctx.textAlign = 'right';
       ctx.fillStyle = muted; ctx.font = font(500, 24, MONO);
-      ctx.fillText(l.hist.length ? `${l.first}→${l.now}` : `${l.now}`, W - PAD - 150, mid - 13);
-      ctx.fillStyle = l.delta > 0 ? pos : l.delta < 0 ? accent : muted;
+      ctx.fillText(l.hist.length ? `${l.first}→${l.now}` : `${l.now}`, W - inX - 150, mid - 13);
+      ctx.fillStyle = l.delta > 0 ? pos : l.delta < 0 ? c.warn : muted;
       ctx.font = font(800, 30, MONO);
-      ctx.fillText(l.hist.length ? `${signed(l.delta).replace('−', '-')}kg` : '—', W - PAD, mid - 16);
+      ctx.fillText(l.hist.length ? `${signed(l.delta).replace('−', '-')}kg` : '—', W - inX, mid - 16);
       ctx.textAlign = 'left';
       y += rowH;
     });
   });
 
-  /* ── 頁尾 ── */
-  ctx.strokeStyle = fg; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(PAD, footerY); ctx.lineTo(W - PAD, footerY); ctx.stroke();
-  ctx.fillStyle = muted; ctx.font = font(600, 22, MONO);
-  ctx.fillText(`RECOMP ${APP_VERSION}`, PAD, footerY + 22);
   const bw = getAllBwEntries();
-  if(bw.length >= 2){
-    ctx.textAlign = 'right'; ctx.fillStyle = fg; ctx.font = font(700, 24, MONO);
-    ctx.fillText(`BW ${bw[0].w} → ${bw[bw.length-1].w}kg`, W - PAD, footerY + 21);
-    ctx.textAlign = 'left';
-  }
+  k.footer(bw.length >= 2 ? `BW ${bw[0].w} → ${bw[bw.length-1].w}kg` : '');
   return canvas;
 }
 

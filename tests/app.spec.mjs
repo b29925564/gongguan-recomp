@@ -38,6 +38,8 @@ async function open(page, seed){
 }
 
 const chestSets = page => page.locator('[data-ex-row="chest_press"] .set-check');
+/* 動作一次只展開一個：要點某個動作的組數前先展開它 */
+const openRow = (page, id) => page.evaluate(x => openExercise(x), id);
 const stored = (page, key) => page.evaluate(k => localStorage.getItem(k), key);
 
 /* 往前找最近的幾個 A 日（不含今天），由舊到新 */
@@ -134,6 +136,7 @@ test.describe('升重', () => {
     expect((await label.textContent()).match(/kg · /g)).toHaveLength(1);
 
     /* 紅 → 空：收回升重 */
+    await openRow(page, 'chest_press');             /* 做完的動作會自動收起，要改得先展開 */
     await sets.nth(3).click();
     expect(await stored(page, 'recomp_weight_id_chest_press')).toBe('36');
     /* 空 → 完成 → 紅：再升一次，總共還是 +2.5 */
@@ -178,6 +181,7 @@ test.describe('重量歷史', () => {
     while(!(await page.locator('#dpTitle').textContent()).startsWith('A日')) await page.click('#dpPrev');
     await expect(page.locator('[data-edit-weight="chest_press"]')).toHaveText('34kg');
 
+    await openRow(page, 'chest_press');
     await page.click('[data-edit-weight="chest_press"]');
     await page.fill('.ex-weight-input', '33');
     await page.keyboard.press('Enter');
@@ -317,6 +321,7 @@ test.describe('今日畫面', () => {
     const rows = page.locator('#dpWorkout [data-ex-row]');
     const n = await rows.count();
     for(let r = 0; r < n; r++){
+      await page.evaluate(i => openExercise(document.querySelectorAll('#dpWorkout [data-ex-row]')[i].dataset.exRow), r);
       const sets = rows.nth(r).locator('.set-check');
       const c = await sets.count();
       for(let i = 0; i < c; i++){
@@ -334,6 +339,7 @@ test.describe('今日畫面', () => {
     await page.click('#finishCloseBtn');
     await expect(layer).toBeHidden();
     /* 取消一組再打回來，不會再跳一次 */
+    await page.evaluate(() => { const r = document.querySelectorAll('#dpWorkout [data-ex-row]'); openExercise(r[r.length - 1].dataset.exRow); });
     const last = rows.nth(n - 1).locator('.set-check').last();
     await last.click(); await last.click();
     await page.waitForTimeout(600);
@@ -360,6 +366,7 @@ test.describe('今日畫面', () => {
     expect(await page.evaluate(() => window.__wl.req)).toBe(1);      /* 不重複要求 */
     const n = await rows.count();
     for(let r = 0; r < n; r++){
+      await page.evaluate(i => openExercise(document.querySelectorAll('#dpWorkout [data-ex-row]')[i].dataset.exRow), r);
       const sets = rows.nth(r).locator('.set-check:not(.done)');
       while(await sets.count()) await sets.first().click();
     }
@@ -479,8 +486,86 @@ test.describe('給每個人用', () => {
 });
 
 
+test.describe('今日畫面：一次展開一個動作', () => {
+  test('預設展開第一個沒做完的；做完自動換下一個；可以自己展開收起', async ({ page }) => {
+    await open(page);
+    const openRows = page.locator('#dpWorkout .ex-row.is-open');
+    await expect(openRows).toHaveCount(1);
+    await expect(openRows).toHaveAttribute('data-ex-row', 'chest_press');
+    await expect(page.locator('[data-ex-row="pec_fly"] .set-check').first()).toBeHidden();
+    await expect(page.locator('[data-ex-mini="pec_fly"]')).toContainText('36kg');
+    const sets = chestSets(page);
+    for(let i = 0; i < 4; i++) await sets.nth(i).click();
+    await expect(openRows).toHaveAttribute('data-ex-row', 'chest_press');  /* 先不動：最後一組可能還要再點一下標「上限」 */
+    await expect(openRows).toHaveAttribute('data-ex-row', 'pec_fly');     /* 約一秒後自動展開下一個 */
+    await expect(page.locator('[data-ex-mini="chest_press"] .mini-dot.is-done')).toHaveCount(4);
+    await page.click('[data-ex-toggle="ab_machine"]');
+    await expect(openRows).toHaveAttribute('data-ex-row', 'ab_machine');
+    await expect(page.locator('[data-ex-toggle="ab_machine"]')).toHaveAttribute('aria-expanded', 'true');
+    await page.click('[data-ex-toggle="ab_machine"]');
+    await expect(openRows).toHaveCount(0);
+    /* 換一天再回來：回到預設 */
+    await page.click('#dpPrev'); await page.click('#dpNext');
+    await expect(openRows).toHaveAttribute('data-ex-row', 'pec_fly');
+  });
+
+  test('本週摘要在日期列下面，一行', async ({ page }) => {
+    await open(page);
+    await expect(page.locator('#weekProgressBody')).toContainText('天完成');
+    const strip = await page.locator('#weekStrip').boundingBox();
+    const line = await page.locator('#weekProgressBody').boundingBox();
+    const workout = await page.locator('#dpWorkout').boundingBox();
+    expect(line.y).toBeGreaterThan(strip.y);
+    expect(line.y).toBeLessThan(workout.y);
+    expect(line.height).toBeLessThan(40);
+  });
+});
+
+
+test.describe('版面', () => {
+  test('上列與內容共用同一條左邊界', async ({ page }) => {
+    await open(page);
+    const logo = await page.locator('.wordmark').boundingBox();
+    const title = await page.locator('#dpTitle').boundingBox();
+    expect(Math.abs(logo.x - title.x)).toBeLessThan(1.5);
+  });
+
+  test('月曆：格子在動作按鈕之前', async ({ page }) => {
+    await open(page);
+    await page.click('.tabbar-btn[data-screen="calendar"]');
+    const grid = await page.locator('#calGrid').boundingBox();
+    const actions = await page.locator('#weekReportBtn').boundingBox();
+    expect(grid.y).toBeLessThan(actions.y);
+  });
+
+  test('文字大小會存起來，重新整理後仍然有效；並排的東西不會跑出畫面', async ({ page }) => {
+    await open(page);
+    await page.click('#settingsBtn');
+    await page.click('#settingsList [data-textsize="1.2"]');
+    expect(await stored(page, 'rcmeta_textsize')).toBe('1.2');
+    await page.keyboard.press('Escape');
+    await page.reload();
+    expect(await page.evaluate(() => document.documentElement.style.zoom)).toBe('1.2');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+    for(const s of ['calendar', 'progress', 'weight', 'today']){
+      await page.click(`.tabbar-btn[data-screen="${s}"]`);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), s).toBe(true);
+    }
+  });
+
+  test('設定：每次加重量收在可展開的區塊裡', async ({ page }) => {
+    await open(page);
+    await page.click('#settingsBtn');
+    await expect(page.locator('.increment-input').first()).toBeHidden();
+    await page.click('.settings-more summary');
+    await expect(page.locator('.increment-input').first()).toBeVisible();
+  });
+});
+
+
 test.describe('今日狀況', () => {
   const answer = async (page, { s, parts = [], sl, e }) => {
+    if(await page.locator('#condCard .cond-open').count()) await page.click('#condCard .cond-open');
     if(s !== undefined) await page.click(`#condCard [data-cond="s"][data-v="${s}"]`);
     for(const m of parts) await page.click(`#condCard [data-cond-part="${m}"]`);
     if(sl !== undefined) await page.click(`#condCard [data-cond="sl"][data-v="${sl}"]`);
@@ -490,7 +575,9 @@ test.describe('今日狀況', () => {
 
   test('今天會主動詢問；回答後存起來並給建議', async ({ page }) => {
     await open(page);
-    await expect(page.locator('#condCard')).toContainText('今天狀況如何？');
+    await expect(page.locator('#condCard .cond-open')).toContainText('今天狀況如何？');
+    await expect(page.locator('#condCard [data-cond]')).toHaveCount(0);      /* 預設只佔一行，點了才展開問卷 */
+    await page.click('#condCard .cond-open');
     await expect(page.locator('#condCard .cond-parts')).toBeHidden();
     await page.click('#condCard [data-cond="s"][data-v="3"]');
     await expect(page.locator('#condCard .cond-parts')).toBeVisible();   /* 有痠才問哪裡痠 */
@@ -509,6 +596,8 @@ test.describe('今日狀況', () => {
   test('痠的不是今天要練的部位，就不建議減量', async ({ page }) => {
     await open(page);
     await answer(page, { s:3, parts:['leg'], sl:2, e:2 });
+    await expect(page.locator('#condCard .cond-advice')).toHaveCount(0);     /* 沒有要你決定的事，就只有一行摘要 */
+    await page.click('#condCard .cond-row');
     await expect(page.locator('#condCard .cond-advice')).toContainText('痠的是腿，今天練不到那裡');
     await expect(page.locator('#condCard [data-cond-act="deload-on"]')).toHaveCount(0);
   });
@@ -533,6 +622,7 @@ test.describe('今日狀況', () => {
     await page.click('#condCard [data-cond-act="deload-off"]');
     await expect(page.locator('[data-edit-weight="chest_press"]')).toHaveText('32.5kg');
     await expect(page.locator('[data-edit-weight="pec_fly"]')).toHaveText('36kg');
+    await expect(page.locator('[data-ex-mini="pec_fly"]')).toContainText('36kg');
   });
 
   test('減量日不會弄亂更早的推算重量與「上次」', async ({ page }) => {
@@ -551,12 +641,14 @@ test.describe('今日狀況', () => {
 
   test('休息日也能回答；可略過、補記、修改', async ({ page }) => {
     await open(page);
+    await page.click('#condCard .cond-open');
     await page.click('#condCard [data-cond-act="skip"]');
-    await expect(page.locator('#condCard .cond-open')).toContainText('記錄今天的狀況');
+    await expect(page.locator('#condCard .cond-open')).toContainText('今天狀況如何？');
     await page.click('#dpPrev');                                   /* 9/22 休 */
     await expect(page.locator('#condCard .cond-open')).toContainText('補記這天的狀況');
     await page.click('#condCard .cond-open');
     await answer(page, { s:2, parts:['back'], sl:0 });
+    await page.click('#condCard .cond-row');
     await expect(page.locator('#condCard .cond-advice')).toContainText('今天是休息日，正好讓痠痛恢復');
     await page.click('#condCard [data-cond-act="edit"]');
     await page.click('#condCard [data-cond="s"][data-v="0"]');
@@ -635,6 +727,7 @@ test.describe('升級安全', () => {
     const todayKey = 'recomp_set_id_2026-9-23_pec_fly_1';
     const orig = records(FIXTURE.data);
     const beforeToday = orig[todayKey] ?? null;
+    await openRow(page, 'pec_fly');
     await page.locator('[data-ex-row="pec_fly"] .set-check').first().click();
     const now = records(await dump(page));
     for(const [k, v] of Object.entries(orig)){
@@ -709,6 +802,7 @@ test.describe('English', () => {
     await chestSets(page).first().click();
     expect(await leftoverChinese(page), 'today').toEqual([]);
     /* 今日狀況：表單、摘要、建議、減量 */
+    await page.click('#condCard .cond-open');
     await page.click('#condCard [data-cond="s"][data-v="3"]');
     await page.click('#condCard [data-cond-part="chest"]');
     await page.click('#condCard [data-cond="sl"][data-v="0"]');
@@ -717,6 +811,7 @@ test.describe('English', () => {
     await page.click('#condCard [data-cond-act="done"]');
     await expect(page.locator('#condCard .cond-advice')).toContainText('Chest: still very sore');
     await page.click('#condCard [data-cond-act="deload-on"]');
+    await page.click('#condCard .cond-row');
     expect(await leftoverChinese(page), 'check-in summary').toEqual([]);
     for(const s of ['calendar', 'progress', 'weight']){
       await page.click(`.tabbar-btn[data-screen="${s}"]`);
