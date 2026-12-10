@@ -136,6 +136,7 @@ test.describe('升重', () => {
     expect((await label.textContent()).match(/kg · /g)).toHaveLength(1);
 
     /* 紅 → 空：收回升重 */
+    await openRow(page, 'chest_press');             /* 做完的動作會自動收起，要改得先展開 */
     await sets.nth(3).click();
     expect(await stored(page, 'recomp_weight_id_chest_press')).toBe('36');
     /* 空 → 完成 → 紅：再升一次，總共還是 +2.5 */
@@ -180,6 +181,7 @@ test.describe('重量歷史', () => {
     while(!(await page.locator('#dpTitle').textContent()).startsWith('A日')) await page.click('#dpPrev');
     await expect(page.locator('[data-edit-weight="chest_press"]')).toHaveText('34kg');
 
+    await openRow(page, 'chest_press');
     await page.click('[data-edit-weight="chest_press"]');
     await page.fill('.ex-weight-input', '33');
     await page.keyboard.press('Enter');
@@ -319,6 +321,7 @@ test.describe('今日畫面', () => {
     const rows = page.locator('#dpWorkout [data-ex-row]');
     const n = await rows.count();
     for(let r = 0; r < n; r++){
+      await page.evaluate(i => openExercise(document.querySelectorAll('#dpWorkout [data-ex-row]')[i].dataset.exRow), r);
       const sets = rows.nth(r).locator('.set-check');
       const c = await sets.count();
       for(let i = 0; i < c; i++){
@@ -336,6 +339,7 @@ test.describe('今日畫面', () => {
     await page.click('#finishCloseBtn');
     await expect(layer).toBeHidden();
     /* 取消一組再打回來，不會再跳一次 */
+    await page.evaluate(() => { const r = document.querySelectorAll('#dpWorkout [data-ex-row]'); openExercise(r[r.length - 1].dataset.exRow); });
     const last = rows.nth(n - 1).locator('.set-check').last();
     await last.click(); await last.click();
     await page.waitForTimeout(600);
@@ -362,6 +366,7 @@ test.describe('今日畫面', () => {
     expect(await page.evaluate(() => window.__wl.req)).toBe(1);      /* 不重複要求 */
     const n = await rows.count();
     for(let r = 0; r < n; r++){
+      await page.evaluate(i => openExercise(document.querySelectorAll('#dpWorkout [data-ex-row]')[i].dataset.exRow), r);
       const sets = rows.nth(r).locator('.set-check:not(.done)');
       while(await sets.count()) await sets.first().click();
     }
@@ -477,6 +482,41 @@ test.describe('給每個人用', () => {
     await page.click('#planSaveBtn');
     await expect(page.locator('#planMsg')).toHaveText('B 日至少要有一個動作');
     await expect(page.locator('#planModal')).toHaveClass(/show/);
+  });
+});
+
+
+test.describe('今日畫面：一次展開一個動作', () => {
+  test('預設展開第一個沒做完的；做完自動換下一個；可以自己展開收起', async ({ page }) => {
+    await open(page);
+    const openRows = page.locator('#dpWorkout .ex-row.is-open');
+    await expect(openRows).toHaveCount(1);
+    await expect(openRows).toHaveAttribute('data-ex-row', 'chest_press');
+    await expect(page.locator('[data-ex-row="pec_fly"] .set-check').first()).toBeHidden();
+    await expect(page.locator('[data-ex-mini="pec_fly"]')).toContainText('36kg');
+    const sets = chestSets(page);
+    for(let i = 0; i < 4; i++) await sets.nth(i).click();
+    await expect(openRows).toHaveAttribute('data-ex-row', 'pec_fly');     /* 自動展開下一個 */
+    await expect(page.locator('[data-ex-mini="chest_press"] .mini-dot.is-done')).toHaveCount(4);
+    await page.click('[data-ex-toggle="ab_machine"]');
+    await expect(openRows).toHaveAttribute('data-ex-row', 'ab_machine');
+    await expect(page.locator('[data-ex-toggle="ab_machine"]')).toHaveAttribute('aria-expanded', 'true');
+    await page.click('[data-ex-toggle="ab_machine"]');
+    await expect(openRows).toHaveCount(0);
+    /* 換一天再回來：回到預設 */
+    await page.click('#dpPrev'); await page.click('#dpNext');
+    await expect(openRows).toHaveAttribute('data-ex-row', 'pec_fly');
+  });
+
+  test('本週摘要在日期列下面，一行', async ({ page }) => {
+    await open(page);
+    await expect(page.locator('#weekProgressBody')).toContainText('天完成');
+    const strip = await page.locator('#weekStrip').boundingBox();
+    const line = await page.locator('#weekProgressBody').boundingBox();
+    const workout = await page.locator('#dpWorkout').boundingBox();
+    expect(line.y).toBeGreaterThan(strip.y);
+    expect(line.y).toBeLessThan(workout.y);
+    expect(line.height).toBeLessThan(40);
   });
 });
 
@@ -645,6 +685,7 @@ test.describe('升級安全', () => {
     const todayKey = 'recomp_set_id_2026-9-23_pec_fly_1';
     const orig = records(FIXTURE.data);
     const beforeToday = orig[todayKey] ?? null;
+    await openRow(page, 'pec_fly');
     await page.locator('[data-ex-row="pec_fly"] .set-check').first().click();
     const now = records(await dump(page));
     for(const [k, v] of Object.entries(orig)){

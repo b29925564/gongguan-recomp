@@ -6879,11 +6879,14 @@ document.getElementById('dpWorkout').addEventListener('keydown', e => {
     const mini = row.querySelector('[data-ex-mini]');
     if(mini) mini.innerHTML = exMiniHtml(ex, dateStr);
     if(next !== '0' && doneAfter === ex.sets){
+      /* 剛升重的話多留 10 秒：「撤銷」按鈕在這一列裡，馬上收起來就按不到了。
+         期間使用者自己切到別的動作，就不再幫他換 */
       setTimeout(() => {
         if(!selectedDateObj || formatDateStr(selectedDateObj) !== dateStr) return;
+        if(!row.isConnected || !row.classList.contains('is-open')) return;
         const np = nextPendingSet(plan, dateStr);
         openExercise(np ? np.ex.id : null);
-      }, 450);
+      }, bumped > 0 ? 10000 : 450);
     }
 
     /* 剛打完一組（不是取消）就開始倒數，並告訴你下一組是什麼；
