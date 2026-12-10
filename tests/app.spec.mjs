@@ -516,7 +516,9 @@ test.describe('今日畫面：一次展開一個動作', () => {
     const line = await page.locator('#weekProgressBody').boundingBox();
     const workout = await page.locator('#dpWorkout').boundingBox();
     expect(line.y).toBeGreaterThan(strip.y);
-    expect(line.y).toBeLessThan(workout.y);
+    /* 手機是一欄：摘要在課表上面。寬螢幕是兩欄：摘要在左欄，課表在右欄 */
+    if(page.viewportSize().width < 840) expect(line.y).toBeLessThan(workout.y);
+    else expect(line.x).toBeLessThan(workout.x);
     expect(line.height).toBeLessThan(40);
   });
 });
@@ -559,6 +561,70 @@ test.describe('版面', () => {
     await expect(page.locator('.increment-input').first()).toBeHidden();
     await page.click('.settings-more summary');
     await expect(page.locator('.increment-input').first()).toBeVisible();
+  });
+});
+
+
+test.describe('無障礙', () => {
+  /* 可點的東西至少 44×44（可點範圍可以用 ::after 往外延伸） */
+  const tooSmall = (page, scope) => page.evaluate(scope => {
+    const out = [];
+    document.querySelectorAll('button, a[href], input:not([type=file]), summary, [role=button], [role=radio], [role=switch]').forEach(el => {
+      if(scope && !el.closest(scope)) return;
+      const r = el.getBoundingClientRect();
+      if(!r.width || !r.height || getComputedStyle(el).visibility === 'hidden' || el.closest('[hidden]')) return;
+      const a = getComputedStyle(el, '::after'); let w = r.width, h = r.height;
+      if(a.content !== 'none' && a.position === 'absolute'){ const g = k => Math.min(0, parseFloat(a[k]) || 0); w -= g('left') + g('right'); h = Math.max(h, parseFloat(a.height) || 0) - g('top') - g('bottom'); }
+      if(w < 43.5 || h < 43.5) out.push(`${el.id || el.className || el.tagName} ${Math.round(w)}x${Math.round(h)}`);
+    });
+    return [...new Set(out)];
+  }, scope);
+
+  test('每個畫面的觸控目標都夠大', async ({ page }, info) => {
+    test.skip(info.project.name !== 'iphone', '以手機尺寸為準');
+    await page.route(/unpkg\.com/, r => r.fulfill({ contentType:'text/css', body:'.ph{display:inline-block;width:1em;height:1em}' }));
+    await open(page);
+    expect(await tooSmall(page, '#screenToday'), 'today').toEqual([]);
+    expect(await tooSmall(page, '.app-bar'), 'app bar').toEqual([]);
+    await page.click('#condCard .cond-open');
+    await page.click('#condCard [data-cond="s"][data-v="2"]');
+    expect(await tooSmall(page, '#condCard'), 'check-in').toEqual([]);
+    for(const s of ['calendar', 'progress', 'weight']){
+      await page.click(`.tabbar-btn[data-screen="${s}"]`);
+      expect(await tooSmall(page, '.screen.is-active'), s).toEqual([]);
+    }
+    await page.click('#settingsBtn');
+    await page.click('.settings-more summary');
+    expect(await tooSmall(page, '#settingsModal'), 'settings').toEqual([]);
+  });
+
+  test('彈窗開著時背景不可操作；關掉後恢復', async ({ page }) => {
+    await open(page);
+    expect(await page.evaluate(() => document.querySelector('.app-main').inert)).toBe(false);
+    await page.click('#settingsBtn');
+    await expect.poll(() => page.evaluate(() => document.querySelector('.app-main').inert)).toBe(true);
+    await expect(page.locator('#settingsCloseBtn')).toHaveAttribute('aria-label', '關閉');
+    await page.keyboard.press('Escape');
+    await expect.poll(() => page.evaluate(() => document.querySelector('.tabbar').inert)).toBe(false);
+  });
+
+  test('每個畫面只有一個 h1，區塊標題是 h2 層級', async ({ page }) => {
+    await open(page);
+    for(const s of ['today', 'calendar', 'progress', 'weight']){
+      await page.click(`.tabbar-btn[data-screen="${s}"]`);
+      expect(await page.locator('.screen.is-active h1').count(), s).toBe(1);
+      expect(await page.locator('.screen.is-active [role=heading][aria-level="2"]').count(), s).toBeGreaterThan(0);
+      await expect(page.locator(`#tab-${s}`)).toHaveAttribute('aria-controls', /^screen/);
+    }
+  });
+
+  test('寬螢幕：今日分成兩欄，課表在右邊', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', '只在桌面尺寸檢查');
+    await open(page);
+    const title = await page.locator('#dpTitle').boundingBox();
+    const workout = await page.locator('#dpWorkout').boundingBox();
+    expect(workout.x).toBeGreaterThan(title.x + 200);
+    expect(Math.abs(workout.y - title.y)).toBeLessThan(120);
   });
 });
 

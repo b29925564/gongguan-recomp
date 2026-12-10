@@ -128,7 +128,7 @@
     '今天不做重訓。肌肉是在休息的時候長出來的 —— 把恢復做好，下一次才推得動。':'No lifting today. Muscle grows while you rest, so recover well and you will push more next time.',
     '訓練 · {}':'Workout · {0}',
     '{}（{}/{} 組）':'{0} ({1}/{2} sets)',
-    '⚠ 補回提醒':'⚠ Catch-up reminder',
+    '⚠ 補回提醒':'⚠ Catch-up reminder', '補回提醒':'Catch-up reminder',
     '：上次 {} 日（{}）有 {} 個動作未完成：': function(c, d, n){ return ': last Day ' + c + ' (' + d + ') left ' + pl(n, 'exercise') + ' unfinished:'; },
     '建議今天優先補回這些動作':'Try to do these first today',
     '上次 {}/{}': function(m, d){ return 'Last ' + mon(m) + ' ' + d; },
@@ -3522,8 +3522,13 @@ body::after{
    看起來可以小，但可點的範圍要夠大：用 ::after 往外延伸 */
 .icon-btn,.app-bar .icon-btn,#closeSearchDrawer,#settingsCloseBtn{width:var(--target);height:var(--target);min-width:var(--target)}
 .app-bar-actions{gap:var(--s2)}
-#screenToday .day-nav{grid-template-columns:var(--target) 1fr var(--target)}
-#screenToday .day-nav .icon-btn{width:var(--target)}
+/* 前後一天的箭頭移到標題列：七天並排時每格才有 44px 以上的寬度 */
+#screenToday .day-nav{display:block}
+.day-arrows{display:flex;align-items:center;gap:var(--s2);flex:0 0 auto}
+.day-arrows .icon-btn{color:var(--concrete);font-size:16px;border-radius:50%}
+.day-kicker-row{min-height:var(--target)}
+.range-btn,.search-chip{min-width:var(--target)}
+.increment-input{min-height:var(--target)!important}
 .ws-day{min-width:0}
 .cond-open{min-height:var(--target)}
 .cond-seg button,.cond-chip,#restTimer button,#screenCalendar .cal-actions .btn,.search-input{min-height:var(--target)}
@@ -3649,22 +3654,24 @@ button:disabled,.btn:disabled{opacity:.38;cursor:not-allowed;filter:none!importa
       <div class="day-head">
         <div class="day-kicker-row">
           <div class="day-kicker" id="dpKicker">—</div>
-          <button type="button" id="dpToday" class="today-pill" hidden>
-            <i class="ph ph-arrow-u-up-left" aria-hidden="true"></i>回到今天
-          </button>
+          <span class="day-arrows">
+            <button type="button" id="dpToday" class="today-pill" hidden>
+              <i class="ph ph-arrow-u-up-left" aria-hidden="true"></i>回到今天
+            </button>
+            <button type="button" id="dpPrev" class="icon-btn" aria-label="前一天">
+              <i class="ph ph-caret-left" aria-hidden="true"></i>
+            </button>
+            <button type="button" id="dpNext" class="icon-btn" aria-label="後一天">
+              <i class="ph ph-caret-right" aria-hidden="true"></i>
+            </button>
+          </span>
         </div>
         <h1 class="day-title" id="dpTitle">—</h1>
         <div class="day-meta mono-num" id="dpMeta"></div>
       </div>
 
       <div class="day-nav">
-        <button type="button" id="dpPrev" class="icon-btn" aria-label="前一天">
-          <i class="ph ph-caret-left" aria-hidden="true"></i>
-        </button>
         <div class="week-strip" id="weekStrip" role="group" aria-label="本週日期"></div>
-        <button type="button" id="dpNext" class="icon-btn" aria-label="後一天">
-          <i class="ph ph-caret-right" aria-hidden="true"></i>
-        </button>
       </div>
 
       <div class="week-line" id="weekProgressBody"></div>
