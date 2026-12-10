@@ -22,7 +22,9 @@
     }
     document.documentElement.setAttribute('data-theme', m);
     var z = localStorage.getItem('rcmeta_textsize');
-    if(z === '1.1' || z === '1.2') document.documentElement.style.zoom = z;
+    /* 只放大文字，間距與沒有文字的元件不變。舊版存的 1.1 / 1.2（整頁縮放）對應到新的兩級 */
+    if(z === '1.1') z = '1.3'; else if(z === '1.2') z = '1.5';
+    if(z === '1.3' || z === '1.5' || z === '2') document.documentElement.style.setProperty('--ts', z);
     document.getElementById('themeColorMeta').setAttribute('content', m === 'dark' ? '#1a1a1e' : '#F5F3F0');
   }catch(e){}
 })();
@@ -81,7 +83,7 @@
     '預覽':'Preview', '更新':'Update', '稍後':'Later', '知道了':'Got it', '編輯':'Edit', '撤銷':'Undo',
     '上一步':'Back', '第一步':'Step 1', '已複製':'Copied', '回到今天':'Back to today',
     '較早一週':'Earlier week', '較新一週':'Later week', '匯出圖片預覽':'Export preview',
-    '搜尋訓練紀錄':'Search training log', '日期、動作、A / B / 休…':'Date, exercise, A / B / rest…', '清除搜尋':'Clear search',
+    '搜尋訓練紀錄':'Search training log', '日期、動作、A、B 或休':'Date, exercise, A, B or rest', '清除搜尋':'Clear search',
     '全部':'All', '休':'Rest', '休息':'Rest', '休息日':'Rest day', '恢復日':'Recovery day', '訓練':'Workout', '本週':'This week', '上週':'Last week',
     '本月':'This month', '週報':'Weekly report', '匯出圖片':'Export image', '目前':'Current', '筆':' entries',
     '、':', ', '，':', ', '；':'; ',
@@ -101,7 +103,7 @@
 
     /* ── 今日 ── */
     '胸推進度':'Chest press progress', '目標 50':'Goal 50', '訓練規則':'Training rules',
-    'RPE 7-8 · 組間 90 秒':'RPE 7–8 · 90 s rest between sets',
+    '費力程度 7–8 分（滿分 10 分）· 組間休息 90 秒':'Effort 7–8 out of 10 · 90 seconds of rest between sets',
     '第一組做到次數上限 → 下次 +2.5kg':'First set hits the top of the rep range → +2.5 kg next time',
     '睡眠未滿 6 小時，隔天重量 -10%':'Under 6 hours of sleep → −10% weight the next day',
     '{}日 {}': function(c, name){ return isCode(c) ? 'Day ' + c + ' · ' + tr(name) : null; },
@@ -113,8 +115,8 @@
     '體重趨勢，{} 到 {}，變化 {}':'Weight trend, {0} to {1}, change {2}',
     '每週體重增減，近 {} 週，平均每週 {}kg':'Weekly weight change over {0} weeks, average {1} kg per week', 'A日':'Day A', 'B日':'Day B',
     '今天 ·':'Today ·', '· 第 {} 週':'· Week {0}',
-    '{} 個動作 · {} 組 · 約 {} 分鐘': function(a, b, c){ return pl(a, 'exercise') + ' · ' + pl(b, 'set') + ' · ~' + c + ' min'; },
-    '{} 個動作 · {} 組 · 約 {} 分鐘 →': function(a, b, c){ return pl(a, 'exercise') + ' · ' + pl(b, 'set') + ' · ~' + c + ' min →'; },
+    '{} 個動作 · {} 組 · 約 {} 分鐘': function(a, b, c){ return pl(a, 'exercise') + ' · ' + pl(b, 'set') + ' · about ' + c + ' minutes'; },
+    '{} 個動作 · {} 組 · 約 {} 分鐘 →': function(a, b, c){ return pl(a, 'exercise') + ' · ' + pl(b, 'set') + ' · about ' + c + ' minutes →'; },
     '恢復日 · 不做重訓':'Recovery day · no lifting',
     '紀錄到 {}{}':'Logging to {0}{1}', '（今天）':' (today)',
     '，完成 {}/{} 組':', {0}/{1} sets done',
@@ -123,9 +125,9 @@
     '走路 8000 步':'Walk 8,000 steps', '低強度活動，幫助血液循環與恢復':'Low-intensity movement helps circulation and recovery',
     '睡滿 6.5 小時':'Sleep 6.5 hours', '未滿 6 小時，隔天重量 −10%':'Under 6 hours → −10% weight the next day',
     '喝水 2500ml':'Drink 2,500 ml of water', '脫水 2% 力量就會明顯下降':'Just 2% dehydration noticeably cuts strength',
-    '/{} 項':'/{0} done', '休息 · 恢復':'Rest · Recovery',
+    '/{} 項':'/{0} done', '休息 · 恢復':'Rest · recovery',
     '下次訓練 · {} {}':'Next workout · {0} {1}',
-    '今天不做重訓。肌肉是在休息的時候長出來的 —— 把恢復做好，下一次才推得動。':'No lifting today. Muscle grows while you rest, so recover well and you will push more next time.',
+    '今天不做重訓。肌肉在休息的時候長出來，把恢復做好，下一次才推得動。':'No lifting today. Muscle grows while you rest, so recover well and you will push more next time.',
     '訓練 · {}':'Workout · {0}',
     '{}（{}/{} 組）':'{0} ({1}/{2} sets)',
     '⚠ 補回提醒':'⚠ Catch-up reminder', '補回提醒':'Catch-up reminder',
@@ -134,7 +136,7 @@
     '上次 {}/{}': function(m, d){ return 'Last ' + mon(m) + ' ' + d; },
     '點一下 = 完成，再點一下 = 達到次數上限（紅）':'Tap once = done, tap again = hit the top of the rep range (red)',
     '同一個動作全部紅色 → 下次自動加重 · 點重量數字可以修改':'All sets red → weight goes up next time · tap the weight to edit it',
-    '匯出今日訓練卡（社群打卡）':'Export today’s workout card',
+    '匯出今日訓練卡':'Export today’s workout card',
     '訓練量':'Volume', '升重':'Weight ups', '{} 項':'{0}', '{}/{} 天':'{0}/{1} days',
     '組間休息':'Rest', '結束':'Skip', '組間休息 · 下一組是第 {} 組':'Rest · next up: set {0}',
     '休息結束，可以下一組了':'Rest over, time for the next set',
@@ -148,7 +150,7 @@
     '上肢推':'Upper push', '下肢背':'Legs & back', '本月摘要':'Month summary',
     '/{} 天':'/{0} days', '完成組數':'Sets done', '/ {} 天':'/ {0} days',
     '紀錄 {}/{} 的體重': function(m, d){ return 'Log weight for ' + mon(m) + ' ' + d; },
-    '休息 / 恢復':'Rest / Recovery',
+    '休息 / 恢復':'Rest / recovery',
     '無體重紀錄':'No weight logged', '{}kg（單筆）':'{0} kg (one entry)',
     '{} → {}kg（{}{}kg）':'{0} → {1} kg ({2}{3} kg)',
     'RECOMP 週報｜{}':'RECOMP weekly report | {0}',
@@ -159,22 +161,22 @@
     '每日明細：':'Daily breakdown:', '訓練✓':'Workout ✓', '訓練—':'Workout —', '{}｜{}{}':'{0} | {1}{2}',
     '{} · 訓練週報':'{0} · Weekly report', '訓練未滿':'Workouts short',
     '重量 × 組數':'Weight × sets', '體重摘要':'Weight summary', '本週升重':'Weight ups this week', '每日明細':'Daily breakdown',
-    '複製純文字（貼到 LINE / 備忘錄）':'Copy as text (for messages or notes)', '已複製週報':'Weekly report copied',
-    '月曆匯出':'Calendar export', 'PNG 預覽':'PNG preview', '下載 PNG':'Download PNG',
-    '匯出內容以目前顯示月份為準；Canvas 使用系統字體，中文字型會依裝置而異。':'Exports the month currently shown. The image uses your system font, so it can look slightly different on each device.',
+    '複製純文字':'Copy as text', '已複製週報':'Weekly report copied',
+    '月曆匯出':'Calendar export', '圖片預覽':'Image preview', '下載圖片':'Download image',
+    '匯出目前顯示的月份。圖片使用這台裝置的字體，每台裝置看起來會略有不同。':'Exports the month currently shown. The image uses your system font, so it can look slightly different on each device.',
     '訓練 {}/{} 天 · 組數 {}/{} · 休息 {} 天':'Workouts {0}/{1} days · sets {2}/{3} · rest {4} days',
-    '已匯出 PNG':'PNG exported', '月曆 PNG':'Calendar PNG', '確認後才會儲存或分享':'Nothing is saved or shared until you confirm',
+    '已匯出圖片':'Image exported', '月曆圖片':'Calendar image', '確認後才會儲存或分享':'Nothing is saved or shared until you confirm',
 
     /* ── 搜尋 ── */
     '已完成訓練':'Workouts done', '掃描今天前 365 天與後 31 天…':'Searching the past 365 days and next 31 days…',
     '體重 {}':'Weight {0}', '（顯示前 120 筆）':' (showing the first 120)',
     '找到 {} 筆{} · 掃描今天前 365 天與後 31 天': function(n, extra){ return pl(n, 'result') + tr(extra) + ' · past 365 days and next 31 days'; },
-    '沒有符合結果。':'No matches.',
+    '沒有符合的結果':'No matches',
 
     /* ── 進步 ── */
     '力量曲線':'Strength curves', '點動作看每一次':'Tap an exercise to see every session',
     '每週訓練量':'Weekly volume', '重量 × 完成組數':'Weight × sets done', '出席':'Attendance', '近 16 週':'Last 16 weeks',
-    '匯出進步卡（社群分享）':'Export progress card',
+    '匯出進步卡':'Export progress card',
     '{} 噸':'{0} t',
     '還沒有這個動作的紀錄。下次{}打完第一組就會出現。':'No sessions for this exercise yet. It will show up after your first set on {0}.',
     '{}/{} 組':'{0}/{1} sets', '推算值（v3.3 以前沒有逐次存重量）':'Estimated (before v3.3, weights were not saved per session)',
@@ -189,7 +191,7 @@
     '{} → {}kg · {} 次': function(a, b, n){ return a + ' → ' + b + ' kg · ' + pl(n, 'session'); },
     '{}kg · 尚未訓練':'{0} kg · not trained yet',
     '進步報告 · 第 {} 週':'Progress report · week {0}',
-    'AVG STRENGTH · 平均力量提升':'AVG STRENGTH', '次訓練':'workouts', '次升重':'weight ups',
+    '平均力量提升':'Average strength gain', '次訓練':'workouts', '次升重':'weight ups',
     '還沒有訓練紀錄可以匯出':'No training logged to export yet', '已匯出進步卡':'Progress card exported', '進步卡':'Progress card',
     '{} 重量變化：{}kg 到 {}kg，共 {} 次訓練':'{0} weight: {1} kg to {2} kg over {3} sessions',
     '近 12 週每週訓練量，近 4 週平均每週 {}':'Weekly volume for 12 weeks; 4-week average {0} per week',
@@ -204,15 +206,15 @@
     '累積變化':'Total change', '還需要跨兩週的紀錄':'Needs entries from two different weeks',
     '這張圖比較每週的平均體重，至少要有兩個不同週次的資料。':'This chart compares weekly averages, so it needs data from at least two weeks.',
     '還沒有體重紀錄':'No weight logged yet', '上面輸入今天的體重，累積兩筆之後這裡就會長出趨勢線。':'Enter today’s weight above. After two entries a trend line appears here.',
-    '再一筆就能畫圖':'One more entry to draw the chart', '趨勢線至少需要兩個時間點。':'A trend line needs at least two points.',
+    '再一筆就能畫圖':'One more entry to draw the chart', '趨勢線至少需要兩個時間點':'A trend line needs at least two points',
     '持平':'Flat', '{} 筆 · {} – {}': function(n, a, b){ return pl(n, 'entry', 'entries') + ' · ' + a + ' – ' + b; },
     '7 日平均':'7-day average', '單次量測':'Single reading',
-    '請先在月曆選擇日期':'Pick a date on the calendar first', '體重需介於 30–200kg 之間':'Weight must be between 30 and 200 kg', '已紀錄':'Saved',
+    '先在月曆選一個日期':'Pick a date on the calendar first', '體重需介於 30–200kg 之間':'Weight must be between 30 and 200 kg', '已紀錄':'Saved',
 
     /* ── 設定 ── */
     '偏好設定':'Preferences', '資料管理':'Data', '永久儲存':'Persistent storage', '檢查中…':'Checking…',
     '紀錄大小':'Data size', '上次備份':'Last backup',
-    '紀錄只存在這台裝置的瀏覽器裡。換裝置、清除網站資料，或系統在空間不足時回收，都會讓紀錄消失。請定期匯出備份。':'Your records live only in this device’s browser. Switching devices, clearing site data, or the system freeing up space will erase them. Export a backup regularly.',
+    '紀錄只存在這台裝置的瀏覽器裡。換裝置、清除網站資料，或系統在空間不足時回收，都會讓紀錄消失。定期匯出備份就不怕遺失。':'Your records live only in this device’s browser. Switching devices, clearing site data, or the system freeing up space will erase them. Regular backups keep them safe.',
     '匯出備份':'Export backup', '匯入備份':'Import backup', '還原上一次變更':'Undo last change', '清除所有紀錄':'Delete all records',
     '已啟用':'On', '未啟用':'Off', '此瀏覽器不支援':'Not supported in this browser',
     '{} 筆 · {}': function(n, size){ return pl(n, 'entry', 'entries') + ' · ' + size; },
@@ -225,12 +227,12 @@
     '月曆熱力圖':'Calendar heat map', '依完成度顯示月曆格子底色':'Shade calendar days by how much you finished',
     '匯出前預覽':'Preview before export', '儲存或分享圖片前先看一次成品':'See the image before saving or sharing it',
     '訓練中螢幕常亮':'Keep screen on while training', '開始打勾後螢幕不會自動變暗，練完自動解除':'The screen stays on once you start checking sets, until you finish',
-    '每週約 {} 天 · {} 個動作': function(d, n){ return '~' + d + ' days a week · ' + pl(n, 'exercise'); },
+    '每週約 {} 天 · {} 個動作': function(d, n){ return 'About ' + d + ' days a week · ' + pl(n, 'exercise'); },
     '每次加重量設定':'Weight increments', '做滿全部組數時，該動作自動增加的重量（kg）':'How much weight (kg) is added when you max out every set',
     '目前重量：{}kg':'Current weight: {0} kg',
     '跟隨系統':'Match system', '淺色':'Light', '深色':'Dark',
     '語言':'Language',
-    '⚠ 儲存空間不足，資料可能無法保存。請先匯出備份再清除瀏覽器快取。':'⚠ Storage is full, so data may not be saved. Export a backup before clearing the browser cache.',
+    '儲存空間不足，新的紀錄可能存不進去。先匯出備份，再清除瀏覽器快取。':'Storage is full, so new records may not be saved. Export a backup, then clear the browser cache.',
     '已匯出 {} 筆紀錄': function(n){ return 'Exported ' + pl(n, 'record'); },
     '無法存檔，備份內容已複製到剪貼簿':'Couldn’t save the file, so the backup was copied to the clipboard',
     '匯出失敗：':'Export failed: ', '檔案格式不正確':'Unrecognized file format', '檔案裡沒有紀錄':'The file has no records',
@@ -240,12 +242,12 @@
     '可用「還原上一次變更」回到匯入前':'Use “Undo last change” to go back',
     '匯入失敗：':'Import failed: ', '匯入失敗：無法讀取檔案':'Import failed: couldn’t read the file',
     '目前沒有任何紀錄':'There are no records yet',
-    '確定要清除全部 {} 筆紀錄嗎？': function(n){ return 'Delete all ' + pl(n, 'record') + '?'; },
-    '（訓練打勾、重量進度、體重紀錄）':'(checked sets, weight progress and body weight)',
+    '清除全部 {} 筆紀錄？': function(n){ return 'Delete all ' + pl(n, 'record') + '?'; },
+    '訓練打勾、重量進度和體重紀錄都會清掉。':'Checked sets, weight progress and body weight will all be removed.',
     '系統會先留一份快照，清除後仍可按「還原上一次變更」救回來。':'A snapshot is saved first, so you can still bring them back with “Undo last change”.',
     '已清除 {} 筆紀錄，可按「還原上一次變更」救回': function(n){ return 'Deleted ' + pl(n, 'record') + '. “Undo last change” brings them back'; },
     '沒有可還原的快照':'Nothing to undo', '（{}）':' ({0})',
-    '要還原到「{}」之前的狀態嗎？{}':'Restore to before “{0}”?{1}',
+    '還原到「{}」之前的狀態？{}':'Restore to before “{0}”?{1}',
     '目前的紀錄會被這份快照取代。':'Your current records will be replaced by this snapshot.',
     '已還原 {} 筆紀錄': function(n){ return 'Restored ' + pl(n, 'record'); },
 
@@ -253,11 +255,11 @@
     '已有新版本可用':'A new version is available', '立即更新':'Update now',
     '有新版本 {}':'New version {0}', '目前是 {}':'You have {0}', '更新中…':'Updating…',
     '更新還沒生效':'The update hasn’t applied yet', '伺服器上是 {}，這台裝置仍是 {}。':'The server has {0}; this device still has {1}.',
-    '重整過一次了，通常是 CDN 還在送舊檔，過幾分鐘會自己好。':'The app already reloaded once. Usually the CDN is still serving the old files; it fixes itself within a few minutes.',
+    '已經重新整理過一次。伺服器通常還在送舊檔案，過幾分鐘會自己更新。':'The app already reloaded once. The server is usually still sending old files, and it updates itself within a few minutes.',
     '可安裝到手機桌面，支援離線開啟':'Install on your home screen; works offline', '安裝 App':'Install app',
     '儲存圖片':'Save image', '長按下方圖片 → 選「加入照片」或「儲存影像」即可存到相簿。':'Long-press the image below and choose “Save to Photos”.',
     '產生圖片失敗：':'Couldn’t create the image: ', '產生圖片失敗':'Couldn’t create the image', '無法產生預覽':'Couldn’t create a preview',
-    '已匯出':'Exported', '已下載':'Downloaded', '儲存 / 分享':'Save / Share',
+    '已匯出':'Exported', '已下載':'Downloaded', '儲存 / 分享':'Save / share',
 
     /* ── 引導、課表 ── */
     '每一組':'Every set', '都算數。':'counts.',
@@ -266,12 +268,12 @@
     '資料只在你的手機':'Your data stays on your phone', '不用註冊、不用網路，隨時匯出備份。':'No sign-up, no internet needed, and you can export a backup anytime.',
     '選一套課表':'Pick a program', '之後隨時可以在 設定 → 訓練計畫 修改動作、組數和每週排程。':'You can change exercises, sets and the weekly schedule anytime in Settings → Program.',
     '訓練計畫':'Program', '編輯課表':'Edit program', '儲存課表':'Save program', '課表已儲存':'Program saved',
-    '天／週':'days/wk', '＋':'+', '自訂':'custom', '自己排課表':'Build your own',
+    '天／週':'days a week', '＋':'+', '自訂':'custom', '自己排課表':'Build your own',
     '動作、組數、每週哪幾天練，全部自己決定':'Choose your own exercises, sets and training days',
-    '全身入門':'Full Body Starter', '每週 3 天 · 兩套全身課表輪替 · 第一次重訓從這裡開始':'3 days a week · two alternating full-body workouts · the place to start',
-    '上下半身':'Upper / Lower', '每週 4 天 · 上半身 / 下半身輪替 · 有一點基礎之後最穩的選擇':'4 days a week · upper and lower days · the steady choice once you have the basics',
-    '推拉腿':'Push / Pull / Legs', '每週 6 天 · 推 / 拉 / 腿各練兩次 · 訓練量最大':'6 days a week · push, pull and legs twice each · the most volume',
-    '公館重組計畫':'Gongguan Recomp', '器械 A/B · 31 天一輪 · 這個 app 最初的課表':'Machines, A/B · 31-day cycle · the program this app started with',
+    '全身入門':'Full body starter', '每週 3 天 · 兩套全身課表輪替 · 第一次重訓從這裡開始':'3 days a week · two alternating full-body workouts · the place to start',
+    '上下半身':'Upper / lower', '每週 4 天 · 上半身 / 下半身輪替 · 有一點基礎之後最穩的選擇':'4 days a week · upper and lower days · the steady choice once you have the basics',
+    '推拉腿':'Push / pull / legs', '每週 6 天 · 推 / 拉 / 腿各練兩次 · 訓練量最大':'6 days a week · push, pull and legs twice each · the most volume',
+    '公館重組計畫':'Gongguan Recomp', '器械 A/B · 31 天一輪 · 這個 app 最初的課表':'Machines, A and B days · 31-day cycle · the program this app started with',
     '已套用「{}」· 點重量數字改成你目前用的重量':'“{0}” is ready · tap a weight to set yours',
     '點一下切換：休 → {} → 休':'Tap to cycle: Rest → {0} → Rest',
     '目前是 {} 天一輪的循環（{}…），每 {} 天重來一次。': function(n, c, m){ return 'This is a ' + n + '-day cycle (' + c.replace(/休/g, 'Rest') + '…) that repeats every ' + m + ' days.'; },
@@ -279,7 +281,7 @@
     '起始重量':'Starting weight', '目前重量':'Current weight', '組數':'Sets', '次數':'Reps', '新增動作':'Add exercise',
     '新增 {} 日':'Add Day {0}', '每週排程':'Weekly schedule', '課表':'Workouts',
     '{} 日至少要有一個動作':'Day {0} needs at least one exercise', '排程裡至少要有一天訓練':'The schedule needs at least one training day',
-    '名稱，例如 上半身':'Name, e.g. Upper body', '{} 日名稱':'Day {0} name', '刪除 {} 日':'Delete Day {0}', '動作名稱':'Exercise name', '刪除 {}':'Remove {0}',
+    '名稱，例如 上半身':'Name, for example Upper body', '{} 日名稱':'Day {0} name', '刪除 {} 日':'Delete Day {0}', '動作名稱':'Exercise name', '刪除 {}':'Remove {0}',
     '週{}：{}，點一下切換': function(w, v){ return (WD[w] || w) + ': ' + tr(v) + ', tap to change'; },
 
     /* 範本裡的課表與動作 */
@@ -300,7 +302,7 @@
     '小腿推蹬':'Calf press', '後三角訓練機':'Rear delt machine',
     /* 今日狀況 */
     '不痠':'Not sore', '有點痠':'A little', '明顯痠':'Sore', '很痠':'Very sore',
-    '不到 6 小時':'Under 6 h', '6–7 小時':'6–7 h', '7 小時以上':'7 h or more',
+    '不到 6 小時':'Under 6 hours', '6–7 小時':'6–7 hours', '7 小時以上':'7 hours or more',
     '很累':'Tired', '普通':'OK', '很好':'Great',
     '胸':'Chest', '背':'Back', '肩':'Shoulders', '手臂':'Arms', '核心':'Core',
     '今天狀況如何？':'How do you feel today?', '這天狀況如何？':'How did you feel that day?', '略過':'Skip',
@@ -308,7 +310,7 @@
     '記錄今天的狀況':'Log how you feel today', '補記這天的狀況':'Log how you felt that day',
     '痠痛':'Soreness', '睡眠':'Sleep', '今日狀況':'Today’s check-in', '當天狀況':'That day’s check-in', '修改':'Edit',
     '今天已減量 {}%':'Lightened by {0}% today', '這天減量 {}%':'Lightened by {0}% that day',
-    '做滿也不升重，下次回到原本的重量':'Hitting the cap won’t add weight today. Next time you’re back to normal.',
+    '做滿也不升重，下次回到原本的重量':'Hitting the cap won’t add weight today. Next time you’re back to your normal weight.',
     '取消減量':'Undo', '今天減量 {}%':'Lighten today by {0}%', '減量日':'Light day', '減量':'Light',
     '今天減量 {}%，還沒開始的動作已調整':'Lightened by {0}% today. Exercises you haven’t started are adjusted.',
     '減量日做滿不升重':'Light day: no weight increase',
@@ -325,16 +327,16 @@
     '昨晚睡不到 6 小時：今晚早點睡，下次訓練才推得動。':'Under 6 hours last night: get to bed early tonight so the next session goes well.',
     '精神不好就好好休息，這也是計畫的一部分。':'Low energy? Rest properly. That’s part of the plan too.',
     '狀況不錯，好好休息。':'You’re in good shape. Enjoy the rest.',
-    '痠痛通常在訓練後一到兩天最明顯。如果是關節痛或刺痛，那不是痠痛，請停下來。':'Soreness usually peaks one to two days after training. Joint pain or sharp pain is not soreness. Stop if you feel it.',
+    '痠痛通常在訓練後一到兩天最明顯。如果是關節痛或刺痛，那不是痠痛，停下來不要再練。':'Soreness usually peaks one to two days after training. Joint pain or sharp pain is not soreness. Stop training if you feel it.',
     '回答上面的「今天狀況」，app 會幫你把當天的重量減下來':'Answer the check-in above and the app takes the weight off for you that day',
     '身體狀況':'Body check-in', '近 14 天':'Last 14 days', '還沒有狀況紀錄':'No check-ins yet',
     '在「今日」回答痠痛、睡眠與精神之後，這裡會看到它們的變化。':'Answer the check-in on Today and you’ll see how soreness, sleep and energy change here.',
     '好':'Good', '差':'Poor', '痠痛天數':'Sore days', '睡不足天數':'Short-sleep days', '最常痠':'Most often sore',
     '近 {} 天狀況：記錄 {} 天，明顯痠痛 {} 天，睡不足 {} 天':'Last {0} days: {1} logged, {2} sore, {3} short on sleep',
     '回答':'Answer', '修改回答':'Edit answers', '{}/{} 組完成':'{0}/{1} sets done',
-    '文字大小':'Text size', '整個畫面一起放大，放不下的內容會自動換行':'Scales the whole screen; content that no longer fits wraps', '標準':'Standard', '大':'Large', '特大':'Largest',
-    '發生錯誤，畫面可能不完整。請重新整理；紀錄不會受影響。':'Something went wrong and the screen may be incomplete. Reload the page. Your records are not affected.',
-    '無法啟動。請重新整理；紀錄不會受影響。':'The app could not start. Reload the page. Your records are not affected.',
+    '文字大小':'Text size', '只放大文字，最大到兩倍；放不下的內容會換行':'Enlarges text only, up to 2×. Content that no longer fits wraps', '標準':'Standard', '大':'Large', '特大':'Larger', '最大':'Largest',
+    '發生錯誤，畫面可能不完整。重新整理就能恢復，紀錄不會受影響。':'Something went wrong and the screen may be incomplete. Reload to fix it. Your records are not affected.',
+    '無法啟動。重新整理再試一次，紀錄不會受影響。':'The app couldn’t start. Reload to try again. Your records are not affected.',
     '體重 {}kg':'Weight {0} kg',
     '每日狀況詢問':'Daily check-in', '在今日畫面詢問痠痛、睡眠與精神，並給訓練建議':'Ask about soreness, sleep and energy on Today, and give training advice',
     '本週狀況':'This week’s check-ins', '狀況：{}':'Check-ins: {0}', '無紀錄':'None logged',
@@ -745,20 +747,20 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 .mono{font-family:'Geist Mono',monospace}
 .mono-num{font-family:'Geist Mono',monospace;font-variant-numeric:tabular-nums}
-.kicker{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--concrete)}
+.kicker{font-size:calc(11px * var(--ts));text-transform:uppercase;letter-spacing:.14em;color:var(--concrete)}
 .muted{color:var(--concrete)}
-.small{font-size:11px}
+.small{font-size:calc(11px * var(--ts))}
 
 .container{max-width:1040px;margin:0 auto;padding:0 20px}
 @media(min-width:768px){.container{padding:0 40px}}
 
-h1{font-size:44px;line-height:.92;letter-spacing:-.028em;font-weight:900}
-@media(min-width:768px){h1{font-size:72px}}
-h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
-@media(min-width:768px){h2{font-size:32px}}
+h1{font-size:calc(44px * var(--ts-lg));line-height:.92;letter-spacing:-.028em;font-weight:900}
+@media(min-width:768px){h1{font-size:calc(72px * var(--ts-lg))}}
+h2{font-size:calc(26px * var(--ts-lg));font-weight:800;letter-spacing:-.015em}
+@media(min-width:768px){h2{font-size:calc(32px * var(--ts-lg))}}
 
 .stat-primary{
-  font-size:24px;
+  font-size:calc(24px * var(--ts-lg));
   font-weight:900;
   line-height:1.05;
 }
@@ -773,7 +775,7 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
 .red-bar{background:var(--signal);height:8px;width:100%}
 .btn{
   border:1px solid var(--line);background:var(--card);
-  padding:7px 14px;font-size:12px;border-radius:3px;
+  padding:7px 14px;font-size:calc(12px * var(--ts));border-radius:3px;
   transition:.13s;color:var(--ink);
 }
 .btn:hover{border-color:var(--ink)}
@@ -786,7 +788,7 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
 .btn.active,.btn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .btn-signal{
   background:var(--signal);color:#fff;border:1px solid var(--signal);
-  padding:11px 16px;font-size:12px;font-weight:700;border-radius:4px;
+  padding:11px 16px;font-size:calc(12px * var(--ts));font-weight:700;border-radius:4px;
 }
 .btn-signal:hover{background:#c00510}
 .btn-danger{color:var(--signal);border-color:var(--signal)}
@@ -839,9 +841,9 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
   box-shadow:4px 4px 0 var(--ink);
 }
 .cal-cell.is-selected .cal-meta{color:#ffd7da!important}
-.cal-daynum{font-family:'Geist Mono',monospace;font-size:12px}
+.cal-daynum{font-family:'Geist Mono',monospace;font-size:calc(12px * var(--ts))}
 .cal-tag{
-  font-size:10px;
+  font-size:calc(10px * var(--ts));
   border:2px solid var(--ink);
   padding:1px 5px;
   border-radius:0;
@@ -858,7 +860,7 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
    取代原本絕對定位的角落標記 —— 那個寫法在窄螢幕上
    會直接壓在熱量數字上面 */
 .cal-meta{
-  font-size:10px;color:var(--concrete);
+  font-size:calc(10px * var(--ts));color:var(--concrete);
   margin-top:6px;line-height:1.45;white-space:nowrap;
 }
 .cal-meta-row{
@@ -874,14 +876,14 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
     padding:4px 3px!important;
   }
   .cal-daynum{
-    font-size:10px!important;
+    font-size:calc(10px * var(--ts))!important;
   }
   .cal-tag{
-    font-size:8px!important;
+    font-size:calc(8px * var(--ts))!important;
     padding:1px 2px!important;
   }
   #calGrid .cal-meta{
-    font-size:8px!important;
+    font-size:calc(8px * var(--ts))!important;
     line-height:1.15!important;
     margin-top:2px!important;
     letter-spacing:-.02em;
@@ -918,12 +920,12 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
 
 .bump-badge{
   display:inline-block;background:var(--signal);color:#fff;
-  font-size:10px;padding:1px 6px;border-radius:3px;
+  font-size:calc(10px * var(--ts));padding:1px 6px;border-radius:3px;
   margin-left:4px;font-weight:700;
 }
 .bump-badge.is-new{animation:popIn .25s ease}
 .bump-undo{
-  display:inline-block;font-size:10px;padding:1px 6px;
+  display:inline-block;font-size:calc(10px * var(--ts));padding:1px 6px;
   border-radius:3px;margin-left:4px;cursor:pointer;
   text-decoration:underline;color:var(--concrete);
   background:none;border:none;font-family:inherit;
@@ -934,7 +936,7 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
 @media(min-width:560px){.msum-grid{grid-template-columns:repeat(4,1fr)}}
 .msum-cell{padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--card)}
 .msum-num{
-  font-size:28px;
+  font-size:calc(28px * var(--ts-lg));
   font-weight:900;
   line-height:1;
 }
@@ -946,12 +948,12 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
 
 .bw-input-row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
 .bw-field{display:flex;flex-direction:column;gap:3px}
-.bw-field label{font-size:10px;color:var(--concrete);text-transform:uppercase;letter-spacing:.08em}
+.bw-field label{font-size:calc(10px * var(--ts));color:var(--concrete);text-transform:uppercase;letter-spacing:.08em}
 .bw-field input{
   border:2px solid var(--ink);
   border-radius:0;
   padding:7px 9px;
-  font-size:14px;
+  font-size:calc(14px * var(--ts));
   font-family:'Geist Mono',monospace;
   width:96px;
   background:#fff;
@@ -969,16 +971,16 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
   background:var(--card);
 }
 .bw-empty .empty-icon{font-size:26px;line-height:1;color:var(--concrete);opacity:.7}
-.bw-empty .empty-title{font-size:14px;font-weight:800;color:var(--ink)}
-.bw-empty .empty-hint{font-size:12px;color:var(--concrete);line-height:1.5;max-width:30ch}
+.bw-empty .empty-title{font-size:calc(14px * var(--ts));font-weight:800;color:var(--ink)}
+.bw-empty .empty-hint{font-size:calc(12px * var(--ts));color:var(--concrete);line-height:1.5;max-width:30ch}
 
 .dp-nav-row{display:flex;gap:8px;margin-top:14px}
 .dp-nav-row .btn{flex:1}
-.dp-hint{font-size:11px;color:var(--concrete);margin-top:10px}
+.dp-hint{font-size:calc(11px * var(--ts));color:var(--concrete);margin-top:10px}
 .dp-section{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
 .dp-header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .dp-title{
-  font-size:26px;
+  font-size:calc(26px * var(--ts-lg));
   font-weight:900;
   margin-top:4px;
   line-height:1.05;
@@ -991,27 +993,27 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
 }
 .ex-checks{display:flex;gap:5px;flex-shrink:0;padding-top:2px}
 .ex-info{flex:1}
-.ex-name{font-weight:600;font-size:13px}
+.ex-name{font-weight:600;font-size:calc(13px * var(--ts))}
 .ex-weight-label{color:var(--concrete)}
-.ex-note{font-size:11px;color:var(--concrete)}
-.ex-hint{font-size:11px;color:var(--concrete);padding-top:6px}
+.ex-note{font-size:calc(11px * var(--ts));color:var(--concrete)}
+.ex-hint{font-size:calc(11px * var(--ts));color:var(--concrete);padding-top:6px}
 
 .copy-btn{
   text-decoration:underline;background:none;border:none;
-  padding:0;cursor:pointer;font-size:11px;color:inherit;
+  padding:0;cursor:pointer;font-size:calc(11px * var(--ts));color:inherit;
 }
 
 #errorBanner{
   display:none;background:#fff0f0;border:1px solid #e66;
   color:#b00;padding:12px 16px;margin:12px auto;
-  max-width:1040px;border-radius:4px;font-size:13px;
+  max-width:1040px;border-radius:4px;font-size:calc(13px * var(--ts));
   font-family:'Geist Mono',monospace;white-space:pre-wrap;
 }
 
 #toast{
   position:fixed;top:18px;left:50%;transform:translateX(-50%);
   background:var(--ink);color:var(--paper);padding:8px 14px;
-  font-size:12px;border-radius:4px;opacity:0;
+  font-size:calc(12px * var(--ts));border-radius:4px;opacity:0;
   transition:opacity .18s;pointer-events:none;z-index:80;
   white-space:nowrap;
 }
@@ -1053,7 +1055,7 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
   background:#fff;
   border-radius:0;
   padding:10px 12px;
-  font-size:14px;
+  font-size:calc(14px * var(--ts));
   font-family:inherit;
   box-shadow:2px 2px 0 var(--ink);
 }
@@ -1061,10 +1063,10 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
 .search-filter-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .search-chip{
   border:1px solid var(--line);background:var(--card);
-  padding:6px 10px;font-size:11px;border-radius:3px;color:var(--ink);
+  padding:6px 10px;font-size:calc(11px * var(--ts));border-radius:3px;color:var(--ink);
 }
 .search-chip.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.search-meta{margin-top:10px;font-size:11px;color:var(--concrete)}
+.search-meta{margin-top:10px;font-size:calc(11px * var(--ts));color:var(--concrete)}
 .search-results{margin-top:14px;display:grid;gap:10px}
 .search-item{
   width:100%;text-align:left;font-family:inherit;color:inherit;
@@ -1076,12 +1078,12 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
 .search-item-head{
   display:flex;justify-content:space-between;align-items:flex-start;gap:8px;
 }
-.search-item-title{font-weight:700;font-size:13px}
-.search-item-sub{font-size:11px;color:var(--concrete);margin-top:3px}
-.search-item-body{font-size:12px;line-height:1.6;margin-top:8px}
+.search-item-title{font-weight:700;font-size:calc(13px * var(--ts))}
+.search-item-sub{font-size:calc(11px * var(--ts));color:var(--concrete);margin-top:3px}
+.search-item-body{font-size:calc(12px * var(--ts));line-height:1.6;margin-top:8px}
 .search-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .search-tag{
-  font-size:10px;padding:2px 6px;border:1px solid var(--line);
+  font-size:calc(10px * var(--ts));padding:2px 6px;border:1px solid var(--line);
   border-radius:3px;color:var(--concrete);white-space:nowrap;
 }
 .search-tag.ok{color:#2a8;border-color:#2a8}
@@ -1112,12 +1114,12 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
   display:flex;justify-content:space-between;align-items:flex-start;
   gap:12px;flex-wrap:wrap;
 }
-.modal-title{font-weight:800;font-size:18px}
+.modal-title{font-weight:800;font-size:calc(18px * var(--ts))}
 .modal-body{padding:16px 18px}
 .modal-actions{display:flex;gap:8px;flex-wrap:wrap}
 
 .weekly-grid{display:grid;gap:10px}
-@media(min-width:768px){.weekly-grid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:600px){.weekly-grid{grid-template-columns:repeat(4,1fr)}}
 .week-cell{
   padding:10px 12px;border:1px solid var(--line);
   border-radius:4px;background:var(--card);
@@ -1152,7 +1154,7 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
 }
 .storage-row{
   display:flex;justify-content:space-between;align-items:baseline;
-  gap:12px;font-size:13px;
+  gap:12px;font-size:calc(13px * var(--ts));
 }
 .storage-label{color:var(--concrete)}
 .storage-value{font-weight:700;text-align:right}
@@ -1173,11 +1175,11 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
 }
 #backupNagBanner.show{display:flex;animation:bannerSlideIn .28s ease both}
 #backupNagBanner .nag-text,
-#versionUpdateBanner .nag-text{font-size:13px;line-height:1.45;flex:1 1 180px}
+#versionUpdateBanner .nag-text{font-size:calc(13px * var(--ts));line-height:1.45;flex:1 1 180px}
 #backupNagBanner .nag-actions,
 #versionUpdateBanner .nag-actions{display:flex;gap:8px;flex-wrap:wrap}
 #backupNagBanner .nag-text .muted,
-#versionUpdateBanner .nag-text .muted{font-size:12px;margin-top:2px}
+#versionUpdateBanner .nag-text .muted{font-size:calc(12px * var(--ts));margin-top:2px}
 @keyframes bannerSlideIn{
   from{opacity:0;transform:translateY(12px)}
   to{opacity:1;transform:none}
@@ -1201,7 +1203,7 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
   padding:16px 18px;display:grid;gap:10px;
   max-height:90vh;overflow:auto;
 }
-.img-save-hint{font-size:13px;line-height:1.5;color:var(--concrete)}
+.img-save-hint{font-size:calc(13px * var(--ts));line-height:1.5;color:var(--concrete)}
 .img-save-box img{
   max-width:100%;height:auto;display:block;
   border:1px solid var(--line);border-radius:4px;
@@ -1261,11 +1263,11 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
   border-bottom:none;
 }
 .settings-label{
-  font-size:13px;
+  font-size:calc(13px * var(--ts));
   font-weight:600;
 }
 .settings-desc{
-  font-size:11px;
+  font-size:calc(11px * var(--ts));
   color:var(--concrete);
   margin-top:2px;
 }
@@ -1274,18 +1276,18 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
 }
 .settings-toggle .btn{
   padding:5px 10px;
-  font-size:11px;
+  font-size:calc(11px * var(--ts));
   min-width:40px;
   text-align:center;
 }
-@media(min-width:768px){
+@media(min-width:840px){
   #versionUpdateBanner{left:auto;right:18px;width:420px}
 }
 [data-theme="dark"] #versionUpdateBanner{
   background:var(--card);
   border-color:var(--ink);
 }
-@media(min-width:768px){
+@media(min-width:840px){
   #pwaUpdateBanner{
     left:auto;
     right:18px;
@@ -1302,7 +1304,7 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
   box-shadow:0 8px 24px rgba(0,0,0,.08);
 }
 #pwaInstallBanner.show{display:flex}
-@media(min-width:768px){
+@media(min-width:840px){
   #pwaInstallBanner{left:auto;right:18px;width:420px}
 }
 /* ── G：按鈕點擊回饋 ── */
@@ -1577,7 +1579,7 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
   border-radius:4px;
   padding:10px 12px;
   margin-bottom:12px;
-  font-size:12px;
+  font-size:calc(12px * var(--ts));
   line-height:1.6;
 }
 .makeup-banner b{
@@ -1599,7 +1601,7 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
 .ex-weight-input{
   width:60px;
   padding:2px 5px;
-  font-size:13px;
+  font-size:calc(13px * var(--ts));
   font-family:'Geist Mono',monospace;
   border:1px solid var(--signal);
   border-radius:3px;
@@ -1629,8 +1631,9 @@ h2{font-size:26px;font-weight:800;letter-spacing:-.015em}
   --s1:4px;  --s2:8px;  --s3:12px; --s4:16px;
   --s5:24px; --s6:32px; --s7:48px;
 
-  --fs-micro:11px; --fs-small:13px; --fs-body:15px;
-  --fs-lead:17px;  --fs-title:22px; --fs-display:34px;
+  --ts:1; --ts-lg:calc(1 + (var(--ts) - 1) * .4);
+  --fs-micro:calc(11px * var(--ts)); --fs-small:calc(13px * var(--ts)); --fs-body:calc(15px * var(--ts));
+  --fs-lead:calc(17px * var(--ts)); --fs-title:calc(22px * var(--ts-lg)); --fs-display:calc(34px * var(--ts-lg));
 
   --bar-h:52px;
   --tabbar-h:56px;
@@ -1746,7 +1749,7 @@ body{
 }
 .card-head-note{font-size:var(--fs-small);color:var(--concrete)}
 .kicker{
-  font-size:10px;font-weight:700;
+  font-size:calc(10px * var(--ts));font-weight:700;
   letter-spacing:.14em;text-transform:uppercase;
   color:var(--concrete);
 }
@@ -1802,7 +1805,7 @@ body{
 }
 .cal-dow{
   text-align:center;margin-bottom:var(--s1);
-  font-size:10px;color:var(--concrete);font-weight:600;
+  font-size:calc(10px * var(--ts));color:var(--concrete);font-weight:600;
 }
 .cal-legend{
   display:flex;flex-wrap:wrap;gap:var(--s3);
@@ -1812,7 +1815,7 @@ body{
 }
 .cal-legend span{display:flex;align-items:center;gap:var(--s1)}
 .tag-chip{
-  font-style:normal;font-size:9px;font-weight:700;
+  font-style:normal;font-size:calc(9px * var(--ts));font-weight:700;
   border:1px solid var(--ink);color:var(--ink);
   padding:1px 4px;line-height:1.3;
 }
@@ -1909,15 +1912,15 @@ body{
 .bw-svg{width:100%;height:auto;display:block;overflow:visible}
 .chart-axis{
   font-family:'Geist Mono',ui-monospace,monospace;
-  font-size:15px;fill:var(--concrete);
+  font-size:calc(15px * var(--ts));fill:var(--concrete);
 }
 .chart-note{
   font-family:'Geist Mono',ui-monospace,monospace;
-  font-size:14px;font-weight:600;fill:var(--concrete);
+  font-size:calc(14px * var(--ts));font-weight:600;fill:var(--concrete);
 }
 .chart-value{
   font-family:'Geist Mono',ui-monospace,monospace;
-  font-size:20px;font-weight:700;fill:var(--ink);
+  font-size:calc(20px * var(--ts));font-weight:700;fill:var(--ink);
 }
 .chart-hot{cursor:crosshair}
 .chart-cursor[hidden]{display:none}
@@ -1947,7 +1950,7 @@ body{
   background:var(--card);border:1px solid var(--line);
   padding:var(--s3);display:grid;gap:2px;
 }
-.stat-cell-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--concrete)}
+.stat-cell-label{font-size:calc(10px * var(--ts));font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--concrete)}
 .stat-cell-val{font-size:var(--fs-title);font-weight:var(--fw-strong);letter-spacing:var(--tr-title)}
 .stat-cell-val .unit{font-size:var(--fs-small);color:var(--concrete);font-weight:600;margin-left:1px}
 .stat-cell-val.is-down{color:#2a8}
@@ -1966,8 +1969,8 @@ body{
   background:var(--paper);cursor:pointer;font-family:inherit;
   border-radius:0;
 }
-.week-dot-day{font-size:10px;color:var(--concrete);font-weight:600}
-.week-dot-mark{font-size:12px;font-weight:800;color:var(--concrete)}
+.week-dot-day{font-size:calc(10px * var(--ts));color:var(--concrete);font-weight:600}
+.week-dot-mark{font-size:calc(12px * var(--ts));font-weight:800;color:var(--concrete)}
 .week-dot.is-full{background:#2a8;border-color:#2a8}
 .week-dot.is-full .week-dot-day,.week-dot.is-full .week-dot-mark{color:#fff}
 .week-dot.is-partial{background:rgba(42,170,136,.2);border-color:rgba(42,170,136,.5)}
@@ -2001,7 +2004,7 @@ body{
 #restTimer.show{display:flex;animation:bannerSlideIn .22s ease both}
 .rest-timer-num{
   font-family:'Geist Mono',ui-monospace,monospace;
-  font-size:30px;font-weight:700;line-height:1;
+  font-size:calc(30px * var(--ts-lg));font-weight:700;line-height:1;
   font-variant-numeric:tabular-nums;min-width:74px;
 }
 .rest-timer-label{flex:1;font-size:var(--fs-micro);opacity:.75;line-height:1.4}
@@ -2149,7 +2152,7 @@ body{
   letter-spacing:var(--tr-title);
 }
 .kicker{
-  font-size:10px;
+  font-size:calc(10px * var(--ts));
   font-weight:var(--fw-strong);
   line-height:1.4;
   letter-spacing:var(--tr-caps);
@@ -2219,7 +2222,7 @@ body{
 .week-dot-day{
   color:var(--ink);
   opacity:.55;
-  font-size:11px;
+  font-size:calc(11px * var(--ts));
   font-weight:var(--fw-medium);
 }
 .week-dot.is-full .week-dot-day{color:#fff;opacity:.85}
@@ -2369,7 +2372,7 @@ body{
 }
 .day-nav .btn:hover{color:var(--ink)}
 .day-nav .btn:first-child,.day-nav .btn:last-child{
-  flex:0 0 40px;padding:0;font-size:18px;
+  flex:0 0 40px;padding:0;font-size:calc(18px * var(--ts));
 }
 .day-nav #dpToday{
   flex:1;
@@ -2430,7 +2433,7 @@ body{
 }
 .pg-delta.is-up{color:var(--positive)}
 .pg-delta.is-down{color:var(--signal-text)}
-.pg-chev{color:var(--concrete);font-size:14px;transition:transform var(--dur-fast) var(--ease-out)}
+.pg-chev{color:var(--concrete);font-size:calc(14px * var(--ts));transition:transform var(--dur-fast) var(--ease-out)}
 .pg-lift[aria-expanded="true"] .pg-chev{transform:rotate(180deg)}
 
 .pg-detail{
@@ -2464,7 +2467,7 @@ body{
   gap:3px;align-items:center;
 }
 .pg-heat-month,.pg-heat-dow{
-  font-size:9px;color:var(--concrete);font-family:'Geist Mono',ui-monospace,monospace;
+  font-size:calc(9px * var(--ts));color:var(--concrete);font-family:'Geist Mono',ui-monospace,monospace;
   line-height:1;white-space:nowrap;
 }
 .pg-heat-month{height:12px;overflow:visible}
@@ -2547,9 +2550,9 @@ body{
   -webkit-tap-highlight-color:transparent;
   transition:background var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out);
 }
-.ws-dow{font-size:10px;font-weight:var(--fw-medium);color:var(--concrete);letter-spacing:.04em}
-.ws-num{font-family:'Geist Mono',ui-monospace,monospace;font-size:17px;font-weight:700;line-height:1.15}
-.ws-tag{font-size:10px;font-weight:var(--fw-strong);color:var(--concrete);line-height:1}
+.ws-dow{font-size:calc(10px * var(--ts));font-weight:var(--fw-medium);color:var(--concrete);letter-spacing:.04em}
+.ws-num{font-family:'Geist Mono',ui-monospace,monospace;font-size:calc(17px * var(--ts));font-weight:700;line-height:1.15}
+.ws-tag{font-size:calc(10px * var(--ts));font-weight:var(--fw-strong);color:var(--concrete);line-height:1}
 .ws-bar{position:absolute;left:22%;right:22%;bottom:3px;height:3px;background:var(--line);overflow:hidden}
 .ws-bar i{display:block;height:100%;background:var(--positive-fill);transition:width var(--dur-slow) var(--ease-out)}
 .ws-day.is-rest .ws-bar{background:none}
@@ -2587,7 +2590,7 @@ body{
   letter-spacing:var(--tr-title);line-height:var(--lh-snug);
 }
 .ex-done{
-  color:var(--positive);font-size:18px;line-height:1;
+  color:var(--positive);font-size:calc(18px * var(--ts));line-height:1;
   opacity:0;transform:scale(.5);
   transition:opacity var(--dur-base) var(--ease-out),transform var(--dur-base) var(--ease-out);
 }
@@ -2627,7 +2630,7 @@ body{
   background:var(--card);
   border:1.5px solid var(--line);border-radius:0;box-shadow:none;
   color:var(--concrete);
-  font-family:'Geist Mono',ui-monospace,monospace;font-size:13px;
+  font-family:'Geist Mono',ui-monospace,monospace;font-size:calc(13px * var(--ts));
   -webkit-tap-highlight-color:transparent;touch-action:manipulation;
   transition:background var(--dur-fast) var(--ease-out),
              border-color var(--dur-fast) var(--ease-out),
@@ -2650,7 +2653,7 @@ body{
 #screenToday .set-check.cap{background:var(--signal-fill);border-color:var(--signal-fill);color:#fff}
 #screenToday .set-check.cap::before{
   content:'上限';position:absolute;bottom:3px;left:0;right:0;text-align:center;
-  font-family:'Inter','Noto Sans TC',sans-serif;font-size:8px;font-weight:700;letter-spacing:.08em;
+  font-family:'Inter','Noto Sans TC',sans-serif;font-size:calc(8px * var(--ts));font-weight:700;letter-spacing:.08em;
 }
 html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 #screenToday .set-check.cap svg{transform:translateY(-3px)}
@@ -2661,7 +2664,7 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 #screenToday .bump-badge{
   display:inline-flex;align-items:center;
   background:var(--signal-fill);color:#fff;border-radius:0;
-  font-family:'Geist Mono',ui-monospace,monospace;font-size:10px;font-weight:700;
+  font-family:'Geist Mono',ui-monospace,monospace;font-size:calc(10px * var(--ts));font-weight:700;
   padding:2px 6px;margin-left:6px;vertical-align:1px;
 }
 [data-theme="dark"] #screenToday .bump-badge{color:#18181b}
@@ -2807,12 +2810,12 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 /* 月曆標籤：從粗框方塊改成單純的字 */
 #screenCalendar .cal-tag{
   border:none;background:none;padding:0;border-radius:0;
-  font-size:11px;font-weight:var(--fw-strong);color:var(--ink);line-height:1.2;
+  font-size:calc(11px * var(--ts));font-weight:var(--fw-strong);color:var(--ink);line-height:1.2;
 }
 #screenCalendar .cal-tag.is-rest{color:var(--concrete);font-weight:var(--fw-medium)}
 #screenCalendar .cal-cell.is-selected .cal-tag{color:inherit;background:none}
 #screenCalendar .cal-cell.is-other{background:none;border-color:transparent}
-#screenCalendar .cal-legend .tag-chip{border:none;padding:0;font-size:11px;font-weight:var(--fw-strong)}
+#screenCalendar .cal-legend .tag-chip{border:none;padding:0;font-size:calc(11px * var(--ts));font-weight:var(--fw-strong)}
 #screenCalendar .cal-legend .tag-chip.is-rest{font-weight:var(--fw-medium)}
 
 /* 本月摘要：與其他統計列一致，欄位之間一條髮絲線 */
@@ -2833,7 +2836,7 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
   text-align:center;font-size:var(--fs-small);color:var(--concrete);
   border:var(--hairline) solid var(--line);margin-bottom:var(--s4);
 }
-.weekly-nav .btn{min-height:44px;padding:0;border:none;font-size:16px}
+.weekly-nav .btn{min-height:44px;padding:0;border:none;font-size:calc(16px * var(--ts))}
 #weeklyModal .weekly-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
 #weeklyModal .week-cell{
   background:none;border:none;border-radius:0;
@@ -2921,8 +2924,8 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 .ob-plan:active{opacity:.6}
 .ob-plan:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .ob-plan-days{display:grid;justify-items:start}
-.ob-plan-days b{font-family:'Geist Mono',ui-monospace,monospace;font-size:36px;line-height:1;font-weight:700;letter-spacing:-.04em}
-.ob-plan-days small{font-size:10px;color:var(--concrete);letter-spacing:.06em;margin-top:2px}
+.ob-plan-days b{font-family:'Geist Mono',ui-monospace,monospace;font-size:calc(36px * var(--ts-lg));line-height:1;font-weight:700;letter-spacing:-.04em}
+.ob-plan-days small{font-size:calc(10px * var(--ts));color:var(--concrete);letter-spacing:.06em;margin-top:2px}
 .ob-plan-text b{display:block;font-size:var(--fs-lead);font-weight:var(--fw-strong)}
 .ob-plan-text span{display:block;font-size:var(--fs-small);color:var(--concrete);line-height:1.5;margin-top:2px}
 .ob-plan i{color:var(--concrete)}
@@ -2945,16 +2948,16 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
   font-family:inherit;cursor:pointer;border-radius:0;-webkit-tap-highlight-color:transparent;
   transition:background var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out);
 }
-.pe-day span{font-size:10px;opacity:.7}
-.pe-day b{font-family:'Geist Mono',ui-monospace,monospace;font-size:18px;line-height:1.1}
+.pe-day span{font-size:calc(10px * var(--ts));opacity:.7}
+.pe-day b{font-family:'Geist Mono',ui-monospace,monospace;font-size:calc(18px * var(--ts));line-height:1.1}
 .pe-day.is-rest{background:var(--card);color:var(--concrete);border-color:var(--line)}
 .pe-day:active{transform:scale(.94)}
 .pe-day:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .pe-workout{display:grid;gap:4px;border-top:2px solid var(--ink);padding-top:12px;margin-top:8px}
 .pe-w-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-.pe-code{font-family:'Geist Mono',ui-monospace,monospace;font-weight:700;font-size:22px;min-width:22px}
+.pe-code{font-family:'Geist Mono',ui-monospace,monospace;font-weight:700;font-size:calc(22px * var(--ts-lg));min-width:22px}
 .pe-input{
-  font:inherit;font-size:16px;color:var(--ink);background:var(--card);
+  font:inherit;font-size:calc(16px * var(--ts));color:var(--ink);background:var(--card);
   border:var(--hairline) solid var(--line);border-radius:0;
   height:44px;padding:0 10px;min-width:0;width:100%;
 }
@@ -2963,7 +2966,7 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 .pe-ex{display:grid;gap:6px;padding:10px 0;border-bottom:var(--hairline) solid var(--line)}
 .pe-ex-top{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px}
 .pe-ex-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.pe-ex-row label{display:grid;gap:3px;font-size:10px;font-weight:var(--fw-strong);letter-spacing:.06em;color:var(--concrete)}
+.pe-ex-row label{display:grid;gap:3px;font-size:calc(10px * var(--ts));font-weight:var(--fw-strong);letter-spacing:.06em;color:var(--concrete)}
 .pe-num{font-family:'Geist Mono',ui-monospace,monospace;text-align:center}
 .pe-add{justify-self:start;min-height:40px}
 .pe-add-workout{width:100%}
@@ -3034,7 +3037,7 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 .cond-row:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .cond-facts{display:flex;flex-wrap:wrap;gap:2px var(--s3);font-size:var(--fs-small);font-weight:var(--fw-strong);min-width:0}
 .cond-facts i{font-style:normal;font-weight:var(--fw-regular);color:var(--concrete);margin-right:4px}
-.cond-chev{color:var(--concrete);font-size:14px;align-self:center;transition:transform var(--dur-fast) var(--ease-out)}
+.cond-chev{color:var(--concrete);font-size:calc(14px * var(--ts));align-self:center;transition:transform var(--dur-fast) var(--ease-out)}
 .cond-row[aria-expanded="true"] .cond-chev{transform:rotate(180deg)}
 .cond-edit{justify-self:start;padding-left:0}
 #condCard{gap:var(--s3)}
@@ -3053,7 +3056,7 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 .deload-badge{
   display:inline-flex;align-items:center;margin-left:6px;padding:2px 6px;vertical-align:1px;
   background:var(--ink);color:var(--paper);
-  font-family:'Geist Mono',ui-monospace,monospace;font-size:10px;font-weight:700;
+  font-family:'Geist Mono',ui-monospace,monospace;font-size:calc(10px * var(--ts));font-weight:700;
 }
 
 /* 深色模式的主要按鈕：早期的 [data-theme="dark"] .btn 把底色蓋成卡片色，
@@ -3095,7 +3098,7 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 .mini-dot{display:block;width:9px;height:9px;border:1.5px solid var(--line)}
 .mini-dot.is-done{background:var(--ink);border-color:var(--ink)}
 .mini-dot.is-cap{background:var(--signal-fill);border-color:var(--signal-fill)}
-.ex-chev{color:var(--concrete);font-size:14px;transition:transform var(--dur-fast) var(--ease-out)}
+.ex-chev{color:var(--concrete);font-size:calc(14px * var(--ts));transition:transform var(--dur-fast) var(--ease-out)}
 .ex-row.is-open .ex-chev{transform:rotate(180deg)}
 .ex-row.is-open .ex-mini{display:none}
 .ex-detail{display:none;padding-bottom:var(--s4)}
@@ -3339,9 +3342,9 @@ body::after{
 .stat-cell-val,.finish-stats b{overflow-wrap:anywhere}
 .ex-head .ex-name{overflow-wrap:anywhere}
 /* 寬螢幕：內容維持好讀的寬度並置中，彈窗不要撐滿 */
-@media(min-width:900px){
+@media(min-width:840px){
   .app-main,.app-bar-inner{max-width:720px}
-  #screenToday .day-title,#screenCalendar .day-title{font-size:56px}
+  #screenToday .day-title,#screenCalendar .day-title{font-size:calc(56px * var(--ts-lg))}
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -3421,7 +3424,7 @@ body::after{
    選取狀態不改字重與字級 —— 一改寬度就會跳。 */
 .cond-seg button,.range-btn,.cond-chip{font-weight:var(--fw-medium)}
 .cond-seg button[aria-checked="true"],.range-btn.is-active,.cond-chip[aria-pressed="true"]{font-weight:var(--fw-medium)}
-#screenToday .ex-head .ex-name,#screenToday .ex-row.is-open .ex-head .ex-name{font-size:16px}
+#screenToday .ex-head .ex-name,#screenToday .ex-row.is-open .ex-head .ex-name{font-size:calc(16px * var(--ts))}
 .stat-cell-val,#screenCalendar .msum-num,#weeklyModal .msum-num,.finish-stats b,.week-sum b{font-weight:600}
 .finish-big{font-weight:600}
 #pgTitle{font-weight:800}
@@ -3548,17 +3551,24 @@ body::after{
        .recovery-item,.ob-plan,.plan-summary,.search-item,.week-day-link,.pe-day,.set-check,.tabbar-btn,.ex-export,.rest-next){
   background-blend-mode:normal;
 }
+/* 狀態層：一層跟「內容同色」的半透明色蓋在容器上。停留 8%、焦點 10%、按下 10%；一次只會有一層 */
+:root{ --st-hover:8%; --st-focus:10%; --st-press:10%; }
 @media(hover:hover){
-  :is(.btn,.icon-btn,.cond-chip,.cond-seg button,.range-btn,.search-chip,.pe-day,.set-check,.ws-day):not(:disabled):hover{filter:brightness(.955)}
-  [data-theme="dark"] :is(.btn,.icon-btn,.cond-chip,.cond-seg button,.range-btn,.search-chip,.pe-day,.set-check,.ws-day):not(:disabled):hover{filter:brightness(1.14)}
-  :is(.ex-head,.pg-lift,.cond-open,.cond-row,.recovery-item,.ob-plan,.search-item,.week-day-link,.ex-export):hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+  :is(.btn,.icon-btn,.cond-chip,.cond-seg button,.range-btn,.search-chip,.pe-day,.set-check,.ws-day,.ex-head,.pg-lift,.cond-open,.cond-row,
+      .recovery-item,.ob-plan,.search-item,.week-day-link,.ex-export,.tabbar-btn,.switch,.plan-summary,.rest-next):not(:disabled):hover{
+    background-image:linear-gradient(color-mix(in srgb,currentColor var(--st-hover),transparent) 0 0);
+  }
   .cal-cell:not(.is-other):hover{border-color:var(--ink)}
 }
-:is(.ex-head,.pg-lift,.cond-open,.cond-row,.recovery-item,.ob-plan,.search-item,.week-day-link,.ex-export,.ws-day,.tabbar-btn):active{
-  background:color-mix(in srgb,var(--ink) 10%,transparent);opacity:1;
+:is(.btn,.icon-btn,.cond-chip,.cond-seg button,.range-btn,.search-chip,.pe-day,.set-check,.ws-day,.ex-head,.pg-lift,.cond-open,.cond-row,
+    .recovery-item,.ob-plan,.search-item,.week-day-link,.ex-export,.tabbar-btn,.switch,.plan-summary,.rest-next):focus-visible{
+  background-image:linear-gradient(color-mix(in srgb,currentColor var(--st-focus),transparent) 0 0);
 }
-.ws-day.is-selected:active{background:var(--ink);filter:brightness(.9)}
-[data-theme="dark"] .ws-day.is-selected:active{filter:brightness(.88)}
+:is(.btn,.icon-btn,.cond-chip,.cond-seg button,.range-btn,.search-chip,.pe-day,.set-check,.ws-day,.ex-head,.pg-lift,.cond-open,.cond-row,
+    .recovery-item,.ob-plan,.search-item,.week-day-link,.ex-export,.tabbar-btn,.switch,.plan-summary,.rest-next):not(:disabled):active{
+  background-image:linear-gradient(color-mix(in srgb,currentColor var(--st-press),transparent) 0 0);opacity:1;
+}
+::selection{background:color-mix(in srgb,var(--ink) 20%,transparent);color:inherit}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 :is(.btn,.icon-btn,.cond-chip,.range-btn,.search-chip,.set-check,.switch,.ws-day,.pe-day,.tabbar-btn):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 input:focus-visible,.bw-input-shell:focus-within{outline:2px solid var(--focus);outline-offset:1px}
@@ -3574,20 +3584,78 @@ button:disabled,.btn:disabled{opacity:.38;cursor:not-allowed;filter:none!importa
 .ex-head .ex-name,.pg-lift-name,.settings-label,.search-item-title{overflow-wrap:anywhere}
 .rest-lead,.ob-sub,.settings-desc,.pe-hint,.cond-advice li,.disclosure-body,.empty-hint{max-width:60ch}
 
-/* ── 視窗尺寸：手機一欄；中等寬度加大邊界；840 以上「今日」分成兩欄 ── */
+/* ══════════════════════════════════════════════════════════════
+   全文複查：依整份基礎準則再對一次
+   ══════════════════════════════════════════════════════════════ */
+/* 目標大小：48×48（原本 44） */
+:root{ --target:48px; }
+.btn,.weekly-nav .btn,.pe-input,.pe-day,.cond-seg button,.cond-chip,#restTimer button,.search-input,#bwWeightInput,.bw-input-shell{min-height:var(--target)}
+.cal-arrows .icon-btn,.pe-del,.pe-ex-del{width:var(--target);height:var(--target)}
+.cond-chip{min-width:var(--target)}
+#exportCalCloseBtn,#planCancelBtn,#restTimerStop,#restTimerAdd{min-width:var(--target)}
+
+/* 關著的視窗不能被鍵盤或螢幕閱讀器走到 */
+.modal{visibility:hidden;transition:opacity .2s, visibility 0s .2s}
+.modal.show{visibility:visible;transition:opacity .2s}
+
+/* 文字放大：只放大文字。上列與分頁列維持原尺寸，把空間留給內容 */
+.app-bar,.tabbar{
+  --ts:1; --ts-lg:1;
+  --fs-micro:11px; --fs-small:13px; --fs-body:15px; --fs-lead:17px; --fs-title:22px; --fs-display:34px;
+}
+/* 文字變大之後：並排放不下就換行、容器跟著長高、不截斷 */
+.settings-row,.day-kicker-row,.week-line,.cond-open,.ex-head,.pg-lift,.msum-grid,.progress-strip-label,.cal-actions,.search-filter-row,
+.modal-head,.modal-actions,.rest-foot,.bw-form,.chart-head,.section-head{flex-wrap:wrap}
+.settings-row > :first-child{flex:1 1 12em;min-width:0}
+.btn,.range-btn,.cond-chip,.cond-seg button,.search-chip{height:auto;white-space:normal}
+.day-title,.modal-title,.settings-label,.settings-desc,.ex-name,.pg-lift-name{overflow-wrap:anywhere}
+
+/* 全部用一般大小寫，不用整段大寫 */
+.kicker,.bw-field label,.stat-cell-label{text-transform:none}
+
+/* ── 視窗寬度的五個級距：<600 一欄＋底部分頁列；600 起分頁列移到左側；840 起兩欄；1200、1600 加寬 ── */
 @media(min-width:600px){
-  :root{ --gutter:24px; }
+  :root{ --gutter:24px; --rail-w:88px; }
+  body{padding-left:calc(var(--rail-w) + env(safe-area-inset-left,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+  body::after{display:none}
+  .tabbar{
+    left:calc(12px + env(safe-area-inset-left,0px));right:auto;top:50%;bottom:auto;transform:translateY(-50%);
+    width:64px;max-width:none;margin:0;
+    grid-template-columns:1fr;grid-auto-rows:64px;border-radius:32px;
+  }
+  .tabbar-btn{height:64px}
+  .tabbar-ink{left:5px;right:5px;width:auto;top:5px;bottom:auto;height:calc((100% - 10px) / 4);transform:translateY(calc(var(--tab-i, 0) * 100%))}
+  #restTimer,#backupNagBanner{bottom:calc(16px + env(safe-area-inset-bottom,0px));left:calc(var(--rail-w) + 16px + env(safe-area-inset-left,0px))}
+  #restTimer{max-width:520px}
+  /* 一欄的時候限制寬度並置中，不要像被拉寬的手機畫面 */
+  .app-main,.app-bar-inner{max-width:720px}
+  /* 大螢幕上按鈕不撐滿整欄 */
+  #exportTrainCardBtn,#pgExportBtn,#weeklyCopyBtn,#bwSaveBtn,.cond-form .btn-primary{width:auto;min-width:200px;max-width:360px}
+  .ex-export{text-align:left}
 }
 @media(min-width:840px){
   .app-main,.app-bar-inner{max-width:1040px}
+  /* 主要內容（訓練）約佔三分之二，輔助內容（日期、狀況、進度）在前面佔三分之一 */
   #screenToday .screen-inner{
-    grid-template-columns:minmax(0,5fr) minmax(0,7fr);
+    grid-template-columns:minmax(300px,1fr) minmax(0,2fr);
     grid-template-rows:repeat(6,auto) 1fr;
     column-gap:var(--s7);
   }
   #screenToday .screen-inner > *{grid-column:1}
   #screenToday .screen-inner > .card:has(#dpWorkout){grid-column:2;grid-row:1 / -1;border-top:none;padding-top:0;align-self:start}
+  #screenToday .day-title{font-size:calc(40px * var(--ts-lg))}
   #screenCalendar .screen-inner,#screenProgress .screen-inner,#screenWeight .screen-inner{max-width:760px;margin-inline:auto}
+}
+@media(min-width:1200px){
+  :root{ --gutter:32px; }
+  .app-main,.app-bar-inner{max-width:1160px}
+  /* 分頁列展開：圖示旁邊直接看得到文字會更好讀，這裡維持圖示在上、文字在下，但加寬 */
+  :root{ --rail-w:104px; }
+  .tabbar{width:80px}
+}
+@media(min-width:1600px){
+  .app-main,.app-bar-inner{max-width:1320px}
+  #screenToday .screen-inner{column-gap:var(--s8, 64px)}
 }
 
 @media(prefers-reduced-transparency:reduce){
@@ -3696,7 +3764,7 @@ button:disabled,.btn:disabled{opacity:.38;cursor:not-allowed;filter:none!importa
               <span class="progress-strip-goal">目標 50</span>
             </span>
           </div>
-          <div class="progress-track"><div id="chestWeightBar" class="progress-fill" style="width:52%"></div></div>
+          <div class="progress-track" aria-hidden="true"><div id="chestWeightBar" class="progress-fill" style="width:52%"></div></div>
         </div>
       </div>
 
@@ -3705,7 +3773,7 @@ button:disabled,.btn:disabled{opacity:.38;cursor:not-allowed;filter:none!importa
         <div class="disclosure-body">
           點一下 = 完成，再點一下 = 達到次數上限（紅）<br>
           同一個動作全部紅色 → 下次自動加重 · 點重量數字可以修改<br>
-          RPE 7-8 · 組間 90 秒<br>
+          費力程度 7–8 分（滿分 10 分）· 組間休息 90 秒<br>
           第一組做到次數上限 → 下次 +2.5kg<br>
           睡眠未滿 6 小時，隔天重量 -10%<br>
           回答上面的「今天狀況」，app 會幫你把當天的重量減下來
@@ -3808,7 +3876,7 @@ button:disabled,.btn:disabled{opacity:.38;cursor:not-allowed;filter:none!importa
       </div>
 
       <button type="button" id="pgExportBtn" class="btn">
-        <i class="ph ph-share-network icon" aria-hidden="true"></i>匯出進步卡（社群分享）
+        <i class="ph ph-share-network icon" aria-hidden="true"></i>匯出進步卡
       </button>
 
     </div>
@@ -3943,13 +4011,13 @@ button:disabled,.btn:disabled{opacity:.38;cursor:not-allowed;filter:none!importa
         </div>
 
         <p class="small muted" style="margin-bottom:10px">
-          紀錄只存在這台裝置的瀏覽器裡。換裝置、清除網站資料，或系統在空間不足時回收，都會讓紀錄消失。請定期匯出備份。
+          紀錄只存在這台裝置的瀏覽器裡。換裝置、清除網站資料，或系統在空間不足時回收，都會讓紀錄消失。定期匯出備份就不怕遺失。
         </p>
 
         <div class="data-tools-row">
           <button type="button" id="exportBtn" class="btn"><i class="ph ph-download-simple icon" aria-hidden="true"></i>匯出備份</button>
           <button type="button" id="importBtn" class="btn"><i class="ph ph-upload-simple icon" aria-hidden="true"></i>匯入備份</button>
-          <input type="file" id="importFileInput" accept="application/json">
+          <input type="file" id="importFileInput" accept="application/json" aria-label="匯入備份" tabindex="-1">
           <button type="button" id="undoRestoreBtn" class="btn" style="display:none"><i class="ph ph-arrow-counter-clockwise icon" aria-hidden="true"></i>還原上一次變更</button>
           <button type="button" id="resetBtn" class="btn btn-danger"><i class="ph ph-trash icon" aria-hidden="true"></i>清除所有紀錄</button>
         </div>
@@ -3978,7 +4046,7 @@ button:disabled,.btn:disabled{opacity:.38;cursor:not-allowed;filter:none!importa
         <button type="button" id="weeklyNewerBtn" class="btn btn-quiet" aria-label="較新一週"><i class="ph ph-caret-right" aria-hidden="true"></i></button>
       </div>
       <div id="weeklyReportBody"></div>
-      <button type="button" id="weeklyCopyBtn" class="btn weekly-copy"><i class="ph ph-copy icon" aria-hidden="true"></i>複製純文字（貼到 LINE / 備忘錄）</button>
+      <button type="button" id="weeklyCopyBtn" class="btn weekly-copy"><i class="ph ph-copy icon" aria-hidden="true"></i>複製純文字</button>
     </div>
   </div>
 </div>
@@ -3989,16 +4057,16 @@ button:disabled,.btn:disabled{opacity:.38;cursor:not-allowed;filter:none!importa
     <div class="modal-head">
       <div>
         <div class="kicker">月曆匯出</div>
-        <div class="modal-title" role="heading" aria-level="2" id="exportCalTitle">PNG 預覽</div>
+        <div class="modal-title" role="heading" aria-level="2" id="exportCalTitle">圖片預覽</div>
       </div>
       <div class="modal-actions">
-        <button type="button" id="downloadCalBtn" class="btn-signal"><i class="ph ph-download-simple icon" aria-hidden="true"></i>下載 PNG</button>
+        <button type="button" id="downloadCalBtn" class="btn-signal"><i class="ph ph-download-simple icon" aria-hidden="true"></i>下載圖片</button>
         <button type="button" id="exportCalCloseBtn" class="btn"><i class="ph ph-x icon" aria-hidden="true"></i>關閉</button>
       </div>
     </div>
     <div class="modal-body">
       <div class="small muted" style="margin-bottom:10px">
-        匯出內容以目前顯示月份為準；Canvas 使用系統字體，中文字型會依裝置而異。
+        匯出目前顯示的月份。圖片使用這台裝置的字體，每台裝置看起來會略有不同。
       </div>
       <div id="exportCalPreview" class="export-preview"></div>
     </div>
@@ -4008,7 +4076,7 @@ button:disabled,.btn:disabled{opacity:.38;cursor:not-allowed;filter:none!importa
 <div id="pwaUpdateBanner" aria-live="polite">
   <div>
     <div class="kicker">更新</div>
-    <div style="font-weight:800;font-size:14px;margin-top:2px">已有新版本可用</div>
+    <div style="font-weight:800;font-size:calc(14px * var(--ts));margin-top:2px">已有新版本可用</div>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <button type="button" id="pwaUpdateLaterBtn" class="btn">稍後</button>
@@ -4019,7 +4087,7 @@ button:disabled,.btn:disabled{opacity:.38;cursor:not-allowed;filter:none!importa
 <div id="pwaInstallBanner" aria-live="polite">
   <div>
     <div class="kicker">PWA</div>
-    <div style="font-weight:800;font-size:14px;margin-top:2px">可安裝到手機桌面，支援離線開啟</div>
+    <div style="font-weight:800;font-size:calc(14px * var(--ts));margin-top:2px">可安裝到手機桌面，支援離線開啟</div>
   </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
     <button type="button" id="pwaDismissBtn" class="btn">稍後</button>
@@ -4035,10 +4103,10 @@ button:disabled,.btn:disabled{opacity:.38;cursor:not-allowed;filter:none!importa
   </div>
   <div class="drawer-body">
     <div style="position:relative">
-  <input type="search" id="searchInput" class="search-input" placeholder="日期、動作、A / B / 休…" style="padding-right:36px">
+  <input type="search" id="searchInput" class="search-input" placeholder="日期、動作、A、B 或休" style="padding-right:36px">
   <button type="button" id="searchClearBtn" aria-label="清除搜尋"
     style="position:absolute;right:10px;top:50%;transform:translateY(-50%);
-    background:none;border:none;cursor:pointer;font-size:16px;
+    background:none;border:none;cursor:pointer;font-size:calc(16px * var(--ts));
     color:var(--concrete);display:none;padding:0;line-height:1">×</button>
 </div>
     <div class="search-filter-row" id="searchFilterRow">
@@ -4139,7 +4207,7 @@ const SCHEMA_VERSION = 3;
     banner.style.display = 'block';
     /* 技術細節留在 console；畫面上說發生什麼、接下來怎麼做 */
     console.error('RECOMP error:', msg);
-    banner.textContent   = '發生錯誤，畫面可能不完整。請重新整理；紀錄不會受影響。';
+    banner.textContent   = '發生錯誤，畫面可能不完整。重新整理就能恢復，紀錄不會受影響。';
   }
   window.addEventListener('error', e =>
     showErr(e.message + ' @ ' + e.filename + ':' + e.lineno));
@@ -4208,7 +4276,7 @@ function showStorageWarning(){
   _storageWarnShown = true;
   const banner = document.getElementById('errorBanner');
   banner.style.display = 'block';
-  banner.textContent = '⚠ 儲存空間不足，資料可能無法保存。請先匯出備份再清除瀏覽器快取。';
+  banner.textContent = '儲存空間不足，新的紀錄可能存不進去。先匯出備份，再清除瀏覽器快取。';
 }
 
 /* ══════════════════════════════════════════════
@@ -5116,17 +5184,17 @@ function renderMonthSummary(){
   gridEl.innerHTML = `
     <div class="msum-cell">
       <div class="kicker" style="margin-bottom:2px">訓練完成</div>
-      <div class="msum-num mono-num">${s.trainDaysDone}<span style="font-size:13px;color:var(--concrete)">/${s.trainDaysTotal} 天</span></div>
-      <div class="progress-track"><div class="progress-fill" style="width:${s.trainPct}%"></div></div>
+      <div class="msum-num mono-num">${s.trainDaysDone}<span style="font-size:calc(13px * var(--ts));color:var(--concrete)">/${s.trainDaysTotal} 天</span></div>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" style="width:${s.trainPct}%"></div></div>
     </div>
     <div class="msum-cell">
       <div class="kicker" style="margin-bottom:2px">完成組數</div>
-      <div class="msum-num mono-num">${s.setsDone}<span style="font-size:13px;color:var(--concrete)">/${s.setsPlanned}</span></div>
-      <div class="progress-track"><div class="progress-fill" style="width:${s.setsPlanned ? Math.round(s.setsDone / s.setsPlanned * 100) : 0}%"></div></div>
+      <div class="msum-num mono-num">${s.setsDone}<span style="font-size:calc(13px * var(--ts));color:var(--concrete)">/${s.setsPlanned}</span></div>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" style="width:${s.setsPlanned ? Math.round(s.setsDone / s.setsPlanned * 100) : 0}%"></div></div>
     </div>
     <div class="msum-cell">
       <div class="kicker" style="margin-bottom:2px">休息日</div>
-      <div class="msum-num mono-num">${s.restDays}<span style="font-size:13px;color:var(--concrete)"> / ${s.daysInMonth} 天</span></div>
+      <div class="msum-num mono-num">${s.restDays}<span style="font-size:calc(13px * var(--ts));color:var(--concrete)"> / ${s.daysInMonth} 天</span></div>
     </div>`;
 }
 
@@ -5270,7 +5338,7 @@ function renderBwChart(){
       : `<div class="bw-empty">
            <i class="ph ph-chart-line empty-icon" aria-hidden="true"></i>
            <div class="empty-title">再一筆就能畫圖</div>
-           <div class="empty-hint">趨勢線至少需要兩個時間點。</div>
+           <div class="empty-hint">趨勢線至少需要兩個時間點</div>
          </div>`;
     return;
   }
@@ -5546,7 +5614,7 @@ function renderWeekProgress(){
       <span><b class="mono-num">${dayDone}</b>/${dayTotal} 天完成</span>
       <span><b class="mono-num">${setsDone}</b>/${setsTotal} 組</span>
     </span>
-    <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>`;
+    <div class="progress-track" aria-hidden="true"><div class="progress-fill" style="width:${pct}%"></div></div>`;
 }
 
 /* 往回找同一個動作最近一次有紀錄的日子。
@@ -5574,7 +5642,7 @@ function weightLabelHtml(ex, dateStr){
   const kg = displayKg(ex, dateStr);
   const inc = parseFloat(lsGet(bumpKey(dateStr, ex.id), '')) || 0;
   return `<span class="ex-weight-display" data-edit-weight="${escapeHtml(ex.id)}" role="button" tabindex="0"
-      title="點擊修改重量" aria-label="${escapeHtml(ex.name)} 重量 ${kg} 公斤，點擊修改">${kg}kg</span> · ${escapeHtml(ex.reps)}`
+      title="點擊修改重量" aria-label="${escapeHtml(ex.name)} 重量 ${kg} 公斤，點擊修改">${kg}kg</span> · ${escapeHtml(repsText(ex.reps))}`
     + (inc > 0 ? ` <span class="bump-badge" title="全部組數達上限，下次 ${roundKg(kg + inc)}kg">+${inc}kg ▲</span>` : '')
     + (isDeloaded(ex, dateStr, kg) ? ` <span class="deload-badge" title="減量日">−${deloadPct(dateStr)}%</span>` : '');
 }
@@ -5640,7 +5708,7 @@ function renderWorkoutSection(plan, dateStr){
     const next = nextTrainingAfter(new Date(y, m-1, d));
     const nextList = next ? WORKOUTS[next.plan.train] : null;
     workoutDiv.innerHTML = `
-      <p class="rest-lead">今天不做重訓。肌肉是在休息的時候長出來的 —— 把恢復做好，下一次才推得動。</p>
+      <p class="rest-lead">今天不做重訓。肌肉在休息的時候長出來，把恢復做好，下一次才推得動。</p>
       <div class="recovery-list">${RECOVERY.map((r, i) => {
         const on = lsGet(recoveryKey(dateStr, r.id), '0') === '1';
         return `<button type="button" class="recovery-item${on ? ' is-done' : ''}" data-recovery="${r.id}"
@@ -5715,7 +5783,7 @@ function renderWorkoutSection(plan, dateStr){
     </div>`;
   }).join('') +
   `<button type="button" id="exportTrainCardBtn" class="ex-export">
-     <i class="ph ph-share-network icon" aria-hidden="true"></i>匯出今日訓練卡（社群打卡）
+     <i class="ph ph-share-network icon" aria-hidden="true"></i>匯出今日訓練卡
    </button>`;
 }
 
@@ -6039,10 +6107,10 @@ function renderWeeklyReport(offset){
     return `<button type="button" class="week-day-link" data-week-open="${day.dateStr}">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
         <div>
-          <div style="font-weight:700;font-size:13px">${formatDateStrPad(day.date)} · ${getTrainText(day.plan.train)}</div>
+          <div style="font-weight:700;font-size:calc(13px * var(--ts))">${formatDateStrPad(day.date)} · ${getTrainText(day.plan.train)}</div>
         </div>
       </div>
-      <div style="font-size:12px;line-height:1.6;margin-top:8px">${escapeHtml(day.exerciseText)}</div>
+      <div style="font-size:calc(12px * var(--ts));line-height:1.6;margin-top:8px">${escapeHtml(day.exerciseText)}</div>
       <div class="search-tags">
         ${!isTrainDay(day.plan.train) ? '' : (day.fullyTrained ? `<span class="search-tag ok">訓練完成</span>` : `<span class="search-tag">訓練未滿</span>`)}
         ${bwTag}
@@ -6054,15 +6122,15 @@ function renderWeeklyReport(offset){
     <div class="weekly-grid">
       <div class="week-cell">
         <div class="kicker" style="margin-bottom:2px">訓練完成</div>
-        <div class="msum-num mono-num">${r.trainDone}<span style="font-size:13px;color:var(--concrete)">/${r.trainPlanned} 天</span></div>
+        <div class="msum-num mono-num">${r.trainDone}<span style="font-size:calc(13px * var(--ts));color:var(--concrete)">/${r.trainPlanned} 天</span></div>
       </div>
       <div class="week-cell">
         <div class="kicker" style="margin-bottom:2px">完成組數</div>
-        <div class="msum-num mono-num">${r.setsDone}<span style="font-size:13px;color:var(--concrete)">/${r.setsPlanned}</span></div>
+        <div class="msum-num mono-num">${r.setsDone}<span style="font-size:calc(13px * var(--ts));color:var(--concrete)">/${r.setsPlanned}</span></div>
       </div>
       <div class="week-cell">
         <div class="kicker" style="margin-bottom:2px">訓練量</div>
-        <div class="msum-num mono-num" style="font-size:18px">${r.volume.toLocaleString()}<span style="font-size:13px;color:var(--concrete)">kg</span></div>
+        <div class="msum-num mono-num" style="font-size:calc(18px * var(--ts))">${r.volume.toLocaleString()}<span style="font-size:calc(13px * var(--ts));color:var(--concrete)">kg</span></div>
         <div class="small muted" style="margin-top:4px">重量 × 組數</div>
       </div>
       <div class="week-cell">
@@ -6305,7 +6373,7 @@ function drawTrainingCard(){
     const kg = displayKg(ex, dateStr);
     const inc = parseFloat(lsGet(bumpKey(dateStr, ex.id), '')) || 0;
     ctx.fillStyle = c.muted; ctx.font = k.font(500, 24, k.MONO);
-    const sub = `${kg}kg · ${ex.reps}`;
+    const sub = `${kg}kg · ${repsText(ex.reps)}`;
     ctx.fillText(sub, inX, mid + 6);
     if(inc > 0){
       /* 這天升重了：紅色只留給這件事 */
@@ -6540,7 +6608,7 @@ function runSearch(){
   metaEl.textContent = `找到 ${total} 筆${total > 120 ? '（顯示前 120 筆）' : ''} · 掃描今天前 365 天與後 31 天`;
 
   if(shown.length === 0){
-    resultsEl.innerHTML = `<div class="small muted" style="padding:8px 0">沒有符合結果。</div>`;
+    resultsEl.innerHTML = `<div class="small muted" style="padding:8px 0">沒有符合的結果</div>`;
     return;
   }
 
@@ -6737,11 +6805,11 @@ function renderSettings(){
       </div>
     </div>`;
 
-  const size = lsGet('rcmeta_textsize', '1');
+  const size = ({ '1.1':'1.3', '1.2':'1.5' })[lsGet('rcmeta_textsize', '1')] || lsGet('rcmeta_textsize', '1');
   html += `<div class="settings-row">
-      <div><div class="settings-label">文字大小</div><div class="settings-desc">整個畫面一起放大，放不下的內容會自動換行</div></div>
+      <div><div class="settings-label">文字大小</div><div class="settings-desc">只放大文字，最大到兩倍；放不下的內容會換行</div></div>
       <div class="range-switch text-switch" role="group" aria-label="文字大小">
-        ${[['1','標準'],['1.1','大'],['1.2','特大']].map(([v, l]) =>
+        ${[['1','標準'],['1.3','大'],['1.5','特大'],['2','最大']].map(([v, l]) =>
           `<button type="button" class="range-btn${size === v ? ' is-active' : ''}" data-textsize="${v}" aria-pressed="${size === v}">${l}</button>`).join('')}
       </div>
     </div>`;
@@ -6774,9 +6842,9 @@ function renderSettings(){
       </div>
       <div style="display:flex;align-items:center;gap:6px">
         <span class="small muted">+</span>
-        <input type="number" class="increment-input" data-exid="${ex.id}"
+        <input type="number" class="increment-input" data-exid="${ex.id}" aria-label="${escapeHtml(ex.name)} 每次加重量"
           value="${inc}" step="0.5" min="0.5" max="20"
-          style="width:64px;padding:5px 7px;font-size:13px;
+          style="width:64px;padding:5px 7px;font-size:calc(13px * var(--ts));
           font-family:'Geist Mono',monospace;
           border:1px solid var(--line);border-radius:3px;
           background:var(--card);color:var(--ink);text-align:center">
@@ -6838,7 +6906,8 @@ document.getElementById('settingsList').addEventListener('click', e => {
   if(ts){
     const v = ts.dataset.textsize;
     if(v === '1') lsRemove('rcmeta_textsize'); else lsSet('rcmeta_textsize', v);
-    document.documentElement.style.zoom = v === '1' ? '' : v;
+    if(v === '1') document.documentElement.style.removeProperty('--ts'); else document.documentElement.style.setProperty('--ts', v);
+    window.dispatchEvent(new Event('resize'));
     renderSettings();
     const again = document.querySelector(`#settingsList [data-textsize="${v}"]`);
     if(again) again.focus({ preventScroll:true });
@@ -6918,7 +6987,7 @@ function showVersionUpdateBanner(remoteVer, stuck){
     ? `<div class="nag-text">
          <strong>更新還沒生效</strong>
          <div class="muted">伺服器上是 ${escapeHtml(remoteVer)}，這台裝置仍是 ${escapeHtml(APP_VERSION)}。
-         重整過一次了，通常是 CDN 還在送舊檔，過幾分鐘會自己好。</div>
+         已經重新整理過一次。伺服器通常還在送舊檔案，過幾分鐘會自己更新。</div>
        </div>
        <div class="nag-actions">
          <button type="button" id="versionLaterBtn" class="btn">知道了</button>
@@ -7374,7 +7443,7 @@ document.getElementById('dpWorkout').addEventListener('keydown', e => {
     clearTimeout(showBwMsg._t); showBwMsg._t = setTimeout(() => bwSaveMsg.textContent = '', 3000);
   }
   document.getElementById('bwSaveBtn').addEventListener('click', () => {
-    if(!selectedDateObj){ showBwMsg('請先在月曆選擇日期', true); return; }
+    if(!selectedDateObj){ showBwMsg('先在月曆選一個日期', true); return; }
     const wInput = document.getElementById('bwWeightInput');
     const w = parseFloat(wInput.value);
     if(isNaN(w) || w < 30 || w > 200){ showBwMsg('體重需介於 30–200kg 之間', true); return; }
@@ -7536,9 +7605,9 @@ searchClearBtn.addEventListener('click', () => {
     const fname = `recomp-calendar-${calYear}-${String(calMonth+1).padStart(2,'0')}.png`;
     if(getPref('exportPreview')){
       closeExportCalModal(false);
-      openExportPreview(exportCanvasRef, fname, '已匯出 PNG', '月曆 PNG', '確認後才會儲存或分享');
+      openExportPreview(exportCanvasRef, fname, '已匯出圖片', '月曆圖片', '確認後才會儲存或分享');
     }else{
-      saveCanvasAsImage(exportCanvasRef, fname, '已匯出 PNG', '月曆 PNG');
+      saveCanvasAsImage(exportCanvasRef, fname, '已匯出圖片', '月曆圖片');
     }
   });
 
@@ -7660,7 +7729,7 @@ searchClearBtn.addEventListener('click', () => {
   document.getElementById('resetBtn').addEventListener('click', () => {
     const n = allRecompKeys().length;
     if(!n){ showDataMsg('目前沒有任何紀錄'); return; }
-    if(!confirm(`確定要清除全部 ${n} 筆紀錄嗎？\n（訓練打勾、重量進度、體重紀錄）\n\n系統會先留一份快照，清除後仍可按「還原上一次變更」救回來。`)) return;
+    if(!confirm(`清除全部 ${n} 筆紀錄？\n訓練打勾、重量進度和體重紀錄都會清掉。\n\n系統會先留一份快照，清除後仍可按「還原上一次變更」救回來。`)) return;
 
     takeSnapshot('reset');
     allRecompKeys().forEach(k => lsRemove(k));
@@ -7677,7 +7746,7 @@ searchClearBtn.addEventListener('click', () => {
     if(!snap){ showDataMsg('沒有可還原的快照'); refreshUndoButton(); return; }
     const when = new Date(snap.takenAt);
     const whenText = isNaN(when.getTime()) ? '' : `（${formatDateStrPad(when)}）`;
-    if(!confirm(`要還原到「${snapshotReasonText(snap.reason)}」之前的狀態嗎？${whenText}\n\n目前的紀錄會被這份快照取代。`)) return;
+    if(!confirm(`還原到「${snapshotReasonText(snap.reason)}」之前的狀態？${whenText}\n\n目前的紀錄會被這份快照取代。`)) return;
 
     const n = restoreSnapshot();
     invalidateHistory();
@@ -8362,7 +8431,7 @@ function condAdvice(dateStr){
     if(c.e === 0 && c.sl !== 0) items.push({ tone:'info', text:'精神不好就好好休息，這也是計畫的一部分。' });
     if(!items.length) items.push({ tone:'ok', text:'狀況不錯，好好休息。' });
   }
-  if(c.s === 3) items.push({ tone:'note', text:'痠痛通常在訓練後一到兩天最明顯。如果是關節痛或刺痛，那不是痠痛，請停下來。' });
+  if(c.s === 3) items.push({ tone:'note', text:'痠痛通常在訓練後一到兩天最明顯。如果是關節痛或刺痛，那不是痠痛，停下來不要再練。' });
   return { items, suggestDeload };
 }
 
@@ -8952,7 +9021,7 @@ function drawProgressCard(){
   ctx.fillStyle = muted; ctx.font = font(900, 56);
   ctx.fillText('%', inX + pw + 10, heroY + 110);
   ctx.fillStyle = muted; ctx.font = font(700, 22); setLS('3px');
-  ctx.fillText('AVG STRENGTH · 平均力量提升', inX, heroY + heroH - 58); setLS('0px');
+  ctx.fillText('平均力量提升', inX, heroY + heroH - 58); setLS('0px');
 
   const stats = [
     [String(p.sessions), '次訓練'],
@@ -9059,7 +9128,72 @@ function syncInert(){
     if(el) el.inert = open;
   });
 }
-new MutationObserver(syncInert).observe(document.body, { subtree:true, attributes:true, attributeFilter:['class', 'hidden'] });
+/* 焦點管理（全站一套）：
+   · 視窗打開時記住是從哪個控制項進來的；關閉後焦點回到那裡
+   · Escape 一次只關最上面那一層
+   · 寬螢幕的導覽列在內容左邊，所以在 DOM 裡也排到內容前面，Tab 的順序才會跟畫面一致 */
+/* 範圍用連接號（6–10），存的資料不動 */
+function repsText(r){ return String(r == null ? '' : r).replace(/(\d)\s*-\s*(\d)/g, '$1–$2'); }
+const LAYER_SEL = '.modal, #searchDrawer, #finishLayer, #onboard';
+const layerOpen = el => el.matches('.modal') ? el.classList.contains('show')
+  : el.id === 'searchDrawer' ? el.classList.contains('open') : !el.hidden;
+const openLayers = () => [...document.querySelectorAll(LAYER_SEL)].filter(layerOpen);
+let _lastFocused = null;
+document.addEventListener('focusin', e => {
+  const layer = e.target.closest(LAYER_SEL);
+  if(layer && _lastFocused && _lastFocused.isConnected && !layer.contains(_lastFocused)) layer._returnTo = _lastFocused;
+  _lastFocused = e.target;
+});
+function restoreLayerFocus(){
+  document.querySelectorAll(LAYER_SEL).forEach(layer => {
+    if(layerOpen(layer) || !layer._returnTo) return;
+    let to = layer._returnTo; layer._returnTo = null;
+    const a = document.activeElement;
+    if(a && a !== document.body && !layer.contains(a) && !a.closest('[inert]')) return;
+    /* 觸發的按鈕如果在另一個已經關掉的視窗裡，就往回找它的來源 */
+    for(let hop = 0; to && hop < 4; hop++){
+      const host = to.closest(LAYER_SEL);
+      if(to.isConnected && !(host && !layerOpen(host))) break;
+      to = host ? host._returnTo : null;
+    }
+    if(to && to.isConnected) to.focus({ preventScroll:true });
+  });
+}
+new MutationObserver(() => { syncInert(); restoreLayerFocus(); })
+  .observe(document.body, { subtree:true, attributes:true, attributeFilter:['class', 'hidden'] });
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Escape') return;
+  const layers = openLayers();
+  if(layers.length < 2) return;
+  const z = el => parseInt(getComputedStyle(el).zIndex, 10) || 0;
+  const top = layers.reduce((a, b) => z(b) >= z(a) ? b : a);
+  const close = top.querySelector('[id$="CloseBtn"], [id$="Close"], #closeSearchDrawer, [aria-label="關閉"]');
+  if(!close) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  close.click();
+}, true);
+(function(){
+  const nav = document.querySelector('.tabbar'), main = document.querySelector('.app-main');
+  if(!nav || !main || !window.matchMedia) return;
+  const mq = window.matchMedia('(min-width:600px)');
+  const place = () => {
+    if(mq.matches) main.before(nav); else main.after(nav);
+    nav.setAttribute('aria-orientation', mq.matches ? 'vertical' : 'horizontal');
+  };
+  place();
+  /* 分頁列裡用方向鍵在分頁之間移動 */
+  nav.addEventListener('keydown', e => {
+    const step = { ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1 }[e.key];
+    if(!step) return;
+    const tabs = [...nav.querySelectorAll('.tabbar-btn')];
+    const i = tabs.indexOf(document.activeElement);
+    if(i < 0) return;
+    e.preventDefault();
+    const next = tabs[(i + step + tabs.length) % tabs.length];
+    next.focus(); next.click();
+  });
+  if(mq.addEventListener) mq.addEventListener('change', place); else if(mq.addListener) mq.addListener(place);
+})();
 
 function showScreen(name){
   const map = { today:'screenToday', calendar:'screenCalendar', progress:'screenProgress', weight:'screenWeight' };
@@ -9093,7 +9227,7 @@ try{
 }catch(err){
   const b = document.getElementById('errorBanner');
   console.error('RECOMP init error:', err);
-  b.style.display = 'block'; b.textContent = '無法啟動。請重新整理；紀錄不會受影響。';
+  b.style.display = 'block'; b.textContent = '無法啟動。重新整理再試一次，紀錄不會受影響。';
 }
 
 /* 語言切換：整頁重新載入，所有畫面（含 Canvas、已存的課表範本名稱）一次換好 */
