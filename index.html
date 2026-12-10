@@ -329,6 +329,7 @@
     '在「今日」回答痠痛、睡眠與精神之後，這裡會看到它們的變化。':'Answer the check-in on Today and you’ll see how soreness, sleep and energy change here.',
     '好':'Good', '差':'Poor', '痠痛天數':'Sore days', '睡不足天數':'Short-sleep days', '最常痠':'Most often sore',
     '近 {} 天狀況：記錄 {} 天，明顯痠痛 {} 天，睡不足 {} 天':'Last {0} days: {1} logged, {2} sore, {3} short on sleep',
+    '回答':'Answer', '修改回答':'Edit answers', '{}/{} 組完成':'{0}/{1} sets done',
     '每日狀況詢問':'Daily check-in', '在今日畫面詢問痠痛、睡眠與精神，並給訓練建議':'Ask about soreness, sleep and energy on Today, and give training advice',
     '本週狀況':'This week’s check-ins', '狀況：{}':'Check-ins: {0}', '無紀錄':'None logged',
     /* 整句一起比對：分開寫的話，「痠痛明顯 {} 天」會把後面兩段一起吃進 {} 裡 */
@@ -3014,11 +3015,23 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 .cond-open b{display:block;font-size:var(--fs-body);font-weight:var(--fw-strong)}
 .cond-open span span{display:block;font-size:var(--fs-small);color:var(--concrete)}
 .cond-open i{color:var(--concrete)}
-.cond-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
-.cond-facts > div{display:grid;gap:2px;align-content:start;padding:0 var(--s3);border-left:var(--hairline) solid var(--line);min-width:0}
-.cond-facts > div:first-child{padding-left:0;border-left:none}
-.cond-facts dt{font-size:10px;font-weight:var(--fw-strong);letter-spacing:.1em;color:var(--concrete)}
-.cond-facts dd{margin:0;font-size:var(--fs-body);font-weight:var(--fw-strong);line-height:var(--lh-snug)}
+.cond-pill{
+  flex:0 0 auto;display:inline-flex;align-items:center;height:32px;padding:0 var(--s4);
+  background:var(--ink);color:var(--paper);border-radius:999px;
+  font-size:var(--fs-small);font-weight:var(--fw-strong);
+}
+.cond-row{
+  width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:var(--s3);
+  padding:0;background:none;border:none;color:var(--ink);font-family:inherit;text-align:left;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.cond-row:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.cond-facts{display:flex;flex-wrap:wrap;gap:2px var(--s3);font-size:var(--fs-small);font-weight:var(--fw-strong);min-width:0}
+.cond-facts i{font-style:normal;font-weight:var(--fw-regular);color:var(--concrete);margin-right:4px}
+.cond-chev{color:var(--concrete);font-size:14px;align-self:center;transition:transform var(--dur-fast) var(--ease-out)}
+.cond-row[aria-expanded="true"] .cond-chev{transform:rotate(180deg)}
+.cond-edit{justify-self:start;padding-left:0}
+#condCard{gap:var(--s3)}
 .cond-advice{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}
 .cond-advice li{
   padding-left:var(--s3);border-left:2px solid var(--line);
@@ -3040,6 +3053,57 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 /* 深色模式的主要按鈕：早期的 [data-theme="dark"] .btn 把底色蓋成卡片色，
    「完成」「今天減量」「紀錄體重」這些主要按鈕在深色下看起來跟次要按鈕一樣 */
 [data-theme="dark"] .btn.btn-primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* ══ 今日 v6：一個螢幕看完 ══
+   原本頁首、日期列、問卷、五個攤開的動作、本週、胸推進度一路排下去，
+   要滑三個螢幕，下面的東西很容易被忽略。
+   · 區塊間距 32 → 24，標題小一級
+   · 本週摘要併到日期列下面的一行
+   · 動作一次只展開一個，其餘一行
+   · 使用說明收進「訓練規則」，匯出按鈕改成一行文字 */
+#screenToday .screen-inner{gap:var(--s5)}
+#screenToday .day-title{font-size:clamp(34px, 10.5vw, 46px)}
+.week-line{
+  display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:6px var(--s3);
+  margin-top:calc(var(--s3) * -1);
+}
+.week-line:empty{display:none}
+#screenToday .week-line .week-sum{display:flex;justify-content:flex-end;gap:var(--s3);margin:0;font-size:var(--fs-micro);color:var(--concrete)}
+#screenToday .week-line .week-sum b{font-size:var(--fs-small);color:var(--ink)}
+.week-line .progress-track{grid-column:1 / -1;height:2px;margin:0}
+
+#screenToday .ex-row{padding:0}
+.ex-head{
+  width:100%;min-height:52px;
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:var(--s3);
+  padding:var(--s2) 0;background:none;border:none;border-radius:0;
+  color:var(--ink);font-family:inherit;text-align:left;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.ex-head:focus-visible{outline:2px solid var(--signal);outline-offset:-2px}
+.ex-head:active{opacity:.6}
+#screenToday .ex-head .ex-name{min-width:0;font-size:var(--fs-body)}
+#screenToday .ex-row.is-open .ex-head .ex-name{font-size:var(--fs-lead)}
+.ex-mini{display:flex;align-items:center;gap:var(--s2);font-size:var(--fs-small);color:var(--concrete)}
+.mini-dots{display:flex;gap:3px}
+.mini-dot{display:block;width:9px;height:9px;border:1.5px solid var(--line)}
+.mini-dot.is-done{background:var(--ink);border-color:var(--ink)}
+.mini-dot.is-cap{background:var(--signal-fill);border-color:var(--signal-fill)}
+.ex-chev{color:var(--concrete);font-size:14px;transition:transform var(--dur-fast) var(--ease-out)}
+.ex-row.is-open .ex-chev{transform:rotate(180deg)}
+.ex-row.is-open .ex-mini{display:none}
+.ex-detail{display:none;padding-bottom:var(--s4)}
+.ex-row.is-open .ex-detail{display:block}
+#screenToday .ex-row.is-open .ex-sub{margin-top:-4px}
+#screenToday .ex-row.is-complete:not(.is-open) .ex-name{color:var(--concrete)}
+.ex-export{
+  display:flex;align-items:center;justify-content:center;gap:var(--s2);
+  width:100%;min-height:44px;margin:0!important;padding:0;
+  background:none;border:none;color:var(--concrete);
+  font-family:inherit;font-size:var(--fs-small);cursor:pointer;
+}
+.ex-export:active{opacity:.6}
+.ex-export:focus-visible{outline:2px solid var(--signal);outline-offset:-2px}
 
 /* 進步頁的狀況格：14 天 × 三列，綠 = 好、紅 = 差，沒回答的留空框 */
 .cd-grid{display:grid;grid-template-columns:auto repeat(14,minmax(0,1fr));gap:3px;align-items:center}
@@ -3115,6 +3179,8 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
         </button>
       </div>
 
+      <div class="week-line" id="weekProgressBody"></div>
+
       <div class="card" id="condCard" hidden></div>
 
       <div class="card">
@@ -3124,14 +3190,6 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
         </div>
         <div class="session-bar" id="sessionBar" aria-hidden="true"></div>
         <div id="dpWorkout"></div>
-      </div>
-
-      <div class="card" id="weekProgressCard">
-        <div class="card-head">
-          <span class="kicker">本週</span>
-          <span class="card-head-note mono-num" id="weekRangeNote">—</span>
-        </div>
-        <div id="weekProgressBody"></div>
       </div>
 
       <div class="card card-tight" id="chestProgressCard">
@@ -3150,6 +3208,8 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
       <details class="disclosure">
         <summary>訓練規則</summary>
         <div class="disclosure-body">
+          點一下 = 完成，再點一下 = 達到次數上限（紅）<br>
+          同一個動作全部紅色 → 下次自動加重 · 點重量數字可以修改<br>
           RPE 7-8 · 組間 90 秒<br>
           第一組做到次數上限 → 下次 +2.5kg<br>
           睡眠未滿 6 小時，隔天重量 -10%<br>
@@ -4886,6 +4946,7 @@ function selectDate(dateObj){
   const plan = getPlanForDate(selectedDateObj);
   const dateStr = formatDateStr(selectedDateObj);
 
+  if(_exOpen.ds !== dateStr) _exOpen = { ds:null, id:null };
   renderDayHeader(plan, dateStr);
   renderCondition();
   renderWorkoutSection(plan, dateStr);
@@ -4979,10 +5040,11 @@ function renderWeekProgress(){
 
   const pct = setsTotal ? Math.round(setsDone / setsTotal * 100) : 0;
   body.innerHTML = `
-    <div class="week-sum">
+    <span class="kicker">本週</span>
+    <span class="week-sum">
       <span><b class="mono-num">${dayDone}</b>/${dayTotal} 天完成</span>
       <span><b class="mono-num">${setsDone}</b>/${setsTotal} 組</span>
-    </div>
+    </span>
     <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>`;
 }
 
@@ -5110,6 +5172,7 @@ function renderWorkoutSection(plan, dateStr){
   }
   const list = WORKOUTS[plan.train];
 
+  const openId = currentOpenExercise(plan, dateStr);
   workoutDiv.innerHTML = makeupHtml + list.map((ex, i) => {
     const id = escapeHtml(ex.id);
     const liveKg = displayKg(ex, dateStr);
@@ -5131,22 +5194,59 @@ function renderWorkoutSection(plan, dateStr){
         <b>${prev.kg}kg</b> · ${prev.done}/${prev.total}${better ? ' ↑' : ''}</div>`;
     }
 
-    return `<div class="ex-row${done === ex.sets ? ' is-complete' : ''}" data-ex-row="${id}" style="--i:${i}">
-      <div class="ex-name">${escapeHtml(ex.name)}<i class="ph ph-check-circle ex-done" aria-hidden="true"></i></div>
-      <div class="ex-sub">
-        <span class="mono-num ex-weight-label weight-display" data-ex-weight="${id}">${weightLabelHtml(ex, dateStr)}</span>
-        ${ex.note ? `<span class="ex-note">${escapeHtml(ex.note)}</span>` : ''}
-      </div>
-      <div class="ex-body">
-        <div class="ex-checks">${setsHtml}</div>
-        ${lastHtml}
+    const open = ex.id === openId;
+    return `<div class="ex-row${done === ex.sets ? ' is-complete' : ''}${open ? ' is-open' : ''}" data-ex-row="${id}" style="--i:${i}">
+      <button type="button" class="ex-head" data-ex-toggle="${id}" aria-expanded="${open}">
+        <span class="ex-name">${escapeHtml(ex.name)}<i class="ph ph-check-circle ex-done" aria-hidden="true"></i></span>
+        <span class="ex-mini" data-ex-mini="${id}">${exMiniHtml(ex, dateStr)}</span>
+        <i class="ph ph-caret-down ex-chev" aria-hidden="true"></i>
+      </button>
+      <div class="ex-detail">
+        <div class="ex-sub">
+          <span class="mono-num ex-weight-label weight-display" data-ex-weight="${id}">${weightLabelHtml(ex, dateStr)}</span>
+          ${ex.note ? `<span class="ex-note">${escapeHtml(ex.note)}</span>` : ''}
+        </div>
+        <div class="ex-body">
+          <div class="ex-checks">${setsHtml}</div>
+          ${lastHtml}
+        </div>
       </div>
     </div>`;
   }).join('') +
-  `<div class="ex-hint">點一下 = 完成，再點一下 = 達到次數上限（紅）<br>同一個動作全部紅色 → 下次自動加重 · 點重量數字可以修改</div>
-   <button type="button" id="exportTrainCardBtn" class="btn" style="width:100%">
+  `<button type="button" id="exportTrainCardBtn" class="ex-export">
      <i class="ph ph-share-network icon" aria-hidden="true"></i>匯出今日訓練卡（社群打卡）
    </button>`;
+}
+
+/* ── 一次只展開一個動作 ──
+   五個動作全部攤開要滑三個螢幕，下面的東西很容易被忽略。
+   現在只展開「正在做的那一個」，其餘收成一行（重量＋每一組的小方塊）；
+   做完一個自動展開下一個，也可以點任何一行自己展開或收起。 */
+let _exOpen = { ds:null, id:null };
+function currentOpenExercise(plan, dateStr){
+  if(_exOpen.ds === dateStr) return _exOpen.id;
+  const np = nextPendingSet(plan, dateStr);
+  return np ? np.ex.id : null;
+}
+function openExercise(id){
+  if(!selectedDateObj) return;
+  _exOpen = { ds:formatDateStr(selectedDateObj), id:id || null };
+  document.querySelectorAll('#dpWorkout .ex-row').forEach(r => {
+    const on = r.dataset.exRow === id;
+    r.classList.toggle('is-open', on);
+    const h = r.querySelector('.ex-head');
+    if(h) h.setAttribute('aria-expanded', String(on));
+  });
+}
+function exMiniHtml(ex, dateStr){
+  let dots = '', done = 0;
+  for(let s = 1; s <= ex.sets; s++){
+    const v = lsGet(`recomp_set_id_${dateStr}_${ex.id}_${s}`, '0');
+    if(v !== '0') done++;
+    dots += `<i class="mini-dot${v === '2' ? ' is-cap' : v === '1' ? ' is-done' : ''}"></i>`;
+  }
+  return `<span class="mono-num">${displayKg(ex, dateStr)}kg</span>
+    <span class="mini-dots" role="img" aria-label="${done}/${ex.sets} 組完成">${dots}</span>`;
 }
 
 /* 目前這一天的下一個還沒做的組，用在計時器上：「下一組 · 蝴蝶機 第 2 組」 */
@@ -6548,7 +6648,11 @@ function beginWeightEdit(weightSpan){
   const shownKg = displayKg(ex, dateStr);
   const row = weightSpan.closest('[data-ex-row]');
   const label = row && row.querySelector('[data-ex-weight]');
-  const restore = () => { if(label) label.innerHTML = weightLabelHtml(ex, dateStr); };
+  const restore = () => {
+    if(label) label.innerHTML = weightLabelHtml(ex, dateStr);
+    const mini = row && row.querySelector('[data-ex-mini]');
+    if(mini) mini.innerHTML = exMiniHtml(ex, dateStr);
+  };
 
   weightSpan.innerHTML = `<input type="number" class="ex-weight-input" value="${shownKg}" step="0.5" min="0" max="500" inputmode="decimal" aria-label="${escapeHtml(ex.name)} 重量">`;
   const input = weightSpan.querySelector('.ex-weight-input');
@@ -6675,6 +6779,15 @@ document.getElementById('dpWorkout').addEventListener('keydown', e => {
     if(label) label.innerHTML = weightLabelHtml(ex, dateStr);
     row.classList.toggle('is-complete', doneAfter === ex.sets);
     renderSessionBar(plan, dateStr);
+    const mini = row.querySelector('[data-ex-mini]');
+    if(mini) mini.innerHTML = exMiniHtml(ex, dateStr);
+    if(next !== '0' && doneAfter === ex.sets){
+      setTimeout(() => {
+        if(!selectedDateObj || formatDateStr(selectedDateObj) !== dateStr) return;
+        const np = nextPendingSet(plan, dateStr);
+        openExercise(np ? np.ex.id : null);
+      }, 450);
+    }
 
     /* 剛打完一組（不是取消）就開始倒數，並告訴你下一組是什麼；
        最後一組打完 → 不用倒數了，直接進完成畫面 */
@@ -6803,6 +6916,14 @@ haptic(50);
       const [y,m,d] = go.dataset.goto.split('-').map(Number);
       goToDate(new Date(y, m-1, d), 1);
     }
+  });
+
+  /* 點動作的標題列：展開或收起 */
+  document.getElementById('dpWorkout').addEventListener('click', e => {
+    const head = e.target.closest('[data-ex-toggle]');
+    if(!head) return;
+    const row = head.closest('.ex-row');
+    openExercise(row.classList.contains('is-open') ? null : head.dataset.exToggle);
   });
 
   /* 訓練完成畫面 */
@@ -7713,7 +7834,7 @@ function condAdvice(dateStr){
   return { items, suggestDeload };
 }
 
-const _condSkipped = new Set();
+const _condOpen = new Set();
 let _condEditing = null;
 
 function renderCondition(){
@@ -7727,12 +7848,13 @@ function renderCondition(){
   const isToday = +day === +today;
   const c = getCond(dateStr);
   const editing = _condEditing === dateStr;
-  const showForm = editing || (!c && isToday && !_condSkipped.has(dateStr));
+  /* 問卷預設收成一行，點了才展開 —— 攤開的話每天一打開就把課表擠到畫面外 */
+  const showForm = editing;
 
   if(!c && !showForm){
     card.innerHTML = `<button type="button" class="cond-open" data-cond-act="edit">
-        <span><b>${isToday ? '記錄今天的狀況' : '補記這天的狀況'}</b><span>痠痛、睡眠、精神</span></span>
-        <i class="ph ph-caret-right" aria-hidden="true"></i></button>`;
+        <span><b>${isToday ? '今天狀況如何？' : '補記這天的狀況'}</b><span>痠痛、睡眠、精神</span></span>
+        <span class="cond-pill">回答</span></button>`;
     return;
   }
 
@@ -7779,14 +7901,18 @@ function renderCondition(){
   }else if(pct){
     deloadHtml = `<div class="cond-deload is-on"><span><b>這天減量 ${pct}%</b></span></div>`;
   }
+  /* 回答完收成一行。需要你決定的事（要不要減量）永遠看得到，其餘點開才顯示 */
+  const open = _condOpen.has(dateStr);
+  const shown = open ? a.items : a.items.filter(it => it.tone === 'warn');
   card.innerHTML = `
-    <div class="card-head">
+    <button type="button" class="cond-row" data-cond-act="toggle" aria-expanded="${open}">
       <span class="kicker">${isToday ? '今日狀況' : '當天狀況'}</span>
-      <button type="button" class="cond-link" data-cond-act="edit">修改</button>
-    </div>
-    <dl class="cond-facts">${facts.map(([k, val]) => `<div><dt>${k}</dt><dd>${val}</dd></div>`).join('')}</dl>
-    <ul class="cond-advice">${a.items.map(it => `<li class="is-${it.tone}">${escapeHtml(it.text)}</li>`).join('')}</ul>
-    ${deloadHtml}`;
+      <span class="cond-facts">${facts.map(([k, val]) => `<span><i>${k}</i>${val}</span>`).join('')}</span>
+      <i class="ph ph-caret-down cond-chev" aria-hidden="true"></i>
+    </button>
+    ${shown.length ? `<ul class="cond-advice">${shown.map(it => `<li class="is-${it.tone}">${escapeHtml(it.text)}</li>`).join('')}</ul>` : ''}
+    ${deloadHtml}
+    ${open ? '<button type="button" class="cond-link cond-edit" data-cond-act="edit">修改回答</button>' : ''}`;
 }
 
 function refreshAfterCondChange(){
@@ -7829,11 +7955,11 @@ function initCondition(){
     if(!act) return;
     const plan = getPlanForDate(selectedDateObj);
     switch(act.dataset.condAct){
-      case 'skip': _condSkipped.add(dateStr); _condEditing = null; break;
+      case 'skip': _condEditing = null; break;
       case 'edit': _condEditing = dateStr; break;
+      case 'toggle': if(_condOpen.has(dateStr)) _condOpen.delete(dateStr); else _condOpen.add(dateStr); break;
       case 'done':
         _condEditing = null;
-        if(!getCond(dateStr)) _condSkipped.add(dateStr);
         refreshAfterCondChange();
         break;
       case 'deload-on':
