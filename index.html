@@ -296,6 +296,43 @@
     '腹部訓練機':'Ab crunch machine', '大腿推蹬訓練機':'Leg press machine', '同機順便補小腿，不另記一個動作':'Do calf presses on the same machine; no separate entry',
     '二頭肌彎舉訓練機':'Biceps curl machine', '下背訓練機':'Back extension machine',
     '小腿推蹬':'Calf press', '後三角訓練機':'Rear delt machine',
+    /* 今日狀況 */
+    '不痠':'Not sore', '有點痠':'A little', '明顯痠':'Sore', '很痠':'Very sore',
+    '不到 6 小時':'Under 6 h', '6–7 小時':'6–7 h', '7 小時以上':'7 h or more',
+    '很累':'Tired', '普通':'OK', '很好':'Great',
+    '胸':'Chest', '背':'Back', '肩':'Shoulders', '手臂':'Arms', '核心':'Core',
+    '今天狀況如何？':'How do you feel today?', '這天狀況如何？':'How did you feel that day?', '略過':'Skip',
+    '肌肉痠痛':'Muscle soreness', '哪裡痠？':'Where?', '可複選':'pick any', '昨晚睡眠':'Last night’s sleep', '精神':'Energy',
+    '記錄今天的狀況':'Log how you feel today', '補記這天的狀況':'Log how you felt that day',
+    '痠痛':'Soreness', '睡眠':'Sleep', '今日狀況':'Today’s check-in', '當天狀況':'That day’s check-in', '修改':'Edit',
+    '今天已減量 {}%':'Lightened by {0}% today', '這天減量 {}%':'Lightened by {0}% that day',
+    '做滿也不升重，下次回到原本的重量':'Hitting the cap won’t add weight today. Next time you’re back to normal.',
+    '取消減量':'Undo', '今天減量 {}%':'Lighten today by {0}%', '減量日':'Light day', '減量':'Light',
+    '今天減量 {}%，還沒開始的動作已調整':'Lightened by {0}% today. Exercises you haven’t started are adjusted.',
+    '減量日做滿不升重':'Light day: no weight increase',
+    '{}還很痠，今天會練到（{}）。建議今天減量，或先做其他動作。':'{0}: still very sore, and today trains it ({1}). Lighten today, or start with other exercises.',
+    '痠的是{}，今天練不到那裡，可以照計畫。':'The soreness is in: {0}. Today doesn’t train that, so go as planned.',
+    '身體還很痠：今天減量，把動作做標準就好。':'Still very sore: lighten today and focus on clean form.',
+    '{}還在痠，今天會練到（{}）。熱身多做一組，第一組不對勁就減量。':'{0}: still sore, and today trains it ({1}). Add a warm-up set, and lighten if the first set feels off.',
+    '痠痛不在今天要練的部位，可以照計畫。':'The soreness isn’t in what you train today, so go as planned.',
+    '輕微痠痛可以照練，動起來通常會更舒服。':'Mild soreness is fine to train through. Moving usually helps.',
+    '睡眠不到 6 小時：依訓練規則，今天重量減 10%。':'Under 6 hours of sleep: by the training rules, take 10% off today.',
+    '精神不好：今天的目標是做完，不追求次數上限。':'Low energy: the goal today is to finish, not to hit the rep cap.',
+    '狀況不錯，照計畫進行。':'You’re in good shape. Go as planned.',
+    '今天是休息日，正好讓痠痛恢復。散步和伸展會比完全不動好得快。':'It’s a rest day, good timing for the soreness. A walk and some stretching recover faster than not moving at all.',
+    '昨晚睡不到 6 小時：今晚早點睡，下次訓練才推得動。':'Under 6 hours last night: get to bed early tonight so the next session goes well.',
+    '精神不好就好好休息，這也是計畫的一部分。':'Low energy? Rest properly. That’s part of the plan too.',
+    '狀況不錯，好好休息。':'You’re in good shape. Enjoy the rest.',
+    '痠痛通常在訓練後一到兩天最明顯。如果是關節痛或刺痛，那不是痠痛，請停下來。':'Soreness usually peaks one to two days after training. Joint pain or sharp pain is not soreness. Stop if you feel it.',
+    '回答上面的「今天狀況」，app 會幫你把當天的重量減下來':'Answer the check-in above and the app takes the weight off for you that day',
+    '身體狀況':'Body check-in', '近 14 天':'Last 14 days', '還沒有狀況紀錄':'No check-ins yet',
+    '在「今日」回答痠痛、睡眠與精神之後，這裡會看到它們的變化。':'Answer the check-in on Today and you’ll see how soreness, sleep and energy change here.',
+    '好':'Good', '差':'Poor', '痠痛天數':'Sore days', '睡不足天數':'Short-sleep days', '最常痠':'Most often sore',
+    '近 {} 天狀況：記錄 {} 天，明顯痠痛 {} 天，睡不足 {} 天':'Last {0} days: {1} logged, {2} sore, {3} short on sleep',
+    '每日狀況詢問':'Daily check-in', '在今日畫面詢問痠痛、睡眠與精神，並給訓練建議':'Ask about soreness, sleep and energy on Today, and give training advice',
+    '本週狀況':'This week’s check-ins', '狀況：{}':'Check-ins: {0}', '無紀錄':'None logged',
+    '痠痛明顯 {} 天':function(n){ return 'sore ' + pl(n, 'day'); }, '睡不足 {} 天':function(n){ return 'short sleep ' + pl(n, 'day'); },
+    '減量 {} 天':function(n){ return 'light ' + pl(n, 'day'); },
   };
 
   /* 編譯：沒有 {} 的是完全比對；有 {} 的轉成正規表示式，字面越長越優先 */
@@ -2934,6 +2971,84 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 .plan-summary-cta{font-size:var(--fs-small);font-weight:var(--fw-strong);display:flex;align-items:center;gap:4px;white-space:nowrap}
 .plan-summary:active{opacity:.7}
 
+/* ══ 今日狀況 ══
+   三個問題、每題點一下。選項用黑底反白表示選取 ——
+   紅色在這個 app 只留給「升重」，這裡不用。 */
+#condCard{display:grid;gap:var(--s4)}
+#condCard[hidden]{display:none}
+#condCard .card-head{margin-bottom:0}
+.cond-link{
+  background:none;border:none;padding:6px 0 6px 12px;margin:-6px 0;
+  font-family:inherit;font-size:var(--fs-small);color:var(--concrete);
+  text-decoration:underline;text-underline-offset:3px;cursor:pointer;
+}
+.cond-q{display:grid;gap:var(--s2)}
+.cond-q[hidden]{display:none}
+.cond-q-label{font-size:var(--fs-small);font-weight:var(--fw-strong)}
+.cond-q-label span{font-weight:var(--fw-regular);color:var(--concrete);margin-left:var(--s2);font-size:var(--fs-micro)}
+.cond-seg{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));border:var(--hairline) solid var(--line)}
+.cond-seg button{
+  min-height:44px;padding:0 4px;
+  background:var(--card);border:none;border-left:var(--hairline) solid var(--line);border-radius:0;
+  font-family:inherit;font-size:var(--fs-small);color:var(--ink);cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:background var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out);
+}
+.cond-seg button:first-child{border-left:none}
+.cond-seg button[aria-checked="true"]{background:var(--ink);color:var(--paper);font-weight:var(--fw-strong)}
+.cond-seg button:focus-visible,.cond-chip:focus-visible,.cond-open:focus-visible{outline:2px solid var(--signal);outline-offset:-2px}
+.cond-chips{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.cond-chip{
+  min-height:40px;padding:0 var(--s4);
+  background:var(--card);border:var(--hairline) solid var(--line);border-radius:999px;
+  font-family:inherit;font-size:var(--fs-small);color:var(--ink);cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.cond-chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper);font-weight:var(--fw-strong)}
+.cond-done{width:100%}
+.cond-open{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:var(--s3);
+  padding:0;background:none;border:none;color:var(--ink);font-family:inherit;text-align:left;cursor:pointer;
+}
+.cond-open b{display:block;font-size:var(--fs-body);font-weight:var(--fw-strong)}
+.cond-open span span{display:block;font-size:var(--fs-small);color:var(--concrete)}
+.cond-open i{color:var(--concrete)}
+.cond-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
+.cond-facts > div{display:grid;gap:2px;align-content:start;padding:0 var(--s3);border-left:var(--hairline) solid var(--line);min-width:0}
+.cond-facts > div:first-child{padding-left:0;border-left:none}
+.cond-facts dt{font-size:10px;font-weight:var(--fw-strong);letter-spacing:.1em;color:var(--concrete)}
+.cond-facts dd{margin:0;font-size:var(--fs-body);font-weight:var(--fw-strong);line-height:var(--lh-snug)}
+.cond-advice{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}
+.cond-advice li{
+  padding-left:var(--s3);border-left:2px solid var(--line);
+  font-size:var(--fs-small);line-height:var(--lh-normal);
+}
+.cond-advice li.is-warn{border-left-color:var(--ink);font-weight:var(--fw-medium)}
+.cond-advice li.is-ok{border-left-color:var(--positive-fill)}
+.cond-advice li.is-note{border-left:none;padding-left:0;color:var(--concrete);font-size:var(--fs-micro)}
+.cond-deload{display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}
+.cond-deload .btn-primary{width:100%}
+.cond-deload b{display:block;font-size:var(--fs-small)}
+.cond-deload span span{display:block;font-size:var(--fs-micro);color:var(--concrete)}
+.deload-badge{
+  display:inline-flex;align-items:center;margin-left:6px;padding:2px 6px;vertical-align:1px;
+  background:var(--ink);color:var(--paper);
+  font-family:'Fragment Mono',ui-monospace,monospace;font-size:10px;font-weight:700;
+}
+
+/* 進步頁的狀況格：14 天 × 三列，綠 = 好、紅 = 差，沒回答的留空框 */
+.cd-grid{display:grid;grid-template-columns:auto repeat(14,minmax(0,1fr));gap:3px;align-items:center}
+.cd-day{font-size:9px;color:var(--concrete);font-family:'Fragment Mono',ui-monospace,monospace;white-space:nowrap;height:12px;overflow:visible}
+.cd-day:last-child{direction:rtl}
+.cd-label{font-size:var(--fs-micro);color:var(--concrete);padding-right:var(--s2);white-space:nowrap}
+.cd-cell{display:block;aspect-ratio:1;border:var(--hairline) solid var(--line)}
+.pg-heat-legend .cd-cell{width:10px;height:10px}
+.cd-cell.good-2,.cd-cell.sore-0{border:none;background:var(--positive-fill)}
+.cd-cell.good-1,.cd-cell.sore-1{border:none;background:color-mix(in srgb,var(--positive-fill) 42%,transparent)}
+.cd-cell.sore-2{border:none;background:color-mix(in srgb,var(--signal-fill) 30%,transparent)}
+.cd-cell.good-0,.cd-cell.sore-3{border:none;background:color-mix(in srgb,var(--signal-fill) 62%,transparent)}
+.cd-sum{flex-wrap:wrap;gap:var(--s2) var(--s4)}
+
 @media(prefers-reduced-motion:reduce){
   .ob-poster,.ob-big,.ob-points li{animation:none!important}
   #screenToday .ex-row,.recovery-item,
@@ -2995,6 +3110,8 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
         </button>
       </div>
 
+      <div class="card" id="condCard" hidden></div>
+
       <div class="card">
         <div class="card-head">
           <span class="kicker" id="dpWorkoutLabel">訓練</span>
@@ -3030,7 +3147,8 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
         <div class="disclosure-body">
           RPE 7-8 · 組間 90 秒<br>
           第一組做到次數上限 → 下次 +2.5kg<br>
-          睡眠未滿 6 小時，隔天重量 -10%
+          睡眠未滿 6 小時，隔天重量 -10%<br>
+          回答上面的「今天狀況」，app 會幫你把當天的重量減下來
         </div>
       </details>
 
@@ -3119,6 +3237,14 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
           <span class="card-head-note mono-num" id="pgHeatNote">近 16 週</span>
         </div>
         <div id="pgHeat"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="kicker">身體狀況</span>
+          <span class="card-head-note mono-num">近 14 天</span>
+        </div>
+        <div id="pgCond"></div>
       </div>
 
       <button type="button" id="pgExportBtn" class="btn">
@@ -3442,7 +3568,7 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 <div id="toast" role="status" aria-live="polite">已複製</div>
 <script>
 'use strict';
-const APP_VERSION = 'v3.4.1';
+const APP_VERSION = 'v3.5.0';
 const SCHEMA_VERSION = 3;
 
 /* ── visible error banner ── */
@@ -3932,7 +4058,7 @@ function hasAnyRecords(){
   try{
     for(let i = 0; i < localStorage.length; i++){
       const k = localStorage.key(i);
-      if(k && /^recomp_(set_id|set|bw|weight_id|weight)_/.test(k)) return true;
+      if(k && /^recomp_(set_id|cond|deload|set|bw|weight_id|weight)_/.test(k)) return true;
     }
   }catch(e){}
   return false;
@@ -4227,6 +4353,7 @@ function exerciseHistory(ex){
     sessions.push({
       date, ds, train:getPlanForDate(date).train,
       done:c.done, total, capped:c.capped, allCapped, bump,
+      deload: deloadPct(ds) > 0,
       logged: isNaN(logged) ? null : logged,
     });
   });
@@ -4238,7 +4365,9 @@ function exerciseHistory(ex){
     const s = sessions[i];
     s.estimated = s.logged === null;
     s.kg = s.estimated ? Math.max(0, +(after - s.bump).toFixed(2)) : s.logged;
-    after = s.kg;
+    /* work：那一次「正常」該用的重量。減量日用得比較輕，但不能拿它去推更早的紀錄 */
+    s.work = s.deload ? Math.max(0, +(after - s.bump).toFixed(2)) : s.kg;
+    after = s.work;
   }
 
   _historyCache.set(ex.id, sessions);
@@ -4250,7 +4379,9 @@ function exerciseHistory(ex){
 function weightOn(ex, dateObj){
   const t = atNoon(dateObj);
   const hit = exerciseHistory(ex).find(s => s.date >= t);
-  return hit ? hit.kg : getExerciseWeight(ex);
+  if(!hit) return getExerciseWeight(ex);
+  /* 減量日那天的重量只屬於那一天，其他日子看的是「正常」的重量 */
+  return +hit.date === +t ? hit.kg : hit.work;
 }
 
 /* 訓練畫面上某一天要顯示的重量 */
@@ -4259,8 +4390,10 @@ function displayKg(ex, dateStr){
   if(!isNaN(logged)) return logged;
   const [y,m,d] = dateStr.split('-').map(Number);
   const dateObj = atNoon(new Date(y, m-1, d));
-  if(dateObj < atNoon(new Date())) return weightOn(ex, dateObj);
-  return getExerciseWeight(ex);
+  const base = dateObj < atNoon(new Date()) ? weightOn(ex, dateObj) : getExerciseWeight(ex);
+  /* 減量日：還沒開始的動作用減過的重量；已經打過勾的動作有自己的紀錄，不會被改 */
+  const pct = deloadPct(dateStr);
+  return pct ? deloadKg(base, pct) : base;
 }
 
 function roundKg(n){ return +(+n).toFixed(2); }
@@ -4749,6 +4882,7 @@ function selectDate(dateObj){
   const dateStr = formatDateStr(selectedDateObj);
 
   renderDayHeader(plan, dateStr);
+  renderCondition();
   renderWorkoutSection(plan, dateStr);
   renderWeekProgress();
   prefillBwInputs();
@@ -4859,7 +4993,7 @@ function findLastPerformance(ex, beforeDateStr, trainType){
     const s = hist[i];
     if(s.date >= before) continue;
     if(s.date < oldest) break;
-    return { date:new Date(s.date), done:s.done, total:s.total, kg:s.kg };
+    return { date:new Date(s.date), done:s.done, total:s.total, kg:s.kg, work:s.work };
   }
   return null;
 }
@@ -4873,7 +5007,8 @@ function weightLabelHtml(ex, dateStr){
   const inc = parseFloat(lsGet(bumpKey(dateStr, ex.id), '')) || 0;
   return `<span class="ex-weight-display" data-edit-weight="${escapeHtml(ex.id)}" role="button" tabindex="0"
       title="點擊修改重量" aria-label="${escapeHtml(ex.name)} 重量 ${kg} 公斤，點擊修改">${kg}kg</span> · ${escapeHtml(ex.reps)}`
-    + (inc > 0 ? ` <span class="bump-badge" title="全部組數達上限，下次 ${roundKg(kg + inc)}kg">+${inc}kg ▲</span>` : '');
+    + (inc > 0 ? ` <span class="bump-badge" title="全部組數達上限，下次 ${roundKg(kg + inc)}kg">+${inc}kg ▲</span>` : '')
+    + (isDeloaded(ex, dateStr, kg) ? ` <span class="deload-badge" title="減量日">−${deloadPct(dateStr)}%</span>` : '');
 }
 
 function setAriaLabel(ex, n, state){
@@ -4986,7 +5121,7 @@ function renderWorkoutSection(plan, dateStr){
     const prev = findLastPerformance(ex, dateStr, plan.train);
     let lastHtml = '';
     if(prev){
-      const better = liveKg > prev.kg;
+      const better = liveKg > prev.work;
       lastHtml = `<div class="ex-last${better ? ' is-better' : ''}">上次 ${prev.date.getMonth()+1}/${prev.date.getDate()}<br>
         <b>${prev.kg}kg</b> · ${prev.done}/${prev.total}${better ? ' ↑' : ''}</div>`;
     }
@@ -5230,6 +5365,20 @@ function computeWeeklyReport(offset){
   };
 }
 
+/* 這一週的狀況摘要（週報用） */
+function weekCondSummary(r){
+  let logged = 0, sore = 0, short = 0, light = 0;
+  r.days.forEach(day => {
+    const c = getCond(day.dateStr);
+    if(c){ logged++; if(c.s >= 2) sore++; if(c.sl === 0) short++; }
+    if(deloadPct(day.dateStr)) light++;
+  });
+  if(!logged && !light) return '無紀錄';
+  const parts = [`痠痛明顯 ${sore} 天`, `睡不足 ${short} 天`];
+  if(light) parts.push(`減量 ${light} 天`);
+  return parts.join(' · ');
+}
+
 function buildWeeklyReportText(offset){
   const r = computeWeeklyReport(offset);
   const lines = [];
@@ -5239,6 +5388,7 @@ function buildWeeklyReportText(offset){
   lines.push(`訓練完成：${r.trainDone}/${r.trainPlanned} 天`);
 
   lines.push(`體重：${r.bwSummary}`);
+  lines.push(`狀況：${weekCondSummary(r)}`);
   lines.push(`升重：${r.weightChanges.length ? r.weightChanges.map(x => `${x.name} ${x.before}→${x.after}kg`).join('；') : '無升級'}`);
   lines.push(`完成組數：${r.setsDone}/${r.setsPlanned}　訓練量：${r.volume.toLocaleString()}kg`);
   lines.push('');
@@ -5311,6 +5461,10 @@ function renderWeeklyReport(offset){
         <div class="kicker" style="margin-bottom:2px">體重摘要</div>
         <div class="small mono-num" style="margin-top:3px">${escapeHtml(r.bwSummary)}</div>
       </div>
+    </div>
+    <div class="dp-section">
+      <div class="kicker" style="margin-bottom:8px">本週狀況</div>
+      <div class="small mono-num">${escapeHtml(weekCondSummary(r))}</div>
     </div>
     <div class="dp-section">
       <div class="kicker" style="margin-bottom:8px">本週升重</div>
@@ -5928,6 +6082,7 @@ const PREFS = {
   vibration:  { key:'recomp_pref_vibration',  label:'震動回饋',      desc:'訓練打勾、升重、體重儲存時震動', default:'1' },
   heatmap:    { key:'recomp_pref_heatmap',    label:'月曆熱力圖',    desc:'依完成度顯示月曆格子底色',       default:'1' },
   exportPreview:{ key:'recomp_pref_export_preview', label:'匯出前預覽', desc:'儲存或分享圖片前先看一次成品', default:'1' },
+  condCheck:  { key:'recomp_pref_cond',       label:'每日狀況詢問',   desc:'在今日畫面詢問痠痛、睡眠與精神，並給訓練建議', default:'1' },
   wakeLock:   { key:'recomp_pref_wake_lock',  label:'訓練中螢幕常亮', desc:'開始打勾後螢幕不會自動變暗，練完自動解除', default:'1' },
 };
 const REST_SECONDS = 90;
@@ -6082,6 +6237,7 @@ document.getElementById('settingsList').addEventListener('click', e => {
        關掉計時器時正在倒數的那個不會消失 */
     if(prefId === 'restTimer' && !val) stopRestTimer();
     if(prefId === 'wakeLock') keepAwake(val && sessionInProgress());
+    if(prefId === 'condCheck') renderCondition();
   });
 
   /* Escape 關閉 */
@@ -6400,7 +6556,8 @@ function beginWeightEdit(weightSpan){
     const newKgR = roundKg(newKg);
     const doneToday = setsDoneFor(ex, dateStr);
 
-    if(isPast){
+    if(isPast || deloadPct(dateStr)){
+      /* 減量日改的也只是當天：不能把減過的數字存成之後要用的重量 */
       lsSet(logKey(dateStr, ex.id), String(newKgR));
       flashToast(`已更正 ${selectedDateObj.getMonth()+1}/${selectedDateObj.getDate()} 的紀錄`);
     }else{
@@ -6488,7 +6645,11 @@ document.getElementById('dpWorkout').addEventListener('keydown', e => {
 
     let bumped = 0, revoked = 0;
     const marker = lsGet(bumpKey(dateStr, ex.id), null);
-    if(!wasAllCapped && isAllCapped && marker === null){
+    if(!wasAllCapped && isAllCapped && marker === null && isDeloaded(ex, dateStr, kgForDay)){
+      /* 減量日做滿不代表該加重 —— 記成 '0'，往回推重量時也不會被當成升過 */
+      lsSet(bumpKey(dateStr, ex.id), '0');
+      flashToast('減量日做滿不升重');
+    }else if(!wasAllCapped && isAllCapped && marker === null){
       bumped = getIncrement(ex.id);
       setExerciseWeight(ex, roundKg(getExerciseWeight(ex) + bumped));
       lsSet(bumpKey(dateStr, ex.id), String(bumped));
@@ -6879,6 +7040,7 @@ searchClearBtn.addEventListener('click', () => {
   checkRemoteVersion();
   initSettings();
   initProgress();
+  initCondition();
   initPlanEditor();
   renderPlanLabels();
   if(loadPlan.initial === 'new') showOnboarding();
@@ -7434,6 +7596,304 @@ function initPlanEditor(){
 }
 
 /* ══════════════════════════════════════════════
+   今日狀況
+   重訓完隔天會痠、前一晚可能沒睡好 —— 課表是死的，身體不是。
+   訓練規則早就寫著「睡眠未滿 6 小時，隔天重量 -10%」，但 app 從來不知道
+   你昨晚睡多久，也沒有地方真的把重量減下來。這一段補上：
+   · recomp_cond_{日期}    當天的回答 { s:痠痛 0–3, p:[部位], sl:睡眠 0–2, e:精神 0–2 }
+   · recomp_deload_{日期}  當天減量的百分比（'10'）
+   建議只根據這些回答與當天的課表，不是醫療判斷。
+   ══════════════════════════════════════════════ */
+const COND_SORE   = ['不痠', '有點痠', '明顯痠', '很痠'];
+const COND_SLEEP  = ['不到 6 小時', '6–7 小時', '7 小時以上'];
+const COND_ENERGY = ['很累', '普通', '很好'];
+const MUSCLES = [['chest','胸'], ['back','背'], ['shoulder','肩'], ['arm','手臂'], ['core','核心'], ['leg','腿']];
+const MUSCLE_NAME = Object.fromEntries(MUSCLES);
+const DELOAD_PCT = 10;
+
+/* 內建動作練到哪裡；使用者自訂的動作用名稱猜 */
+const EX_MUSCLES = {
+  chest_press:['chest'], pec_fly:['chest'], triceps_press:['arm'], lat_pulldown_narrow:['back'], ab_machine:['core'],
+  leg_press:['leg'], lat_pulldown_wide:['back'], bicep_curl:['arm'], lower_back:['back'],
+  squat:['leg'], bench_press:['chest'], barbell_row:['back'], overhead_press:['shoulder'], deadlift:['back','leg'],
+  lat_pulldown:['back'], db_shoulder_press:['shoulder'], seated_row:['back'], db_curl:['arm'],
+  romanian_deadlift:['leg'], leg_curl:['leg'], calf_raise:['leg'],
+  incline_db_press:['chest'], lateral_raise:['shoulder'], triceps_pushdown:['arm'], face_pull:['shoulder'], cable_crunch:['core'],
+};
+const MUSCLE_WORDS = [
+  ['chest',    /胸|臥推|飛鳥|伏地挺身|bench|chest|fly|push-?up/i],
+  ['back',     /背|划船|下拉|引體|硬舉|row|pull|lat\b|deadlift/i],
+  ['shoulder', /肩|側平舉|臉拉|shoulder|overhead|lateral|face pull/i],
+  ['arm',      /二頭|三頭|彎舉|手臂|curl|tricep|bicep/i],
+  ['core',     /腹|核心|棒式|crunch|plank|\bab/i],
+  ['leg',      /腿|蹲|臀|踵|squat|leg|calf|lunge|glute/i],
+];
+function exerciseMuscles(ex){
+  if(EX_MUSCLES[ex.id]) return EX_MUSCLES[ex.id];
+  return MUSCLE_WORDS.filter(([, re]) => re.test(ex.name)).map(([m]) => m);
+}
+
+function condKey(dateStr){ return `recomp_cond_${dateStr}`; }
+function deloadKey(dateStr){ return `recomp_deload_${dateStr}`; }
+function getCond(dateStr){
+  try{
+    const c = JSON.parse(lsGet(condKey(dateStr), 'null'));
+    if(!c || typeof c !== 'object') return null;
+    const lv = (v, max) => (Number.isInteger(v) && v >= 0 && v <= max) ? v : null;
+    return { s:lv(c.s, 3), sl:lv(c.sl, 2), e:lv(c.e, 2),
+             p:Array.isArray(c.p) ? c.p.filter(m => MUSCLE_NAME[m]) : [] };
+  }catch(e){ return null; }
+}
+function setCond(dateStr, c){
+  if(c.s === null && c.sl === null && c.e === null){ lsRemove(condKey(dateStr)); return; }
+  lsSet(condKey(dateStr), JSON.stringify({ s:c.s, p:c.s ? c.p : [], sl:c.sl, e:c.e }));
+}
+function deloadPct(dateStr){
+  const n = parseFloat(lsGet(deloadKey(dateStr), ''));
+  return n > 0 && n < 100 ? n : 0;
+}
+/* 減量後的重量取到 0.5kg */
+function deloadKg(kg, pct){ return Math.max(0, Math.round(kg * (100 - pct) / 100 * 2) / 2); }
+
+/* 這個動作在這一天顯示的重量，是不是減量過的 */
+function isDeloaded(ex, dateStr, kg){
+  if(!deloadPct(dateStr)) return false;
+  const s = exerciseHistory(ex).find(x => x.ds === dateStr);
+  return kg < (s ? s.work : getExerciseWeight(ex));
+}
+
+/* 依回答與當天課表給建議。回傳 { items:[{tone, text}], suggestDeload } */
+function condAdvice(dateStr){
+  const c = getCond(dateStr);
+  if(!c) return null;
+  const [y,m,d] = dateStr.split('-').map(Number);
+  const plan = getPlanForDate(new Date(y, m-1, d));
+  const items = [];
+  let suggestDeload = false;
+  const parts = c.p.map(x => MUSCLE_NAME[x]).join('、');
+
+  if(isTrainDay(plan.train)){
+    const hit = WORKOUTS[plan.train].filter(ex => exerciseMuscles(ex).some(x => c.p.includes(x)));
+    const hitNames = hit.map(ex => ex.name).join('、');
+    if(c.s === 3){
+      if(hit.length){
+        items.push({ tone:'warn', text:`${parts}還很痠，今天會練到（${hitNames}）。建議今天減量，或先做其他動作。` });
+        suggestDeload = true;
+      }else if(c.p.length){
+        items.push({ tone:'ok', text:`痠的是${parts}，今天練不到那裡，可以照計畫。` });
+      }else{
+        items.push({ tone:'warn', text:'身體還很痠：今天減量，把動作做標準就好。' });
+        suggestDeload = true;
+      }
+    }else if(c.s === 2){
+      items.push(hit.length
+        ? { tone:'info', text:`${parts}還在痠，今天會練到（${hitNames}）。熱身多做一組，第一組不對勁就減量。` }
+        : { tone:'ok', text:'痠痛不在今天要練的部位，可以照計畫。' });
+    }else if(c.s === 1){
+      items.push({ tone:'ok', text:'輕微痠痛可以照練，動起來通常會更舒服。' });
+    }
+    if(c.sl === 0){
+      items.push({ tone:'warn', text:'睡眠不到 6 小時：依訓練規則，今天重量減 10%。' });
+      suggestDeload = true;
+    }
+    if(c.e === 0) items.push({ tone:'info', text:'精神不好：今天的目標是做完，不追求次數上限。' });
+    if(!items.length) items.push({ tone:'ok', text:'狀況不錯，照計畫進行。' });
+  }else{
+    if(c.s >= 2) items.push({ tone:'info', text:'今天是休息日，正好讓痠痛恢復。散步和伸展會比完全不動好得快。' });
+    if(c.sl === 0) items.push({ tone:'info', text:'昨晚睡不到 6 小時：今晚早點睡，下次訓練才推得動。' });
+    if(c.e === 0 && c.sl !== 0) items.push({ tone:'info', text:'精神不好就好好休息，這也是計畫的一部分。' });
+    if(!items.length) items.push({ tone:'ok', text:'狀況不錯，好好休息。' });
+  }
+  if(c.s === 3) items.push({ tone:'note', text:'痠痛通常在訓練後一到兩天最明顯。如果是關節痛或刺痛，那不是痠痛，請停下來。' });
+  return { items, suggestDeload };
+}
+
+const _condSkipped = new Set();
+let _condEditing = null;
+
+function renderCondition(){
+  const card = document.getElementById('condCard');
+  if(!card || !selectedDateObj) return;
+  const dateStr = formatDateStr(selectedDateObj);
+  const day = atNoon(selectedDateObj), today = atNoon(new Date());
+  if(!getPref('condCheck') || day > today){ card.hidden = true; card.innerHTML = ''; return; }
+  card.hidden = false;
+
+  const isToday = +day === +today;
+  const c = getCond(dateStr);
+  const editing = _condEditing === dateStr;
+  const showForm = editing || (!c && isToday && !_condSkipped.has(dateStr));
+
+  if(!c && !showForm){
+    card.innerHTML = `<button type="button" class="cond-open" data-cond-act="edit">
+        <span><b>${isToday ? '記錄今天的狀況' : '補記這天的狀況'}</b><span>痠痛、睡眠、精神</span></span>
+        <i class="ph ph-caret-right" aria-hidden="true"></i></button>`;
+    return;
+  }
+
+  if(showForm){
+    const v = c || { s:null, p:[], sl:null, e:null };
+    const seg = (field, labels, cur, name) => `
+      <div class="cond-q">
+        <div class="cond-q-label" id="cond-l-${field}">${name}</div>
+        <div class="cond-seg" role="radiogroup" aria-labelledby="cond-l-${field}" style="--n:${labels.length}">
+          ${labels.map((l, i) => `<button type="button" role="radio" aria-checked="${cur === i}" data-cond="${field}" data-v="${i}">${l}</button>`).join('')}
+        </div>
+      </div>`;
+    card.innerHTML = `
+      <div class="card-head">
+        <span class="kicker">${isToday ? '今天狀況如何？' : '這天狀況如何？'}</span>
+        ${c ? '' : '<button type="button" class="cond-link" data-cond-act="skip">略過</button>'}
+      </div>
+      ${seg('s', COND_SORE, v.s, '肌肉痠痛')}
+      <div class="cond-q cond-parts"${v.s ? '' : ' hidden'}>
+        <div class="cond-q-label">哪裡痠？<span>可複選</span></div>
+        <div class="cond-chips">
+          ${MUSCLES.map(([id, label]) => `<button type="button" class="cond-chip" aria-pressed="${v.p.includes(id)}" data-cond-part="${id}">${label}</button>`).join('')}
+        </div>
+      </div>
+      ${seg('sl', COND_SLEEP, v.sl, '昨晚睡眠')}
+      ${seg('e', COND_ENERGY, v.e, '精神')}
+      <button type="button" class="btn btn-primary cond-done" data-cond-act="done">完成</button>`;
+    return;
+  }
+
+  const a = condAdvice(dateStr);
+  const plan = getPlanForDate(selectedDateObj);
+  const pct = deloadPct(dateStr);
+  const facts = [];
+  if(c.s !== null) facts.push(['痠痛', COND_SORE[c.s] + (c.s && c.p.length ? ` · ${c.p.map(x => MUSCLE_NAME[x]).join('、')}` : '')]);
+  if(c.sl !== null) facts.push(['睡眠', COND_SLEEP[c.sl]]);
+  if(c.e !== null) facts.push(['精神', COND_ENERGY[c.e]]);
+  let deloadHtml = '';
+  if(isTrainDay(plan.train) && isToday){
+    if(pct) deloadHtml = `<div class="cond-deload is-on"><span><b>今天已減量 ${pct}%</b><span>做滿也不升重，下次回到原本的重量</span></span>
+        <button type="button" class="btn" data-cond-act="deload-off">取消減量</button></div>`;
+    else if(a.suggestDeload) deloadHtml = `<div class="cond-deload">
+        <button type="button" class="btn btn-primary" data-cond-act="deload-on"><i class="ph ph-arrow-down icon" aria-hidden="true"></i>今天減量 ${DELOAD_PCT}%</button></div>`;
+  }else if(pct){
+    deloadHtml = `<div class="cond-deload is-on"><span><b>這天減量 ${pct}%</b></span></div>`;
+  }
+  card.innerHTML = `
+    <div class="card-head">
+      <span class="kicker">${isToday ? '今日狀況' : '當天狀況'}</span>
+      <button type="button" class="cond-link" data-cond-act="edit">修改</button>
+    </div>
+    <dl class="cond-facts">${facts.map(([k, val]) => `<div><dt>${k}</dt><dd>${val}</dd></div>`).join('')}</dl>
+    <ul class="cond-advice">${a.items.map(it => `<li class="is-${it.tone}">${escapeHtml(it.text)}</li>`).join('')}</ul>
+    ${deloadHtml}`;
+}
+
+function refreshAfterCondChange(){
+  invalidateHistory();
+  refreshWeeklyIfOpen();
+  refreshProgressIfOpen();
+}
+
+function initCondition(){
+  const card = document.getElementById('condCard');
+  if(!card) return;
+  card.addEventListener('click', e => {
+    if(!selectedDateObj) return;
+    const dateStr = formatDateStr(selectedDateObj);
+    const c = getCond(dateStr) || { s:null, p:[], sl:null, e:null };
+
+    const opt = e.target.closest('[data-cond]');
+    if(opt){
+      const f = opt.dataset.cond, val = +opt.dataset.v;
+      c[f] = c[f] === val ? null : val;           /* 再點一次 = 取消 */
+      if(!c.s) c.p = [];
+      setCond(dateStr, c);
+      _condEditing = dateStr;
+      haptic(15);
+      renderCondition();
+      const again = card.querySelector(`[data-cond="${f}"][data-v="${val}"]`);
+      if(again) again.focus();
+      return;
+    }
+    const part = e.target.closest('[data-cond-part]');
+    if(part){
+      const id = part.dataset.condPart;
+      c.p = c.p.includes(id) ? c.p.filter(x => x !== id) : c.p.concat(id);
+      setCond(dateStr, c);
+      part.setAttribute('aria-pressed', String(c.p.includes(id)));
+      haptic(15);
+      return;
+    }
+    const act = e.target.closest('[data-cond-act]');
+    if(!act) return;
+    const plan = getPlanForDate(selectedDateObj);
+    switch(act.dataset.condAct){
+      case 'skip': _condSkipped.add(dateStr); _condEditing = null; break;
+      case 'edit': _condEditing = dateStr; break;
+      case 'done':
+        _condEditing = null;
+        if(!getCond(dateStr)) _condSkipped.add(dateStr);
+        refreshAfterCondChange();
+        break;
+      case 'deload-on':
+        lsSet(deloadKey(dateStr), String(DELOAD_PCT));
+        refreshAfterCondChange();
+        renderWorkoutSection(plan, dateStr);
+        flashToast(`今天減量 ${DELOAD_PCT}%，還沒開始的動作已調整`);
+        haptic(25);
+        break;
+      case 'deload-off':
+        lsRemove(deloadKey(dateStr));
+        refreshAfterCondChange();
+        renderWorkoutSection(plan, dateStr);
+        break;
+      default: return;
+    }
+    renderCondition();
+  });
+}
+
+/* ── 進步頁：近 14 天的狀況 ── */
+function conditionHistoryHtml(today){
+  const DAYS = 14;
+  const days = [];
+  for(let i = DAYS - 1; i >= 0; i--){
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    days.push({ d, c:getCond(formatDateStr(d)) });
+  }
+  const logged = days.filter(x => x.c);
+  if(!logged.length){
+    return `<div class="bw-empty">
+        <i class="ph ph-heartbeat empty-icon" aria-hidden="true"></i>
+        <div class="empty-title">還沒有狀況紀錄</div>
+        <div class="empty-hint">在「今日」回答痠痛、睡眠與精神之後，這裡會看到它們的變化。</div>
+      </div>`;
+  }
+  const row = (label, field, cls) => `<span class="cd-label">${label}</span>` + days.map(x => {
+    const v = x.c ? x.c[field] : null;
+    return `<span class="cd-cell${v === null ? '' : ` ${cls}-${v}`}"></span>`;
+  }).join('');
+  const head = '<span></span>' + days.map((x, i) =>
+    `<span class="cd-day">${(i === 0 || i === DAYS - 1) ? `${x.d.getMonth()+1}/${x.d.getDate()}` : ''}</span>`).join('');
+
+  const tally = {};
+  logged.forEach(x => { if(x.c.s >= 2) x.c.p.forEach(m => { tally[m] = (tally[m] || 0) + 1; }); });
+  const top = Object.entries(tally).sort((a, b) => b[1] - a[1])[0];
+  const soreDays = logged.filter(x => x.c.s >= 2).length;
+  const shortSleep = logged.filter(x => x.c.sl === 0).length;
+  return `
+    <div class="cd-grid" role="img" aria-label="近 ${DAYS} 天狀況：記錄 ${logged.length} 天，明顯痠痛 ${soreDays} 天，睡不足 ${shortSleep} 天">
+      ${head}${row('痠痛', 's', 'sore')}${row('睡眠', 'sl', 'good')}${row('精神', 'e', 'good')}
+    </div>
+    <div class="pg-heat-legend">
+      <span><i class="cd-cell good-2"></i>好</span>
+      <span><i class="cd-cell good-1"></i>普通</span>
+      <span><i class="cd-cell good-0"></i>差</span>
+    </div>
+    <div class="pg-heat-sum cd-sum">
+      <span>痠痛天數 <b class="mono-num">${soreDays}</b></span>
+      <span>睡不足天數 <b class="mono-num">${shortSleep}</b></span>
+      ${top ? `<span>最常痠 <b>${MUSCLE_NAME[top[0]]}</b></span>` : ''}
+    </div>`;
+}
+
+/* ══════════════════════════════════════════════
    進步
    訓練頁回答「今天要做什麼」，這一頁回答「有沒有變強」。
    漸進超負荷是整份計畫的核心，但原本 app 裡看不到任何
@@ -7621,7 +8081,7 @@ function liftDetailHtml(l, today){
     <div class="pg-session">
       <span class="muted">${fmtMD(s.date)}</span>
       <span>${s.estimated ? '<span class="pg-est" title="由升重紀錄推算">≈</span>' : ''}${s.kg}kg <span class="muted">${s.done}/${s.total} 組</span></span>
-      <span class="${s.bump > 0 ? 'is-bump' : 'muted'}">${s.bump > 0 ? `▲ +${s.bump}` : ''}</span>
+      <span class="${s.bump > 0 ? 'is-bump' : 'muted'}">${s.bump > 0 ? `▲ +${s.bump}` : (s.deload && s.kg < s.work ? '減量' : '')}</span>
     </div>`).join('');
   const hasEst = l.hist.some(s => s.estimated);
 
@@ -7790,6 +8250,7 @@ function renderProgress(){
 
   document.getElementById('pgVolume').innerHTML = volumeHtml(p);
   document.getElementById('pgHeat').innerHTML = heatHtml(p);
+  document.getElementById('pgCond').innerHTML = conditionHistoryHtml(p.today);
 }
 
 /* ── 進步卡：1080×1350，與訓練卡同一套視覺 ── */
