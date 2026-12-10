@@ -67,6 +67,17 @@ npx playwright test
 可以直接用 [PWABuilder](https://www.pwabuilder.com) 輸入網址產生 iOS（Xcode 專案）與 Android（TWA）套件。
 上架需要自己的 Apple Developer（每年 US$99）/ Google Play（一次 US$25）帳號並通過審查。
 
+## 在 Claude 裡預覽
+
+改版先在 Claude 的預覽頁（artifact）確認，再合併到 `main` 部署：
+
+```sh
+node tools/build-preview.mjs <輸出資料夾>
+```
+
+會產生內嵌圖示字型的 `recomp-preview.html`，發佈到同一個預覽網址即可（更新，不是新增）。
+預覽頁的資料與正式版分開；匯出備份、儲存圖片、確認視窗與離線功能在預覽環境裡不會動。
+
 ## 發版前檢查
 
 三個地方的版本要一起改（測試會檢查前兩個）：
