@@ -3105,6 +3105,103 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
 .ex-export:active{opacity:.6}
 .ex-export:focus-visible{outline:2px solid var(--signal);outline-offset:-2px}
 
+/* ══════════════════════════════════════════════════════════════
+   Liquid Glass（輕量）
+   ──────────────────────────────────────────────────────────────
+   只動「浮在內容上面的東西」和「可以按的東西」：
+   上下列、計時器、提示、彈窗變成半透明的毛玻璃；按鈕與選項變成圓角、
+   帶一條高光邊。版面、字體、配色、紅色的用法都不變。
+   全部集中在這一段，要調整或拿掉只要動這裡。
+   ══════════════════════════════════════════════════════════════ */
+:root{
+  --r-ctl:14px;                 /* 按鈕、輸入框 */
+  --r-pill:999px;
+  --r-sheet:22px;               /* 浮層 */
+  --glass:color-mix(in srgb,var(--card) 62%,transparent);
+  --glass-strong:color-mix(in srgb,var(--paper) 72%,transparent);
+  --glass-edge:color-mix(in srgb,var(--ink) 9%,transparent);
+  --glass-hi:inset 0 1px 0 rgba(255,255,255,.7);
+  --glass-shadow:0 8px 24px rgba(0,0,0,.08);
+  --glass-blur:blur(18px) saturate(1.6);
+}
+[data-theme="dark"]{
+  --glass:color-mix(in srgb,var(--card) 58%,transparent);
+  --glass-strong:color-mix(in srgb,var(--paper) 66%,transparent);
+  --glass-edge:rgba(255,255,255,.12);
+  --glass-hi:inset 0 1px 0 rgba(255,255,255,.14);
+  --glass-shadow:0 8px 24px rgba(0,0,0,.4);
+}
+
+/* 上列、下列：內容從毛玻璃底下滑過去 */
+.app-bar,.tabbar{
+  background:var(--glass-strong);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  border-color:var(--glass-edge);
+}
+
+/* 按鈕與選項 */
+.btn,.cal-arrows .icon-btn,.pe-input,.bw-input-shell,.weekly-nav,.plan-summary{border-radius:var(--r-ctl)}
+.btn{
+  background:var(--glass);border-color:var(--glass-edge);
+  box-shadow:var(--glass-hi);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+[data-theme="dark"] .btn{background:var(--glass);border-color:var(--glass-edge);box-shadow:var(--glass-hi)}
+.btn.btn-primary,[data-theme="dark"] .btn.btn-primary{
+  background:var(--ink);border-color:var(--ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 4px 14px color-mix(in srgb,var(--ink) 22%,transparent);
+}
+.btn-quiet,#screenToday .day-nav .btn{box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.btn-signal{border-radius:var(--r-ctl);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.range-switch,.cond-seg{border-radius:var(--r-ctl);overflow:hidden;background:var(--glass);border-color:var(--glass-edge);box-shadow:var(--glass-hi)}
+.cond-seg button{background:none}
+.cond-chip,.search-chip{background:var(--glass);border-color:var(--glass-edge);box-shadow:var(--glass-hi);border-radius:var(--r-pill)}
+.cond-chip[aria-pressed="true"]{box-shadow:none}
+
+/* 打勾按鈕、日期列、動作小方塊 */
+#screenToday .set-check{border-radius:var(--r-ctl);background:var(--glass);border-color:var(--glass-edge);box-shadow:var(--glass-hi)}
+#screenToday .set-check.done{background:var(--ink);border-color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+#screenToday .set-check.cap{background:var(--signal-fill);border-color:var(--signal-fill);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.ws-day{border-radius:var(--r-ctl)}
+.mini-dot{border-radius:3px}
+.sb-seg{border-radius:3px}
+.progress-track,.progress-fill{border-radius:var(--r-pill)}
+.rest-next,.ob-cta{border-radius:var(--r-sheet)}
+.cal-cell{border-radius:10px}
+.recovery-check{box-shadow:var(--glass-hi)}
+
+/* 浮層：計時器、提示、更新與備份提醒、彈窗 */
+#restTimer{
+  border-radius:var(--r-sheet);overflow:hidden;
+  background:color-mix(in srgb,var(--ink) 82%,transparent);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 12px 32px rgba(0,0,0,.22);
+}
+#restTimer button{border-radius:var(--r-pill);background:rgba(255,255,255,.1)}
+[data-theme="dark"] #restTimer button{background:rgba(0,0,0,.08);border-color:rgba(0,0,0,.25)}
+#toast{
+  border-radius:var(--r-pill);
+  background:color-mix(in srgb,var(--ink) 84%,transparent);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+}
+#pwaUpdateBanner,#pwaInstallBanner,#versionUpdateBanner,#backupNagBanner{
+  border-radius:var(--r-sheet);
+  background:var(--glass-strong);border-color:var(--glass-edge);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  box-shadow:var(--glass-hi), var(--glass-shadow);
+}
+[data-theme="dark"] #pwaUpdateBanner,[data-theme="dark"] #pwaInstallBanner,[data-theme="dark"] #versionUpdateBanner{background:var(--glass-strong);border-color:var(--glass-edge)}
+.modal-card,[data-theme="dark"] .modal-card{
+  border-radius:var(--r-sheet);
+  background:color-mix(in srgb,var(--card) 86%,transparent);border-color:var(--glass-edge);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+}
+@media(max-width:640px){ .modal-card{border-radius:var(--r-sheet) var(--r-sheet) 0 0} }
+.today-pill{box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+@media(prefers-reduced-transparency:reduce){
+  .app-bar,.tabbar,.modal-card{background:var(--paper);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+
 /* 進步頁的狀況格：14 天 × 三列，綠 = 好、紅 = 差，沒回答的留空框 */
 .cd-grid{display:grid;grid-template-columns:auto repeat(14,minmax(0,1fr));gap:3px;align-items:center}
 .cd-day{font-size:9px;color:var(--concrete);font-family:'Fragment Mono',ui-monospace,monospace;white-space:nowrap;height:12px;overflow:visible}

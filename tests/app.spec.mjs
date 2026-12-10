@@ -38,6 +38,8 @@ async function open(page, seed){
 }
 
 const chestSets = page => page.locator('[data-ex-row="chest_press"] .set-check');
+/* 動作一次只展開一個：要點某個動作的組數前先展開它 */
+const openRow = (page, id) => page.evaluate(x => openExercise(x), id);
 const stored = (page, key) => page.evaluate(k => localStorage.getItem(k), key);
 
 /* 往前找最近的幾個 A 日（不含今天），由舊到新 */
@@ -481,6 +483,7 @@ test.describe('給每個人用', () => {
 
 test.describe('今日狀況', () => {
   const answer = async (page, { s, parts = [], sl, e }) => {
+    if(await page.locator('#condCard .cond-open').count()) await page.click('#condCard .cond-open');
     if(s !== undefined) await page.click(`#condCard [data-cond="s"][data-v="${s}"]`);
     for(const m of parts) await page.click(`#condCard [data-cond-part="${m}"]`);
     if(sl !== undefined) await page.click(`#condCard [data-cond="sl"][data-v="${sl}"]`);
@@ -490,7 +493,9 @@ test.describe('今日狀況', () => {
 
   test('今天會主動詢問；回答後存起來並給建議', async ({ page }) => {
     await open(page);
-    await expect(page.locator('#condCard')).toContainText('今天狀況如何？');
+    await expect(page.locator('#condCard .cond-open')).toContainText('今天狀況如何？');
+    await expect(page.locator('#condCard [data-cond]')).toHaveCount(0);      /* 預設只佔一行，點了才展開問卷 */
+    await page.click('#condCard .cond-open');
     await expect(page.locator('#condCard .cond-parts')).toBeHidden();
     await page.click('#condCard [data-cond="s"][data-v="3"]');
     await expect(page.locator('#condCard .cond-parts')).toBeVisible();   /* 有痠才問哪裡痠 */
@@ -509,6 +514,8 @@ test.describe('今日狀況', () => {
   test('痠的不是今天要練的部位，就不建議減量', async ({ page }) => {
     await open(page);
     await answer(page, { s:3, parts:['leg'], sl:2, e:2 });
+    await expect(page.locator('#condCard .cond-advice')).toHaveCount(0);     /* 沒有要你決定的事，就只有一行摘要 */
+    await page.click('#condCard .cond-row');
     await expect(page.locator('#condCard .cond-advice')).toContainText('痠的是腿，今天練不到那裡');
     await expect(page.locator('#condCard [data-cond-act="deload-on"]')).toHaveCount(0);
   });
@@ -533,6 +540,7 @@ test.describe('今日狀況', () => {
     await page.click('#condCard [data-cond-act="deload-off"]');
     await expect(page.locator('[data-edit-weight="chest_press"]')).toHaveText('32.5kg');
     await expect(page.locator('[data-edit-weight="pec_fly"]')).toHaveText('36kg');
+    await expect(page.locator('[data-ex-mini="pec_fly"]')).toContainText('36kg');
   });
 
   test('減量日不會弄亂更早的推算重量與「上次」', async ({ page }) => {
@@ -551,12 +559,14 @@ test.describe('今日狀況', () => {
 
   test('休息日也能回答；可略過、補記、修改', async ({ page }) => {
     await open(page);
+    await page.click('#condCard .cond-open');
     await page.click('#condCard [data-cond-act="skip"]');
-    await expect(page.locator('#condCard .cond-open')).toContainText('記錄今天的狀況');
+    await expect(page.locator('#condCard .cond-open')).toContainText('今天狀況如何？');
     await page.click('#dpPrev');                                   /* 9/22 休 */
     await expect(page.locator('#condCard .cond-open')).toContainText('補記這天的狀況');
     await page.click('#condCard .cond-open');
     await answer(page, { s:2, parts:['back'], sl:0 });
+    await page.click('#condCard .cond-row');
     await expect(page.locator('#condCard .cond-advice')).toContainText('今天是休息日，正好讓痠痛恢復');
     await page.click('#condCard [data-cond-act="edit"]');
     await page.click('#condCard [data-cond="s"][data-v="0"]');
@@ -709,6 +719,7 @@ test.describe('English', () => {
     await chestSets(page).first().click();
     expect(await leftoverChinese(page), 'today').toEqual([]);
     /* 今日狀況：表單、摘要、建議、減量 */
+    await page.click('#condCard .cond-open');
     await page.click('#condCard [data-cond="s"][data-v="3"]');
     await page.click('#condCard [data-cond-part="chest"]');
     await page.click('#condCard [data-cond="sl"][data-v="0"]');
@@ -717,6 +728,7 @@ test.describe('English', () => {
     await page.click('#condCard [data-cond-act="done"]');
     await expect(page.locator('#condCard .cond-advice')).toContainText('Chest: still very sore');
     await page.click('#condCard [data-cond-act="deload-on"]');
+    await page.click('#condCard .cond-row');
     expect(await leftoverChinese(page), 'check-in summary').toEqual([]);
     for(const s of ['calendar', 'progress', 'weight']){
       await page.click(`.tabbar-btn[data-screen="${s}"]`);
