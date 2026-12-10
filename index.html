@@ -3427,6 +3427,88 @@ body::after{
 .cond-facts{font-weight:600}
 .ex-mini{font-weight:500}
 
+/* ══════════════════════════════════════════════════════════════
+   顏色檢查
+   ──────────────────────────────────────────────────────────────
+   一個顏色只代表一件事：
+   · 紅  = 今天，以及「達上限／升重」這個事件；還有不可復原的操作
+   · 綠  = 完成、變好
+   · 琥珀 = 需要注意：缺席、狀況差、退步、補回提醒
+   · 墨色 = 其餘一切（進度、選取、開關、圖表的線、「現在」的點）
+   原本紅色同時是進度條、選取的日期、缺席、體重上升、圖表主線……
+   既是好事（升重）也是壞事（缺席），讀不出意思。
+   另外：資訊不能只靠顏色（加上形狀或紋路）、高對比設定要有對應、廣色域螢幕用更準的紅綠。
+   ══════════════════════════════════════════════════════════════ */
+:root{
+  --warn-text:#8A5A00;          /* 5.9:1 on --paper */
+  --warn-fill:#E0A030;
+}
+[data-theme="dark"]{
+  --warn-text:#F0B860;
+  --warn-fill:#D99A2B;
+}
+@media (color-gamut:p3){
+  :root{ --signal-fill:color(display-p3 .86 .10 .12); --positive-fill:color(display-p3 .22 .66 .52); }
+  [data-theme="dark"]{ --signal-fill:color(display-p3 .98 .34 .36); --positive-fill:color(display-p3 .30 .82 .60); }
+}
+
+/* 墨色：進度、選取、開關 */
+.progress-fill{background:var(--ink)}
+.switch[aria-checked="true"]{background:var(--ink)}
+[data-theme="dark"] .switch[aria-checked="true"] .switch-knob{background:linear-gradient(180deg,#3a3a40,#2a2a2e)}
+.key-line{background:var(--ink)}
+.chart-bar-now{fill:var(--ink)}
+.chart-bar{opacity:.38}
+.finish-big{color:var(--ink)}
+.ob-points li::before{background:var(--ink)}
+.cal-cell.is-selected,[data-theme="dark"] .cal-cell.is-selected{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.cal-cell.is-selected .cal-tag,#screenCalendar .cal-cell.is-selected .cal-tag{color:var(--paper)}
+/* 體重的增減沒有好壞之分 */
+#bwStatsRow .stat-cell-val.is-up,#bwStatsRow .stat-cell-val.is-down,
+#bwChartWrap .chart-foot-delta,#bwWeeklyWrap .chart-foot-delta{color:var(--ink)}
+
+/* 琥珀：需要注意 */
+.day-title.is-down,.pg-delta.is-down,#pgVolume .chart-foot-delta.is-up{color:var(--warn-text)}
+.makeup-banner{border-left-color:var(--warn-fill)}
+.makeup-banner b,[data-theme="dark"] .makeup-banner b{color:var(--warn-text)}
+.week-dot.is-miss .week-dot-mark{color:var(--warn-text)}
+
+/* 不只靠顏色：缺席與狀況差加斜紋，部分完成只填一半，達上限的形狀不同 */
+.ws-day.is-miss .ws-bar{background:repeating-linear-gradient(90deg,var(--warn-fill) 0 4px,transparent 4px 7px)}
+.pg-cell.h-miss,.cd-cell.good-0,.cd-cell.sore-3{
+  border:none;
+  background:repeating-linear-gradient(135deg,var(--warn-fill) 0 2px,color-mix(in srgb,var(--warn-fill) 22%,transparent) 2px 5px);
+}
+.cd-cell.sore-2{border:none;background:color-mix(in srgb,var(--warn-fill) 34%,transparent)}
+.pg-cell.h-partial,.cd-cell.good-1,.cd-cell.sore-1{
+  border:none;
+  background:linear-gradient(0deg,var(--positive-fill) 50%,color-mix(in srgb,var(--positive-fill) 20%,transparent) 50%);
+}
+.mini-dot.is-cap{border-radius:50%}
+.sb-seg.is-cap{transform:scaleY(1.7)}
+.cal-heat-bar.partial{opacity:.55}
+
+/* 對比：凹下去的底色比較深，上面的灰字要再深一點 */
+#screenToday .set-check:not(.done) .set-n{color:color-mix(in srgb,var(--ink) 72%,var(--paper))}
+.cond-seg button,.range-btn{color:var(--ink)}
+.cond-seg button[aria-checked="true"],.range-btn.is-active{color:var(--paper)}
+
+/* 高對比設定（iPhone 的「增加對比」、其他系統的同類選項） */
+@media (prefers-contrast:more){
+  :root{ --concrete:#4A4A4A; --line:#8E8A85; --positive:#0A5C43; --signal-text:#A3000B; --warn-text:#6B4400;
+         --glass:var(--card); --glass-strong:var(--paper); --glass-edge:color-mix(in srgb,var(--ink) 45%,transparent); }
+  [data-theme="dark"]{ --concrete:#C9C6C2; --line:#77777f; --positive:#6EE7B0; --signal-text:#FF9AA0; --warn-text:#FFD27A;
+         --glass:var(--card); --glass-strong:var(--paper); --glass-edge:rgba(255,255,255,.5); }
+  .app-bar,.tabbar,.modal-card,[data-theme="dark"] .modal-card,#restTimer,#toast,[data-theme="dark"] #toast,
+  #pwaUpdateBanner,#pwaInstallBanner,#versionUpdateBanner,#backupNagBanner{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .app-bar,.tabbar{background:var(--paper)}
+  .tabbar{border-color:var(--ink)}
+  .modal-card,[data-theme="dark"] .modal-card{background:var(--card)}
+  #restTimer,#toast,[data-theme="dark"] #toast{background:var(--ink)}
+  .btn,.cond-chip,.ex-head,.cond-seg,.range-switch,#screenToday .set-check:not(.done),.bw-input-shell,.pe-input,.search-input{border-color:var(--ink)}
+  body::after{display:none}
+}
+
 @media(prefers-reduced-transparency:reduce){
   .app-bar,.tabbar,#pwaUpdateBanner,#pwaInstallBanner,#versionUpdateBanner,#backupNagBanner{background:var(--card)}
   .modal-card,[data-theme="dark"] .modal-card{background:var(--card)}
@@ -5056,7 +5138,8 @@ function renderBwWeekly(){
     const cx = padL + slot * i + slot / 2;
     const h = Math.abs(x.d) * scale;
     const y = x.d <= 0 ? zeroY : zeroY - h;
-    const color = x.d < 0 ? 'var(--positive-fill)' : x.d > 0 ? 'var(--signal-fill)' : 'var(--concrete)';
+    /* 往上或往下由位置表示；體重增減本身沒有好壞，不上色 */
+    const color = x.d === 0 ? 'var(--concrete)' : 'var(--ink)';
     bars += `<rect x="${(cx - barW/2).toFixed(1)}" y="${y.toFixed(1)}"
                width="${barW.toFixed(1)}" height="${Math.max(2, h).toFixed(1)}"
                fill="${color}"/>`;
@@ -5169,7 +5252,7 @@ function renderBwChart(){
   /* ── 趨勢線 ── */
   const maPath = ma.map((m,i) =>
     `${i ? 'L' : 'M'}${xFor(m.e).toFixed(1)},${yFor(m.v).toFixed(1)}`).join(' ');
-  const trend = `<path d="${maPath}" fill="none" stroke="var(--signal)" stroke-width="2"
+  const trend = `<path d="${maPath}" fill="none" stroke="var(--ink)" stroke-width="2"
                    stroke-linecap="round" stroke-linejoin="round"/>`;
 
   /* ── 里程碑：只標端點與極值，不是每個點都標 ── */
@@ -5195,7 +5278,7 @@ function renderBwChart(){
   /* 最新值直接標在線尾 */
   const endX = xFor(last), endY = yFor(last.w);
   const endLabel =
-    `<circle cx="${endX.toFixed(1)}" cy="${endY.toFixed(1)}" r="4" fill="var(--signal)"
+    `<circle cx="${endX.toFixed(1)}" cy="${endY.toFixed(1)}" r="4" fill="var(--ink)"
        stroke="var(--card)" stroke-width="2"/>`
     + `<text x="${(endX+11).toFixed(1)}" y="${(endY+7).toFixed(1)}" class="chart-value">${last.w}</text>`;
 
@@ -5219,7 +5302,7 @@ function renderBwChart(){
       ${grid}${band}${dots}${trend}${marks}${endLabel}${xAxis}
       <g class="chart-cursor" hidden>
         <line y1="${padT}" y2="${padT+plotH}" stroke="var(--ink)" stroke-width="1" opacity=".3"/>
-        <circle r="4" fill="var(--signal)" stroke="var(--card)" stroke-width="2"/>
+        <circle r="4" fill="var(--ink)" stroke="var(--card)" stroke-width="2"/>
       </g>
       ${hot}
     </svg>
@@ -5973,10 +6056,10 @@ function cardKit(ctx, W, H){
   const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
   const c = isDark
     ? { bg:'#17171a', fg:'#e8e4df', muted:'#9a9a9a', accent:'#ff4d58', track:'rgba(255,255,255,.10)', rule:'rgba(255,255,255,.09)',
-        pos:'#35d195', onAccent:'#18181b', panel:'rgba(255,255,255,.055)', panelEdge:'rgba(255,255,255,.14)', hi:'rgba(255,255,255,.22)',
+        pos:'#35d195', warn:'#f0b860', onAccent:'#18181b', panel:'rgba(255,255,255,.055)', panelEdge:'rgba(255,255,255,.14)', hi:'rgba(255,255,255,.22)',
         shadow:'rgba(0,0,0,.45)', glowA:'rgba(255,77,88,.20)', glowB:'rgba(120,140,255,.10)' }
     : { bg:'#F5F3F0', fg:'#141414', muted:'#6F6F6F', accent:'#E30613', track:'rgba(20,20,20,.08)', rule:'rgba(20,20,20,.08)',
-        pos:'#0F7A5A', onAccent:'#ffffff', panel:'rgba(255,255,255,.62)', panelEdge:'rgba(255,255,255,.9)', hi:'rgba(255,255,255,.95)',
+        pos:'#0F7A5A', warn:'#8A5A00', onAccent:'#ffffff', panel:'rgba(255,255,255,.62)', panelEdge:'rgba(255,255,255,.9)', hi:'rgba(255,255,255,.95)',
         shadow:'rgba(40,30,20,.13)', glowA:'rgba(227,6,19,.13)', glowB:'rgba(255,190,120,.20)' };
   const SANS = '-apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
   const MONO = 'ui-monospace, "SF Mono", Menlo, monospace';
@@ -6097,7 +6180,7 @@ function drawTrainingCard(){
   const pctText = String(pct);
   ctx.fillText(pctText, inX, heroY + 40);
   const pctW = ctx.measureText(pctText).width; k.ls('0px');
-  ctx.fillStyle = c.accent; ctx.font = k.font(900, 60);
+  ctx.fillStyle = c.muted; ctx.font = k.font(900, 60);
   ctx.fillText('%', inX + pctW + 10, heroY + 118);
 
   ctx.textAlign = 'right';
@@ -6114,7 +6197,7 @@ function drawTrainingCard(){
   /* 進度條：膠囊形 */
   const barY = heroY + heroH - 56, barW = W - inX * 2, barH = 18;
   k.rr(inX, barY, barW, barH, 9); ctx.fillStyle = c.track; ctx.fill();
-  if(pct > 0) k.pill(inX, barY, Math.max(barH, barW * pct / 100), barH, 9, allDone ? c.pos : c.accent);
+  if(pct > 0) k.pill(inX, barY, Math.max(barH, barW * pct / 100), barH, 9, allDone ? c.pos : c.fg);
 
   /* ── 動作清單：第二塊玻璃面板 ── */
   const listY = heroY + heroH + 36, listBottom = H - 120;
@@ -8524,7 +8607,7 @@ function sparkSvg(l, today){
   d += ` H${W} V${Y(l.now).toFixed(1)}`;
   return `<svg class="pg-spark" viewBox="0 0 ${W} ${H}" aria-hidden="true">
     <path d="${d}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>
-    <circle cx="${W}" cy="${Y(l.now).toFixed(1)}" r="2.5" fill="var(--signal-fill)"/></svg>`;
+    <circle cx="${W}" cy="${Y(l.now).toFixed(1)}" r="2.5" fill="var(--ink)"/></svg>`;
 }
 
 function liftDetailHtml(l, today){
@@ -8569,7 +8652,7 @@ function liftDetailHtml(l, today){
   }).join('');
 
   const endX = X(endT), endY = Y(l.now);
-  const end = `<circle cx="${endX.toFixed(1)}" cy="${endY.toFixed(1)}" r="4.5" fill="var(--signal-fill)" stroke="var(--card)" stroke-width="2"/>`
+  const end = `<circle cx="${endX.toFixed(1)}" cy="${endY.toFixed(1)}" r="4.5" fill="var(--ink)" stroke="var(--card)" stroke-width="2"/>`
             + `<text x="${(endX+10).toFixed(1)}" y="${(endY+7).toFixed(1)}" class="chart-value">${l.now}</text>`;
   const xAxis = `<text x="${padL}" y="${H-10}" class="chart-axis">${fmtMD(new Date(t0))}</text>`
               + `<text x="${W-padR}" y="${H-10}" text-anchor="end" class="chart-axis">今天</text>`;
@@ -8780,7 +8863,7 @@ function drawProgressCard(){
   ctx.fillStyle = pct > 0.05 ? pos : fg; ctx.font = font(900, 140, MONO); setLS('-6px');
   ctx.fillText(pctText, inX, heroY + 36);
   const pw = ctx.measureText(pctText).width; setLS('0px');
-  ctx.fillStyle = accent; ctx.font = font(900, 56);
+  ctx.fillStyle = muted; ctx.font = font(900, 56);
   ctx.fillText('%', inX + pw + 10, heroY + 110);
   ctx.fillStyle = muted; ctx.font = font(700, 22); setLS('3px');
   ctx.fillText('AVG STRENGTH · 平均力量提升', inX, heroY + heroH - 58); setLS('0px');
@@ -8837,13 +8920,13 @@ function drawProgressCard(){
         for(let k = 1; k < pts.length; k++){ ctx.lineTo(X(pts[k].t), Y(pts[k-1].kg)); ctx.lineTo(X(pts[k].t), Y(pts[k].kg)); }
         ctx.lineTo(sx + sw, Y(pts[pts.length-1].kg)); ctx.lineTo(sx + sw, Y(l.now));
         ctx.stroke();
-        ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(sx + sw, Y(l.now), 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(sx + sw, Y(l.now), 6, 0, Math.PI * 2); ctx.fill();
       }
 
       ctx.textAlign = 'right';
       ctx.fillStyle = muted; ctx.font = font(500, 24, MONO);
       ctx.fillText(l.hist.length ? `${l.first}→${l.now}` : `${l.now}`, W - inX - 150, mid - 13);
-      ctx.fillStyle = l.delta > 0 ? pos : l.delta < 0 ? accent : muted;
+      ctx.fillStyle = l.delta > 0 ? pos : l.delta < 0 ? c.warn : muted;
       ctx.font = font(800, 30, MONO);
       ctx.fillText(l.hist.length ? `${signed(l.delta).replace('−', '-')}kg` : '—', W - inX, mid - 16);
       ctx.textAlign = 'left';
