@@ -5831,211 +5831,201 @@ function findMakeupReminders(dateObj){
 
   return reminders;
 }
+/* ══════════════════════════════════════════════
+   分享卡的共用畫法（訓練卡、進步卡）
+   跟 app 一樣的玻璃質感：柔和的底色光暈、圓角的玻璃面板
+   （半透明白 + 上緣亮邊 + 柔和陰影）、圓角的組數方塊。
+   ══════════════════════════════════════════════ */
+const LOGO_R_PATH = 'M188.64 379.68L121.57 379.68L121.57 132.32L228.15 132.32Q255.71 132.32 276.38 142.36Q297.05 152.41 308.59 171.25Q320.13 190.09 320.13 216.32Q320.13 242.88 308.34 261.15Q296.55 279.41 275.30 288.71Q254.05 298 225.83 298L162.08 298L162.08 245.87L212.22 245.87Q224.17 245.87 232.64 242.88Q241.10 239.90 245.59 233.42Q250.07 226.95 250.07 216.32Q250.07 205.70 245.59 199.06Q241.10 192.42 232.64 189.26Q224.17 186.11 212.22 186.11L188.64 186.11L188.64 379.68M328.43 379.68L255.38 379.68L194.95 266.13L266.34 266.13';
+function cardKit(ctx, W, H){
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const c = isDark
+    ? { bg:'#17171a', fg:'#e8e4df', muted:'#9a9a9a', accent:'#ff4d58', track:'rgba(255,255,255,.10)', rule:'rgba(255,255,255,.09)',
+        pos:'#35d195', onAccent:'#18181b', panel:'rgba(255,255,255,.055)', panelEdge:'rgba(255,255,255,.14)', hi:'rgba(255,255,255,.22)',
+        shadow:'rgba(0,0,0,.45)', glowA:'rgba(255,77,88,.20)', glowB:'rgba(120,140,255,.10)' }
+    : { bg:'#F5F3F0', fg:'#141414', muted:'#6F6F6F', accent:'#E30613', track:'rgba(20,20,20,.08)', rule:'rgba(20,20,20,.08)',
+        pos:'#0F7A5A', onAccent:'#ffffff', panel:'rgba(255,255,255,.62)', panelEdge:'rgba(255,255,255,.9)', hi:'rgba(255,255,255,.95)',
+        shadow:'rgba(40,30,20,.13)', glowA:'rgba(227,6,19,.13)', glowB:'rgba(255,190,120,.20)' };
+  const SANS = '-apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+  const MONO = 'ui-monospace, "SF Mono", Menlo, monospace';
+  const rr = (x, y, w, h, r) => {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+    else{ ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  };
+  return {
+    c, isDark, SANS, MONO, rr,
+    font: (weight, size, stack) => `${weight} ${size}px ${stack || SANS}`,
+    ls: v => { try{ ctx.letterSpacing = v; }catch(e){} },
+    fit(text, maxW){
+      if(ctx.measureText(text).width <= maxW) return text;
+      let t = text;
+      while(t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+      return t + '…';
+    },
+    /* 底：紙色 + 兩團很淡的光暈，玻璃面板疊在上面才看得出是玻璃 */
+    background(){
+      ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H);
+      const glow = (x, y, r, col) => {
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      };
+      glow(W * .92, H * .10, W * .75, c.glowA);
+      glow(W * .05, H * .88, W * .80, c.glowB);
+    },
+    /* 玻璃面板 */
+    panel(x, y, w, h, r){
+      ctx.save();
+      ctx.shadowColor = c.shadow; ctx.shadowBlur = 48; ctx.shadowOffsetY = 18;
+      rr(x, y, w, h, r); ctx.fillStyle = c.panel; ctx.fill();
+      ctx.restore();
+      const g = ctx.createLinearGradient(0, y, 0, y + h);
+      g.addColorStop(0, isDark ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.55)');
+      g.addColorStop(.5, 'rgba(255,255,255,0)');
+      rr(x, y, w, h, r); ctx.fillStyle = g; ctx.fill();
+      rr(x + 1.5, y + 1.5, w - 3, h - 3, r - 1.5); ctx.strokeStyle = c.panelEdge; ctx.lineWidth = 3; ctx.stroke();
+    },
+    /* 實心的圓角色塊，上半部帶一層光澤 */
+    pill(x, y, w, h, r, fill){
+      rr(x, y, w, h, r); ctx.fillStyle = fill; ctx.fill();
+      const g = ctx.createLinearGradient(0, y, 0, y + h);
+      g.addColorStop(0, 'rgba(255,255,255,.30)'); g.addColorStop(.6, 'rgba(255,255,255,0)');
+      rr(x, y, w, h, r); ctx.fillStyle = g; ctx.fill();
+    },
+    /* 「R.」標誌，h 是字高 */
+    logo(x, y, h){
+      const k = h / 247.36;
+      ctx.save();
+      ctx.translate(x - 121.57 * k, y - 132.32 * k); ctx.scale(k, k);
+      ctx.fillStyle = c.fg; ctx.fill(new Path2D(LOGO_R_PATH));
+      ctx.fillStyle = c.accent; ctx.fillRect(342.43, 331.68, 48, 48);
+      ctx.restore();
+      return 268.86 * k;      /* 標誌寬度 */
+    },
+    header(title, right){
+      const PAD = 72;
+      const lw = this.logo(PAD, 78, 58);
+      ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+      ctx.fillStyle = c.fg; ctx.font = this.font(900, 58); this.ls('-1.5px');
+      ctx.fillText('RECOMP', PAD + lw + 20, 76); this.ls('0px');
+      ctx.fillStyle = c.fg; ctx.font = this.font(800, 34);
+      ctx.fillText(title, PAD, 168);
+      ctx.fillStyle = c.muted; ctx.font = this.font(500, 26, MONO); ctx.textAlign = 'right';
+      ctx.fillText(right, W - PAD, 174);
+      ctx.textAlign = 'left';
+    },
+    footer(right){
+      const PAD = 72, y = H - 78;
+      ctx.fillStyle = c.muted; ctx.font = this.font(600, 22, MONO); ctx.textAlign = 'left';
+      ctx.fillText(`RECOMP ${APP_VERSION}`, PAD, y);
+      if(right){
+        ctx.textAlign = 'right'; ctx.fillStyle = c.fg; ctx.font = this.font(700, 24, MONO);
+        ctx.fillText(right, W - PAD, y - 1);
+        ctx.textAlign = 'left';
+      }
+    },
+  };
+}
+
 function drawTrainingCard(){
   if(!selectedDateObj) return null;
-
   const plan = getPlanForDate(selectedDateObj);
   const dateStr = formatDateStr(selectedDateObj);
   if(!isTrainDay(plan.train)) return null;
-
   const list = WORKOUTS[plan.train];
 
-  /* 固定 4:5（1080×1350）—— IG / Threads 動態牆最吃得開的比例。
-     之前是 540 寬、高度隨動作數變動，貼上去會被裁切。 */
-  const W = 1080, H = 1350;
-  const PAD = 72;
-
+  /* 固定 4:5（1080×1350）—— IG / Threads 動態牆最吃得開的比例 */
+  const W = 1080, H = 1350, PAD = 72;
   const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
+  canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
   if(!ctx) return null;
   ctx.textBaseline = 'top';
+  const k = cardKit(ctx, W, H), c = k.c;
 
-  /* 「跟隨系統」已在 initTheme 解析成實際的 light / dark */
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-
-  const bg     = isDark ? '#1a1a1e' : '#F5F3F0';
-  const fg     = isDark ? '#e8e4df' : '#141414';
-  const muted  = isDark ? '#9a9a9a' : '#6F6F6F';
-  const accent = isDark ? '#ff4d58' : '#E30613';
-  const cardBg = isDark ? '#242428' : '#FFFCF9';
-  const track  = isDark ? '#333338' : '#D9D4CE';
-
-  /* 明確指定中文字型，不然各裝置 fallback 出來的字重差很多 */
-  const SANS = '-apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
-  const MONO = 'ui-monospace, "SF Mono", Menlo, monospace';
-  const font = (weight, size, stack) => `${weight} ${size}px ${stack || SANS}`;
-
-  const setLS = v => { try{ ctx.letterSpacing = v; }catch(e){} };
-
-  /* 文字過長就截斷加省略號 */
-  function fitText(text, maxW){
-    if(ctx.measureText(text).width <= maxW) return text;
-    let t = text;
-    while(t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
-    return t + '…';
-  }
-
-  /* Neo-Brutalist 硬陰影：先畫一塊位移的實心色，再疊卡片 */
-  function hardCard(x, y, w, h, fill){
-    ctx.fillStyle = fg;
-    ctx.fillRect(x + 8, y + 8, w, h);
-    ctx.fillStyle = fill;
-    ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = fg;
-    ctx.lineWidth = 3;
-    ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
-  }
-
-  /* ── 底 ── */
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = accent;
-  ctx.fillRect(0, 0, W, 16);
-
-  /* ── 抬頭 ── */
-  ctx.fillStyle = fg;
-  ctx.font = font(900, 72);
-  setLS('-2px');
-  ctx.fillText('RECOMP', PAD, 78);
-  setLS('0px');
-
-  ctx.fillStyle = accent;
-  ctx.font = font(800, 30);
-  ctx.fillText(getTrainText(plan.train), PAD, 170);
-
-  ctx.fillStyle = muted;
-  ctx.font = font(500, 26, MONO);
-  ctx.textAlign = 'right';
-  ctx.fillText(formatDateStrPad(selectedDateObj), W - PAD, 174);
-  ctx.textAlign = 'left';
+  k.background();
+  k.header(getTrainText(plan.train), formatDateStrPad(selectedDateObj));
 
   /* ── 完成度 ── */
   const totalSets = list.reduce((s, ex) => s + ex.sets, 0);
   let doneSets = 0;
-  list.forEach(ex => {
-    for(let s = 1; s <= ex.sets; s++){
-      if(lsGet(`recomp_set_id_${dateStr}_${ex.id}_${s}`, '0') !== '0') doneSets++;
-    }
-  });
+  list.forEach(ex => { doneSets += setsDoneFor(ex, dateStr); });
   const pct = totalSets ? Math.round(doneSets / totalSets * 100) : 0;
+  const allDone = pct === 100;
 
-  /* ── 主視覺卡：把完成率放大成主角 ── */
-  const heroY = 232, heroH = 286;
-  hardCard(PAD, heroY, W - PAD * 2, heroH, cardBg);
+  /* ── 主視覺：一塊玻璃面板，完成率是主角 ── */
+  const heroY = 236, heroH = 270, inX = PAD + 44;
+  k.panel(PAD, heroY, W - PAD * 2, heroH, 44);
 
-  ctx.fillStyle = fg;
-  ctx.font = font(900, 172, MONO);
-  setLS('-6px');
+  ctx.fillStyle = c.fg; ctx.font = k.font(900, 150, k.MONO); k.ls('-6px');
   const pctText = String(pct);
-  ctx.fillText(pctText, PAD + 40, heroY + 52);
-  const pctW = ctx.measureText(pctText).width;
-  setLS('0px');
-
-  ctx.fillStyle = accent;
-  ctx.font = font(900, 64);
-  ctx.fillText('%', PAD + 40 + pctW + 12, heroY + 136);
+  ctx.fillText(pctText, inX, heroY + 40);
+  const pctW = ctx.measureText(pctText).width; k.ls('0px');
+  ctx.fillStyle = c.accent; ctx.font = k.font(900, 60);
+  ctx.fillText('%', inX + pctW + 10, heroY + 118);
 
   ctx.textAlign = 'right';
-  ctx.fillStyle = muted;
-  ctx.font = font(700, 24);
-  setLS('3px');
-  ctx.fillText('COMPLETE', W - PAD - 40, heroY + 56);
-  setLS('0px');
-
-  ctx.fillStyle = fg;
-  ctx.font = font(800, 52, MONO);
-  ctx.fillText(`${doneSets}/${totalSets}`, W - PAD - 40, heroY + 92);
+  ctx.fillStyle = c.muted; ctx.font = k.font(700, 22); k.ls('3px');
+  ctx.fillText('COMPLETE', W - inX, heroY + 50); k.ls('0px');
+  ctx.fillStyle = c.fg; ctx.font = k.font(800, 54, k.MONO);
+  ctx.fillText(`${doneSets}/${totalSets}`, W - inX, heroY + 84);
   /* 全部做完就把標籤換成綠色，讓「完成」在縮圖上一眼看得出來 */
-  const allDone = pct === 100;
-  ctx.fillStyle = allDone ? (isDark ? '#35d195' : '#0F7A5A') : muted;
-  ctx.font = font(allDone ? 800 : 600, 22);
-  ctx.fillText(allDone ? '✓ 全部完成' : '組完成', W - PAD - 40, heroY + 154);
+  ctx.fillStyle = allDone ? c.pos : c.muted;
+  ctx.font = k.font(allDone ? 800 : 600, 22);
+  ctx.fillText(allDone ? '✓ 全部完成' : '組完成', W - inX, heroY + 150);
   ctx.textAlign = 'left';
 
-  /* 進度條 */
-  const barX = PAD + 40, barY = heroY + heroH - 52, barW = W - PAD * 2 - 80, barH = 20;
-  ctx.fillStyle = track;
-  ctx.fillRect(barX, barY, barW, barH);
-  ctx.fillStyle = pct === 100 ? (isDark ? '#35d195' : '#22AA88') : accent;
-  ctx.fillRect(barX, barY, barW * pct / 100, barH);
-  ctx.strokeStyle = fg;
-  ctx.lineWidth = 3;
-  ctx.strokeRect(barX + 1.5, barY + 1.5, barW - 3, barH - 3);
+  /* 進度條：膠囊形 */
+  const barY = heroY + heroH - 56, barW = W - inX * 2, barH = 18;
+  k.rr(inX, barY, barW, barH, 9); ctx.fillStyle = c.track; ctx.fill();
+  if(pct > 0) k.pill(inX, barY, Math.max(barH, barW * pct / 100), barH, 9, allDone ? c.pos : c.accent);
 
-  /* ── 動作清單 ── */
-  const footerY = H - 96;
-  const listArea = heroY + heroH + 40;
-  const avail = footerY - listArea - 24;
-  const rowH = Math.min(140, avail / list.length);
-  /* 動作數不同（A 五項、B 四項），把整塊清單置中，
-     才不會像之前那樣底部空一大塊 */
-  const listTop = listArea + (avail - rowH * list.length) / 2;
-  const dot = 26, dotGap = 9;
+  /* ── 動作清單：第二塊玻璃面板 ── */
+  const listY = heroY + heroH + 36, listBottom = H - 120;
+  const listH = listBottom - listY;
+  k.panel(PAD, listY, W - PAD * 2, listH, 44);
+  const rowH = Math.min(132, (listH - 36) / list.length);
+  const top = listY + (listH - rowH * list.length) / 2;
+  const dot = 36, gap = 10;
 
   list.forEach((ex, i) => {
-    const y = listTop + i * rowH;
-    const liveKg = displayKg(ex, dateStr);
-
-    /* 分隔線 */
+    const y = top + i * rowH, mid = y + rowH / 2;
     if(i > 0){
-      ctx.strokeStyle = isDark ? '#333338' : '#D9D4CE';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(PAD, y - rowH * 0.06);
-      ctx.lineTo(W - PAD, y - rowH * 0.06);
-      ctx.stroke();
+      ctx.strokeStyle = c.rule; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(inX, y); ctx.lineTo(W - inX, y); ctx.stroke();
     }
-
-    /* 名稱 */
-    ctx.fillStyle = fg;
-    ctx.font = font(700, 30);
-    const dotsW = ex.sets * (dot + dotGap);
-    ctx.fillText(fitText(ex.name, W - PAD * 2 - dotsW - 40), PAD, y + 14);
-
-    /* 重量 · 次數 */
-    ctx.fillStyle = muted;
-    ctx.font = font(500, 24, MONO);
-    ctx.fillText(`${liveKg}kg · ${ex.reps}`, PAD, y + 54);
-
+    const dotsW = ex.sets * dot + (ex.sets - 1) * gap;
+    ctx.fillStyle = c.fg; ctx.font = k.font(700, 31);
+    ctx.fillText(k.fit(ex.name, W - inX * 2 - dotsW - 36), inX, mid - 40);
+    const kg = displayKg(ex, dateStr);
+    const inc = parseFloat(lsGet(bumpKey(dateStr, ex.id), '')) || 0;
+    ctx.fillStyle = c.muted; ctx.font = k.font(500, 24, k.MONO);
+    const sub = `${kg}kg · ${ex.reps}`;
+    ctx.fillText(sub, inX, mid + 6);
+    if(inc > 0){
+      /* 這天升重了：紅色只留給這件事 */
+      const sw = ctx.measureText(sub).width;
+      ctx.fillStyle = c.accent; ctx.font = k.font(800, 22, k.MONO);
+      ctx.fillText(`▲ +${inc}`, inX + sw + 18, mid + 8);
+    }
     /* 組數方塊：空 / 完成 / 達上限 */
     for(let s = 0; s < ex.sets; s++){
       const state = lsGet(`recomp_set_id_${dateStr}_${ex.id}_${s+1}`, '0');
-      const bx = W - PAD - dotsW + s * (dot + dotGap) + dotGap;
-      const by = y + 26;
-      ctx.fillStyle = state === '2' ? accent : state === '1' ? fg : 'transparent';
-      if(state !== '0') ctx.fillRect(bx, by, dot, dot);
-      ctx.strokeStyle = state === '0' ? (isDark ? '#44444a' : '#C9C4BE') : fg;
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(bx + 1.25, by + 1.25, dot - 2.5, dot - 2.5);
+      const bx = W - inX - dotsW + s * (dot + gap), by = mid - dot / 2;
+      if(state === '0'){
+        k.rr(bx, by, dot, dot, 11); ctx.fillStyle = c.track; ctx.fill();
+      }else{
+        k.pill(bx, by, dot, dot, 11, state === '2' ? c.accent : c.fg);
+        ctx.strokeStyle = state === '2' ? c.onAccent : c.bg; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(bx + 10, by + 19); ctx.lineTo(bx + 16, by + 25); ctx.lineTo(bx + 27, by + 12); ctx.stroke();
+      }
     }
   });
 
-  /* ── 頁尾 ── */
-  ctx.strokeStyle = fg;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(PAD, footerY);
-  ctx.lineTo(W - PAD, footerY);
-  ctx.stroke();
-
-  ctx.fillStyle = muted;
-  ctx.font = font(600, 22, MONO);
-  ctx.fillText(`RECOMP ${APP_VERSION}`, PAD, footerY + 22);
-
   const bw = getBwEntry(selectedDateObj.getFullYear(), selectedDateObj.getMonth(), selectedDateObj.getDate());
-  if(bw){
-    ctx.textAlign = 'right';
-    ctx.fillStyle = fg;
-    ctx.font = font(700, 24, MONO);
-    ctx.fillText(
-      `BW ${bw.w}kg${bw.bf !== null && bw.bf !== undefined ? ` · BF ${bw.bf}%` : ''}`,
-      W - PAD, footerY + 21
-    );
-    ctx.textAlign = 'left';
-  }
-
+  k.footer(bw ? `BW ${bw.w}kg${bw.bf !== null && bw.bf !== undefined ? ` · BF ${bw.bf}%` : ''}` : '');
   return canvas;
 }
 function drawCalendarToCanvas(){
@@ -8615,54 +8605,28 @@ function drawProgressCard(){
   if(!ctx) return null;
   ctx.textBaseline = 'top';
 
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-  const bg     = isDark ? '#1a1a1e' : '#F5F3F0';
-  const fg     = isDark ? '#e8e4df' : '#141414';
-  const muted  = isDark ? '#9a9a9a' : '#6F6F6F';
-  const accent = isDark ? '#ff4d58' : '#E30613';
-  const cardBg = isDark ? '#242428' : '#FFFCF9';
-  const rule   = isDark ? '#333338' : '#D9D4CE';
-  const pos    = isDark ? '#35d195' : '#0F7A5A';
+  /* 與訓練卡共用同一套玻璃畫法 */
+  const k = cardKit(ctx, W, H), c = k.c;
+  const fg = c.fg, muted = c.muted, accent = c.accent, rule = c.rule, pos = c.pos;
+  const MONO = k.MONO, font = k.font, setLS = k.ls, fitText = k.fit.bind(k);
+  const inX = PAD + 44;
 
-  const SANS = '-apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
-  const MONO = 'ui-monospace, "SF Mono", Menlo, monospace';
-  const font = (weight, size, stack) => `${weight} ${size}px ${stack || SANS}`;
-  const setLS = v => { try{ ctx.letterSpacing = v; }catch(e){} };
-  function fitText(text, maxW){
-    if(ctx.measureText(text).width <= maxW) return text;
-    let t = text;
-    while(t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
-    return t + '…';
-  }
-
-  /* ── 底 ── */
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = accent; ctx.fillRect(0, 0, W, 16);
-
-  /* ── 抬頭 ── */
-  ctx.fillStyle = fg; ctx.font = font(900, 72); setLS('-2px');
-  ctx.fillText('RECOMP', PAD, 78); setLS('0px');
-  ctx.fillStyle = accent; ctx.font = font(800, 30);
-  ctx.fillText(`進步報告 · 第 ${p.weekNo} 週`, PAD, 170);
-  ctx.fillStyle = muted; ctx.font = font(500, 26, MONO); ctx.textAlign = 'right';
-  ctx.fillText(`${fmtMD(p.start)} – ${fmtMD(p.today)}`, W - PAD, 174);
-  ctx.textAlign = 'left';
+  k.background();
+  k.header(`進步報告 · 第 ${p.weekNo} 週`, `${fmtMD(p.start)} – ${fmtMD(p.today)}`);
 
   /* ── 主視覺：平均力量提升 ── */
-  const heroY = 232, heroH = 250;
-  ctx.fillStyle = fg; ctx.fillRect(PAD + 8, heroY + 8, W - PAD * 2, heroH);
-  ctx.fillStyle = cardBg; ctx.fillRect(PAD, heroY, W - PAD * 2, heroH);
-  ctx.strokeStyle = fg; ctx.lineWidth = 3; ctx.strokeRect(PAD + 1.5, heroY + 1.5, W - PAD * 2 - 3, heroH - 3);
+  const heroY = 236, heroH = 250;
+  k.panel(PAD, heroY, W - PAD * 2, heroH, 44);
 
   const pct = p.avgPct * 100;
   const pctText = signed(pct, 1).replace('−', '-');
   ctx.fillStyle = pct > 0.05 ? pos : fg; ctx.font = font(900, 140, MONO); setLS('-6px');
-  ctx.fillText(pctText, PAD + 40, heroY + 36);
+  ctx.fillText(pctText, inX, heroY + 36);
   const pw = ctx.measureText(pctText).width; setLS('0px');
   ctx.fillStyle = accent; ctx.font = font(900, 56);
-  ctx.fillText('%', PAD + 40 + pw + 10, heroY + 110);
+  ctx.fillText('%', inX + pw + 10, heroY + 110);
   ctx.fillStyle = muted; ctx.font = font(700, 22); setLS('3px');
-  ctx.fillText('AVG STRENGTH · 平均力量提升', PAD + 40, heroY + heroH - 58); setLS('0px');
+  ctx.fillText('AVG STRENGTH · 平均力量提升', inX, heroY + heroH - 58); setLS('0px');
 
   const stats = [
     [String(p.sessions), '次訓練'],
@@ -8674,34 +8638,35 @@ function drawProgressCard(){
     const y = heroY + 40 + i * 64;
     ctx.fillStyle = muted; ctx.font = font(600, 22);
     const lw = ctx.measureText(lab).width;
-    ctx.fillText(lab, W - PAD - 40, y + 16);
+    ctx.fillText(lab, W - inX, y + 16);
     ctx.fillStyle = fg; ctx.font = font(800, 44, MONO);
-    ctx.fillText(v, W - PAD - 40 - lw - 12, y);
+    ctx.fillText(v, W - inX - lw - 12, y);
   });
   ctx.textAlign = 'left';
 
   /* ── 每個動作 ── */
-  const footerY = H - 96;
-  const listTop = heroY + heroH + 44;
-  const groupH = 40;
+  const panelY = heroY + heroH + 36, panelH = H - 120 - panelY;
+  k.panel(PAD, panelY, W - PAD * 2, panelH, 44);
+  const groups = Object.keys(WORKOUTS).length;
+  const groupH = 44;
   const rows = p.lifts.length;
-  const rowH = Math.min(84, (footerY - 24 - listTop - groupH * 2) / rows);
-  let y = listTop;
+  const rowH = Math.min(84, (panelH - 40 - groupH * groups) / rows);
+  let y = panelY + (panelH - groupH * groups - rowH * rows) / 2;
   Object.keys(WORKOUTS).forEach(t => {
     ctx.fillStyle = muted; ctx.font = font(700, 20); setLS('3px');
-    ctx.fillText(getTrainText(t).replace('日', ''), PAD, y + 8); setLS('0px');
+    ctx.fillText(getTrainText(t).replace('日', ''), inX, y + 12); setLS('0px');
     y += groupH;
     p.lifts.filter(l => l.train === t).forEach((l, i) => {
       if(i > 0){
-        ctx.strokeStyle = rule; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke();
+        ctx.strokeStyle = rule; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(inX, y); ctx.lineTo(W - inX, y); ctx.stroke();
       }
       const mid = y + rowH / 2;
       ctx.fillStyle = fg; ctx.font = font(700, 28);
-      ctx.fillText(fitText(l.ex.name, 360), PAD, mid - 17);
+      ctx.fillText(fitText(l.ex.name, 330), inX, mid - 17);
 
       /* 小階梯線 */
-      const sx = 470, sw = 180, sh = 34, sy = mid - sh / 2;
+      const sx = 468, sw = 160, sh = 34, sy = mid - sh / 2;
       const { pts, endT } = stepPoints(l, p.today);
       if(pts.length){
         const t0 = pts[0].t, span = Math.max(1, endT - t0);
@@ -8710,7 +8675,7 @@ function drawProgressCard(){
         if(hi - lo < 1){ const m = (hi + lo) / 2; lo = m - .5; hi = m + .5; }
         const X = tt => sx + ((tt - t0) / span) * sw;
         const Y = kg => sy + sh - ((kg - lo) / (hi - lo)) * sh;
-        ctx.strokeStyle = fg; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+        ctx.strokeStyle = fg; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(X(pts[0].t), Y(pts[0].kg));
         for(let k = 1; k < pts.length; k++){ ctx.lineTo(X(pts[k].t), Y(pts[k-1].kg)); ctx.lineTo(X(pts[k].t), Y(pts[k].kg)); }
         ctx.lineTo(sx + sw, Y(pts[pts.length-1].kg)); ctx.lineTo(sx + sw, Y(l.now));
@@ -8720,26 +8685,17 @@ function drawProgressCard(){
 
       ctx.textAlign = 'right';
       ctx.fillStyle = muted; ctx.font = font(500, 24, MONO);
-      ctx.fillText(l.hist.length ? `${l.first}→${l.now}` : `${l.now}`, W - PAD - 150, mid - 13);
+      ctx.fillText(l.hist.length ? `${l.first}→${l.now}` : `${l.now}`, W - inX - 150, mid - 13);
       ctx.fillStyle = l.delta > 0 ? pos : l.delta < 0 ? accent : muted;
       ctx.font = font(800, 30, MONO);
-      ctx.fillText(l.hist.length ? `${signed(l.delta).replace('−', '-')}kg` : '—', W - PAD, mid - 16);
+      ctx.fillText(l.hist.length ? `${signed(l.delta).replace('−', '-')}kg` : '—', W - inX, mid - 16);
       ctx.textAlign = 'left';
       y += rowH;
     });
   });
 
-  /* ── 頁尾 ── */
-  ctx.strokeStyle = fg; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(PAD, footerY); ctx.lineTo(W - PAD, footerY); ctx.stroke();
-  ctx.fillStyle = muted; ctx.font = font(600, 22, MONO);
-  ctx.fillText(`RECOMP ${APP_VERSION}`, PAD, footerY + 22);
   const bw = getAllBwEntries();
-  if(bw.length >= 2){
-    ctx.textAlign = 'right'; ctx.fillStyle = fg; ctx.font = font(700, 24, MONO);
-    ctx.fillText(`BW ${bw[0].w} → ${bw[bw.length-1].w}kg`, W - PAD, footerY + 21);
-    ctx.textAlign = 'left';
-  }
+  k.footer(bw.length >= 2 ? `BW ${bw[0].w} → ${bw[bw.length-1].w}kg` : '');
   return canvas;
 }
 
