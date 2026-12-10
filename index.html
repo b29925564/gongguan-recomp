@@ -3037,6 +3037,10 @@ html[lang="en"] #screenToday .set-check.cap::before{content:'MAX'}
   font-family:'Fragment Mono',ui-monospace,monospace;font-size:10px;font-weight:700;
 }
 
+/* 深色模式的主要按鈕：早期的 [data-theme="dark"] .btn 把底色蓋成卡片色，
+   「完成」「今天減量」「紀錄體重」這些主要按鈕在深色下看起來跟次要按鈕一樣 */
+[data-theme="dark"] .btn.btn-primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
 /* 進步頁的狀況格：14 天 × 三列，綠 = 好、紅 = 差，沒回答的留空框 */
 .cd-grid{display:grid;grid-template-columns:auto repeat(14,minmax(0,1fr));gap:3px;align-items:center}
 .cd-day{font-size:9px;color:var(--concrete);font-family:'Fragment Mono',ui-monospace,monospace;white-space:nowrap;height:12px;overflow:visible}
