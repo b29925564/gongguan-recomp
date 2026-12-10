@@ -21,6 +21,8 @@
       m = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }
     document.documentElement.setAttribute('data-theme', m);
+    var z = localStorage.getItem('rcmeta_textsize');
+    if(z === '1.1' || z === '1.2') document.documentElement.style.zoom = z;
     document.getElementById('themeColorMeta').setAttribute('content', m === 'dark' ? '#1a1a1e' : '#F5F3F0');
   }catch(e){}
 })();
@@ -330,6 +332,7 @@
     '好':'Good', '差':'Poor', '痠痛天數':'Sore days', '睡不足天數':'Short-sleep days', '最常痠':'Most often sore',
     '近 {} 天狀況：記錄 {} 天，明顯痠痛 {} 天，睡不足 {} 天':'Last {0} days: {1} logged, {2} sore, {3} short on sleep',
     '回答':'Answer', '修改回答':'Edit answers', '{}/{} 組完成':'{0}/{1} sets done',
+    '文字大小':'Text size', '整個畫面一起放大，放不下的內容會自動換行':'Scales the whole screen; content that no longer fits wraps', '標準':'Standard', '大':'Large', '特大':'Largest',
     '每日狀況詢問':'Daily check-in', '在今日畫面詢問痠痛、睡眠與精神，並給訓練建議':'Ask about soreness, sleep and energy on Today, and give training advice',
     '本週狀況':'This week’s check-ins', '狀況：{}':'Check-ins: {0}', '無紀錄':'None logged',
     /* 整句一起比對：分開寫的話，「痠痛明顯 {} 天」會把後面兩段一起吃進 {} 裡 */
@@ -3298,6 +3301,45 @@ body{padding-bottom:calc(var(--tabbar-h) + var(--tab-float) + 14px + env(safe-ar
   box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 14px 36px rgba(0,0,0,.28);
 }
 
+/* ══════════════════════════════════════════════════════════════
+   版面檢查（依通用的版面原則）
+   · 對齊：上列與內容共用同一條左右邊界（原本上列 16px、內容 20px，標誌與標題差 4px）
+   · 重要的放前面：月曆格子在按鈕之前
+   · 漸進揭露：很少用的設定收起來
+   · 控制項與內容分開：浮動分頁列下方加一道捲動邊緣的淡出，內容不會硬生生被切掉
+   · 適應：橫向時避開瀏海、文字放大時並排的東西改成換行、寬螢幕限制閱讀寬度
+   ══════════════════════════════════════════════════════════════ */
+:root{ --gutter:20px; }
+.app-bar-inner{padding:0 max(var(--gutter), env(safe-area-inset-right,0px)) 0 max(var(--gutter), env(safe-area-inset-left,0px))}
+.screen-inner,#screenToday .screen-inner{
+  padding-left:max(var(--gutter), env(safe-area-inset-left,0px));
+  padding-right:max(var(--gutter), env(safe-area-inset-right,0px));
+}
+.tabbar{left:max(12px, env(safe-area-inset-left,0px));right:max(12px, env(safe-area-inset-right,0px))}
+/* 捲動邊緣：內容滑到分頁列底下時漸漸淡出 */
+body::after{
+  content:'';position:fixed;left:0;right:0;bottom:0;z-index:44;pointer-events:none;
+  height:calc(var(--tabbar-h) + var(--tab-float) + 28px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--paper) 88%,transparent) 62%,var(--paper));
+}
+/* 月曆的動作按鈕現在在格子下面 */
+#screenCalendar .cal-actions{margin-top:calc(var(--s3) * -1)}
+/* 設定裡收起來的區塊 */
+.settings-more{margin-top:var(--s5)}
+.settings-more summary{padding:var(--s3) 0}
+.text-switch{flex:none}
+/* 文字放大或螢幕很窄時：並排放不下就換行，不要擠壓或裁切 */
+#screenToday .ex-body{flex-wrap:wrap;row-gap:var(--s2)}
+#screenToday .ex-last{margin-left:auto}
+.settings-row{flex-wrap:wrap;row-gap:var(--s2)}
+.stat-cell-val,.finish-stats b{overflow-wrap:anywhere}
+.ex-head .ex-name{overflow-wrap:anywhere}
+/* 寬螢幕：內容維持好讀的寬度並置中，彈窗不要撐滿 */
+@media(min-width:900px){
+  .app-main,.app-bar-inner{max-width:720px}
+  #screenToday .day-title,#screenCalendar .day-title{font-size:56px}
+}
+
 @media(prefers-reduced-transparency:reduce){
   .app-bar,.tabbar,#pwaUpdateBanner,#pwaInstallBanner,#versionUpdateBanner,#backupNagBanner{background:var(--card)}
   .modal-card,[data-theme="dark"] .modal-card{background:var(--card)}
@@ -3440,12 +3482,6 @@ body{padding-bottom:calc(var(--tabbar-h) + var(--tab-float) + 14px + env(safe-ar
         </div>
       </div>
 
-      <div class="action-row cal-actions">
-        <button type="button" id="calToday" class="btn btn-quiet"><i class="ph ph-arrow-u-up-left icon" aria-hidden="true"></i>本月</button>
-        <button type="button" id="weekReportBtn" class="btn btn-quiet"><i class="ph ph-list-checks icon" aria-hidden="true"></i>週報</button>
-        <button type="button" id="exportCalBtn" class="btn btn-quiet"><i class="ph ph-image icon" aria-hidden="true"></i>匯出圖片</button>
-      </div>
-
       <div class="card card-tight">
         <div class="cal-grid cal-dow mono-num">
           <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
@@ -3456,6 +3492,12 @@ body{padding-bottom:calc(var(--tabbar-h) + var(--tab-float) + 14px + env(safe-ar
           <span><i class="tag-chip">B</i> 下肢背</span>
           <span><i class="tag-chip is-rest">休</i> 休息</span>
         </div>
+      </div>
+
+      <div class="action-row cal-actions">
+        <button type="button" id="calToday" class="btn btn-quiet"><i class="ph ph-arrow-u-up-left icon" aria-hidden="true"></i>本月</button>
+        <button type="button" id="weekReportBtn" class="btn btn-quiet"><i class="ph ph-list-checks icon" aria-hidden="true"></i>週報</button>
+        <button type="button" id="exportCalBtn" class="btn btn-quiet"><i class="ph ph-image icon" aria-hidden="true"></i>匯出圖片</button>
       </div>
 
       <div class="card">
@@ -6412,6 +6454,7 @@ function setPref(id, val){
   lsSet(pref.key, val ? '1' : '0');
 }
 
+let _incOpen = false;
 function renderSettings(){
   const list = document.getElementById('settingsList');
   const info = document.getElementById('settingsVersionInfo');
@@ -6436,6 +6479,15 @@ function renderSettings(){
       </div>
     </div>`;
 
+  const size = lsGet('rcmeta_textsize', '1');
+  html += `<div class="settings-row">
+      <div><div class="settings-label">文字大小</div><div class="settings-desc">整個畫面一起放大，放不下的內容會自動換行</div></div>
+      <div class="range-switch text-switch" role="group" aria-label="文字大小">
+        ${[['1','標準'],['1.1','大'],['1.2','特大']].map(([v, l]) =>
+          `<button type="button" class="range-btn${size === v ? ' is-active' : ''}" data-textsize="${v}" aria-pressed="${size === v}">${l}</button>`).join('')}
+      </div>
+    </div>`;
+
   html += Object.entries(PREFS).map(([id, pref]) => {
     const isOn = getPref(id);
     return `<div class="settings-row">
@@ -6450,8 +6502,9 @@ function renderSettings(){
 
   /* 訓練器材加重設定 */
   const exList = allExercises();
-  html += '<div style="margin-top:20px;padding-top:14px;border-top:1px solid var(--line)">';
-  html += '<div class="kicker" style="margin-bottom:8px">每次加重量設定</div>';
+  /* 很少改、又有九列：收起來，設定頁才不會一打開就是一長串 */
+  html += `<details class="disclosure settings-more"${_incOpen ? ' open' : ''}>`;
+  html += '<summary>每次加重量設定</summary><div class="disclosure-body">';
   html += '<div class="settings-desc" style="margin-bottom:10px">做滿全部組數時，該動作自動增加的重量（kg）</div>';
 
   html += exList.map(ex => {
@@ -6474,9 +6527,11 @@ function renderSettings(){
     </div>`;
   }).join('');
 
-  html += '</div>';
+  html += '</div></details>';
 
   list.innerHTML = html;
+  const more = list.querySelector('.settings-more');
+  if(more) more.addEventListener('toggle', () => { _incOpen = more.open; });
 
   if(info){
     info.textContent = `${APP_VERSION} · schema ${SCHEMA_VERSION}`;
@@ -6521,6 +6576,16 @@ function initSettings(){
 });
 document.getElementById('settingsList').addEventListener('click', e => {
   if(e.target.closest('#planEditBtn')){ closeSettings(); openPlanEditor(); return; }
+  const ts = e.target.closest('[data-textsize]');
+  if(ts){
+    const v = ts.dataset.textsize;
+    if(v === '1') lsRemove('rcmeta_textsize'); else lsSet('rcmeta_textsize', v);
+    document.documentElement.style.zoom = v === '1' ? '' : v;
+    renderSettings();
+    const again = document.querySelector(`#settingsList [data-textsize="${v}"]`);
+    if(again) again.focus({ preventScroll:true });
+    return;
+  }
   const btn = e.target.closest('[data-pref]');
   if(!btn) return;
     const prefId = btn.dataset.pref;

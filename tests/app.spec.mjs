@@ -522,6 +522,47 @@ test.describe('今日畫面：一次展開一個動作', () => {
 });
 
 
+test.describe('版面', () => {
+  test('上列與內容共用同一條左邊界', async ({ page }) => {
+    await open(page);
+    const logo = await page.locator('.wordmark').boundingBox();
+    const title = await page.locator('#dpTitle').boundingBox();
+    expect(Math.abs(logo.x - title.x)).toBeLessThan(1.5);
+  });
+
+  test('月曆：格子在動作按鈕之前', async ({ page }) => {
+    await open(page);
+    await page.click('.tabbar-btn[data-screen="calendar"]');
+    const grid = await page.locator('#calGrid').boundingBox();
+    const actions = await page.locator('#weekReportBtn').boundingBox();
+    expect(grid.y).toBeLessThan(actions.y);
+  });
+
+  test('文字大小會存起來，重新整理後仍然有效；並排的東西不會跑出畫面', async ({ page }) => {
+    await open(page);
+    await page.click('#settingsBtn');
+    await page.click('#settingsList [data-textsize="1.2"]');
+    expect(await stored(page, 'rcmeta_textsize')).toBe('1.2');
+    await page.keyboard.press('Escape');
+    await page.reload();
+    expect(await page.evaluate(() => document.documentElement.style.zoom)).toBe('1.2');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+    for(const s of ['calendar', 'progress', 'weight', 'today']){
+      await page.click(`.tabbar-btn[data-screen="${s}"]`);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), s).toBe(true);
+    }
+  });
+
+  test('設定：每次加重量收在可展開的區塊裡', async ({ page }) => {
+    await open(page);
+    await page.click('#settingsBtn');
+    await expect(page.locator('.increment-input').first()).toBeHidden();
+    await page.click('.settings-more summary');
+    await expect(page.locator('.increment-input').first()).toBeVisible();
+  });
+});
+
+
 test.describe('今日狀況', () => {
   const answer = async (page, { s, parts = [], sl, e }) => {
     if(await page.locator('#condCard .cond-open').count()) await page.click('#condCard .cond-open');
