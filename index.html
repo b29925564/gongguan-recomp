@@ -331,8 +331,9 @@
     '近 {} 天狀況：記錄 {} 天，明顯痠痛 {} 天，睡不足 {} 天':'Last {0} days: {1} logged, {2} sore, {3} short on sleep',
     '每日狀況詢問':'Daily check-in', '在今日畫面詢問痠痛、睡眠與精神，並給訓練建議':'Ask about soreness, sleep and energy on Today, and give training advice',
     '本週狀況':'This week’s check-ins', '狀況：{}':'Check-ins: {0}', '無紀錄':'None logged',
-    '痠痛明顯 {} 天':function(n){ return 'sore ' + pl(n, 'day'); }, '睡不足 {} 天':function(n){ return 'short sleep ' + pl(n, 'day'); },
-    '減量 {} 天':function(n){ return 'light ' + pl(n, 'day'); },
+    /* 整句一起比對：分開寫的話，「痠痛明顯 {} 天」會把後面兩段一起吃進 {} 裡 */
+    '痠痛明顯 {} 天 · 睡不足 {} 天 · 減量 {} 天':function(a, b, c){ return 'sore ' + pl(a, 'day') + ' · short sleep ' + pl(b, 'day') + ' · light ' + pl(c, 'day'); },
+    '痠痛明顯 {} 天 · 睡不足 {} 天':function(a, b){ return 'sore ' + pl(a, 'day') + ' · short sleep ' + pl(b, 'day'); },
   };
 
   /* 編譯：沒有 {} 的是完全比對；有 {} 的轉成正規表示式，字面越長越優先 */
@@ -4058,7 +4059,7 @@ function hasAnyRecords(){
   try{
     for(let i = 0; i < localStorage.length; i++){
       const k = localStorage.key(i);
-      if(k && /^recomp_(set_id|cond|deload|set|bw|weight_id|weight)_/.test(k)) return true;
+      if(k && /^recomp_(set_id|set|bw|weight_id|weight)_/.test(k)) return true;
     }
   }catch(e){}
   return false;
@@ -6950,7 +6951,7 @@ searchClearBtn.addEventListener('click', () => {
   document.getElementById('importBtn').addEventListener('click', () => { document.getElementById('importFileInput').click(); });
 
   const VALID_IMPORT_KEY = 
-    /^(recomp_(set_id|weight_id|log|bump|rest|eaten|bw|migrated|pref_increment)_|recomp_(schema_version|theme|plan|pref_\w+)$)/;
+    /^(recomp_(set_id|weight_id|log|bump|rest|cond|deload|eaten|bw|migrated|pref_increment)_|recomp_(schema_version|theme|plan|pref_\w+)$)/;
   document.getElementById('importFileInput').addEventListener('change', e => {
     const file = e.target.files && e.target.files[0];
     if(!file) return;

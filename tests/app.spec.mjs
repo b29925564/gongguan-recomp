@@ -479,6 +479,125 @@ test.describe('給每個人用', () => {
 });
 
 
+test.describe('今日狀況', () => {
+  const answer = async (page, { s, parts = [], sl, e }) => {
+    if(s !== undefined) await page.click(`#condCard [data-cond="s"][data-v="${s}"]`);
+    for(const m of parts) await page.click(`#condCard [data-cond-part="${m}"]`);
+    if(sl !== undefined) await page.click(`#condCard [data-cond="sl"][data-v="${sl}"]`);
+    if(e !== undefined) await page.click(`#condCard [data-cond="e"][data-v="${e}"]`);
+    await page.click('#condCard [data-cond-act="done"]');
+  };
+
+  test('今天會主動詢問；回答後存起來並給建議', async ({ page }) => {
+    await open(page);
+    await expect(page.locator('#condCard')).toContainText('今天狀況如何？');
+    await expect(page.locator('#condCard .cond-parts')).toBeHidden();
+    await page.click('#condCard [data-cond="s"][data-v="3"]');
+    await expect(page.locator('#condCard .cond-parts')).toBeVisible();   /* 有痠才問哪裡痠 */
+    await answer(page, { parts:['chest'], sl:1, e:1 });
+    expect(JSON.parse(await stored(page, 'recomp_cond_2026-9-23'))).toEqual({ s:3, p:['chest'], sl:1, e:1 });
+    const card = page.locator('#condCard');
+    await expect(card).toContainText('很痠 · 胸');
+    /* 9/23 是 A 日：胸推與蝴蝶機會練到胸 */
+    await expect(card.locator('.cond-advice')).toContainText('胸還很痠，今天會練到（合式胸部推舉機、蝴蝶機）');
+    await expect(card.locator('[data-cond-act="deload-on"]')).toBeVisible();
+    await page.reload();
+    await expect(page.locator('#condCard')).toContainText('今日狀況');
+    await expect(page.locator('#condCard [data-cond]')).toHaveCount(0);   /* 回答過就收成摘要 */
+  });
+
+  test('痠的不是今天要練的部位，就不建議減量', async ({ page }) => {
+    await open(page);
+    await answer(page, { s:3, parts:['leg'], sl:2, e:2 });
+    await expect(page.locator('#condCard .cond-advice')).toContainText('痠的是腿，今天練不到那裡');
+    await expect(page.locator('#condCard [data-cond-act="deload-on"]')).toHaveCount(0);
+  });
+
+  test('睡不到 6 小時 → 今天減量 10%：只減當天，不升重，不改之後的重量', async ({ page }) => {
+    await open(page);
+    await answer(page, { s:0, sl:0, e:1 });
+    await expect(page.locator('#condCard .cond-advice')).toContainText('睡眠不到 6 小時');
+    await page.click('#condCard [data-cond-act="deload-on"]');
+    expect(await stored(page, 'recomp_deload_2026-9-23')).toBe('10');
+    /* 36 × 0.9 = 32.4 → 取到 0.5 = 32.5 */
+    await expect(page.locator('[data-edit-weight="chest_press"]')).toHaveText('32.5kg');
+    await expect(page.locator('[data-ex-weight="chest_press"] .deload-badge')).toHaveText('−10%');
+    const sets = chestSets(page);
+    for(let i = 0; i < 4; i++){ await sets.nth(i).click(); await sets.nth(i).click(); }   /* 全部達上限 */
+    expect(await stored(page, 'recomp_log_2026-9-23_chest_press')).toBe('32.5');
+    expect(await stored(page, 'recomp_weight_id_chest_press')).toBeNull();     /* 還是預設的 36，沒被升重也沒被改小 */
+    expect(await stored(page, 'recomp_bump_2026-9-23_chest_press')).toBe('0');
+    const h = await page.evaluate(() => exerciseHistory(exerciseById('chest_press')).map(s => [s.kg, s.work, s.bump]));
+    expect(h).toEqual([[32.5, 36, 0]]);
+    /* 取消減量：已經做完的動作保留紀錄，還沒開始的回到原本的重量 */
+    await page.click('#condCard [data-cond-act="deload-off"]');
+    await expect(page.locator('[data-edit-weight="chest_press"]')).toHaveText('32.5kg');
+    await expect(page.locator('[data-edit-weight="pec_fly"]')).toHaveText('36kg');
+  });
+
+  test('減量日不會弄亂更早的推算重量與「上次」', async ({ page }) => {
+    await open(page, `(() => {
+      const [d1, d2] = ${PAST_A_DAYS(2)};
+      const set = (d, v) => { for(let s = 1; s <= 4; s++) localStorage.setItem('recomp_set_id_' + d + '_chest_press_' + s, v); };
+      set(d1, '1'); set(d2, '1');
+      localStorage.setItem('recomp_deload_' + d2, '10');
+      localStorage.setItem('recomp_log_' + d2 + '_chest_press', '32.5');
+    })()`);
+    const h = await page.evaluate(() => exerciseHistory(exerciseById('chest_press')).map(s => [s.kg, s.work]));
+    expect(h).toEqual([[36, 36], [32.5, 36]]);
+    /* 今天 36kg 跟上次「正常」的 36 一樣，不該顯示進步箭頭 */
+    await expect(page.locator('[data-ex-row="chest_press"] .ex-last')).not.toHaveClass(/is-better/);
+  });
+
+  test('休息日也能回答；可略過、補記、修改', async ({ page }) => {
+    await open(page);
+    await page.click('#condCard [data-cond-act="skip"]');
+    await expect(page.locator('#condCard .cond-open')).toContainText('記錄今天的狀況');
+    await page.click('#dpPrev');                                   /* 9/22 休 */
+    await expect(page.locator('#condCard .cond-open')).toContainText('補記這天的狀況');
+    await page.click('#condCard .cond-open');
+    await answer(page, { s:2, parts:['back'], sl:0 });
+    await expect(page.locator('#condCard .cond-advice')).toContainText('今天是休息日，正好讓痠痛恢復');
+    await page.click('#condCard [data-cond-act="edit"]');
+    await page.click('#condCard [data-cond="s"][data-v="0"]');
+    await page.click('#condCard [data-cond-act="done"]');
+    expect(JSON.parse(await stored(page, 'recomp_cond_2026-9-22'))).toEqual({ s:0, p:[], sl:0, e:null });
+    /* 未來的日子不問 */
+    await page.click('#dpNext'); await page.click('#dpNext');
+    await expect(page.locator('#condCard')).toBeHidden();
+  });
+
+  test('設定可以關掉；進步頁與週報看得到紀錄；備份匯入認得', async ({ page }) => {
+    await open(page, `(() => {
+      localStorage.setItem('recomp_cond_2026-9-21', JSON.stringify({ s:3, p:['leg'], sl:0, e:0 }));
+      localStorage.setItem('recomp_cond_2026-9-22', JSON.stringify({ s:2, p:['leg','back'], sl:2, e:1 }));
+      localStorage.setItem('recomp_deload_2026-9-21', '10');
+    })()`);
+    await page.click('.tabbar-btn[data-screen="progress"]');
+    await expect(page.locator('#pgCond .cd-cell.sore-3')).toHaveCount(1);
+    await expect(page.locator('#pgCond .cd-sum')).toContainText('最常痠 腿');
+    expect(await page.evaluate(() => buildWeeklyReportText(0))).toContain('狀況：痠痛明顯 2 天 · 睡不足 1 天 · 減量 1 天');
+    await page.click('#settingsBtn');
+    await page.click('.switch[data-pref="condCheck"]');
+    await page.keyboard.press('Escape');
+    await page.click('.tabbar-btn[data-screen="today"]');
+    await expect(page.locator('#condCard')).toBeHidden();
+    await page.click('#settingsBtn');
+    const payload = { app:'RECOMP', data:{ 'recomp_cond_2026-9-20':'{"s":1,"p":[],"sl":1,"e":1}', 'recomp_deload_2026-9-20':'10' } };
+    await page.setInputFiles('#importFileInput', { name:'b.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify(payload)) });
+    await expect(page.locator('#dataToolsMsg')).toContainText('已匯入 2 筆');
+  });
+
+  test('自訂動作用名稱判斷部位', async ({ page }) => {
+    await open(page);
+    expect(await page.evaluate(() => [
+      exerciseMuscles({ id:'ex_1', name:'啞鈴飛鳥' }), exerciseMuscles({ id:'ex_2', name:'Goblet squat' }),
+      exerciseMuscles({ id:'ex_3', name:'引體向上' }), exerciseMuscles({ id:'ex_4', name:'什麼都不是' }),
+    ])).toEqual([['chest'], ['leg'], ['back'], []]);
+  });
+});
+
+
 test.describe('升級安全', () => {
   /* fixtures/v3.2.0-storage.json：用真正的 v3.2.0（commit 40c98ad）在瀏覽器裡
      操作出來的 localStorage —— 三個月的打勾、體重、手動改過的重量、偏好設定。
@@ -589,6 +708,16 @@ test.describe('English', () => {
     await expect(page.locator('#dpTitle')).toHaveText('Day A · Upper push');
     await chestSets(page).first().click();
     expect(await leftoverChinese(page), 'today').toEqual([]);
+    /* 今日狀況：表單、摘要、建議、減量 */
+    await page.click('#condCard [data-cond="s"][data-v="3"]');
+    await page.click('#condCard [data-cond-part="chest"]');
+    await page.click('#condCard [data-cond="sl"][data-v="0"]');
+    await page.click('#condCard [data-cond="e"][data-v="0"]');
+    expect(await leftoverChinese(page), 'check-in form').toEqual([]);
+    await page.click('#condCard [data-cond-act="done"]');
+    await expect(page.locator('#condCard .cond-advice')).toContainText('Chest: still very sore');
+    await page.click('#condCard [data-cond-act="deload-on"]');
+    expect(await leftoverChinese(page), 'check-in summary').toEqual([]);
     for(const s of ['calendar', 'progress', 'weight']){
       await page.click(`.tabbar-btn[data-screen="${s}"]`);
       expect(await leftoverChinese(page), s).toEqual([]);
