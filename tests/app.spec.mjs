@@ -644,6 +644,7 @@ test.describe('無障礙', () => {
     await page.keyboard.press('Escape');
     await expect.poll(active).toBe('settingsBtn');
     /* 全部關著的時候，一路 Tab 都不會落在視窗裡 */
+    await expect(page.locator('#planModal')).toBeHidden();   // 等淡出結束（visibility 延後 0.2 秒才隱藏）
     for(let i = 0; i < 40; i++){
       await page.keyboard.press('Tab');
       expect(await page.evaluate(() => !!document.activeElement.closest('.modal, #searchDrawer')), 'tab ' + i).toBe(false);
