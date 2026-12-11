@@ -16,10 +16,8 @@
    深色模式的手機每次打開都會先閃一下淺色底再變暗。 */
 (function(){
   try{
-    var m = localStorage.getItem('recomp_theme') || 'auto';
-    if(m !== 'light' && m !== 'dark'){
-      m = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
+    /* 深淺色一律跟隨系統設定，app 不另外提供切換 */
+    var m = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', m);
     var z = localStorage.getItem('rcmeta_textsize');
     /* 只放大文字，間距與沒有文字的元件不變。舊版存的 1.1 / 1.2（整頁縮放）對應到新的兩級 */
@@ -80,7 +78,7 @@
     '月曆':'Calendar', '進步':'Progress', '體重':'Weight', '主要導覽':'Main navigation',
     '前一天':'Previous day', '後一天':'Next day', '本週日期':'This week', '上個月':'Previous month', '下個月':'Next month',
     '訓練月曆':'Training calendar', '時間範圍':'Time range', '關閉':'Close', '取消':'Cancel', '完成':'Done',
-    '預覽':'Preview', '更新':'Update', '稍後':'Later', '知道了':'Got it', '編輯':'Edit', '撤銷':'Undo',
+    '預覽':'Preview', '更新':'Update', '稍後':'Later', '清除紀錄':'Delete records', '還原紀錄':'Restore records', '稍後更新':'Update later', '先不安裝':'Not now', '稍後備份':'Back up later', '回到本月':'This month', '看週報':'Weekly report', '紀錄體重':'Log weight', '結束休息':'End rest', '知道了':'Got it', '編輯':'Edit', '撤銷':'Undo',
     '上一步':'Back', '第一步':'Step 1', '已複製':'Copied', '回到今天':'Back to today',
     '較早一週':'Earlier week', '較新一週':'Later week', '匯出圖片預覽':'Export preview',
     '搜尋訓練紀錄':'Search training log', '日期、動作、A、B 或休':'Date, exercise, A, B or rest', '清除搜尋':'Clear search',
@@ -187,7 +185,7 @@
     '部分':'Partial', '缺席':'Missed', '目前連續':'Current streak', '次':' sessions', '最長':'Best',
     '還沒開始':'Not started yet', '平均力量 · {} 起第 {} 週':'Average strength · week {1} since {0}',
     '出席率':'attendance', '還沒有訓練紀錄':'No training logged yet',
-    '在「今日」打勾完成第一組之後，這裡會開始畫出每個動作的重量曲線。':'Check off your first set on Today and a weight curve for each exercise starts here.',
+    '在「今日」打勾完成第一組之後，這裡會開始畫出每個動作的重量曲線':'Check off your first set on Today and a weight curve for each exercise starts here',
     '{} → {}kg · {} 次': function(a, b, n){ return a + ' → ' + b + ' kg · ' + pl(n, 'session'); },
     '{}kg · 尚未訓練':'{0} kg · not trained yet',
     '進步報告 · 第 {} 週':'Progress report · week {0}',
@@ -204,8 +202,8 @@
     '每週增減':'Weekly change', '往下＝變輕':'Down = lighter',
     '還沒有紀錄。量完體重後在上面輸入。':'Nothing logged yet. Weigh yourself and enter it above.',
     '累積變化':'Total change', '還需要跨兩週的紀錄':'Needs entries from two different weeks',
-    '這張圖比較每週的平均體重，至少要有兩個不同週次的資料。':'This chart compares weekly averages, so it needs data from at least two weeks.',
-    '還沒有體重紀錄':'No weight logged yet', '上面輸入今天的體重，累積兩筆之後這裡就會長出趨勢線。':'Enter today’s weight above. After two entries a trend line appears here.',
+    '這張圖比較每週的平均體重，至少要有兩個不同週次的資料':'This chart compares weekly averages, so it needs data from at least two weeks',
+    '還沒有體重紀錄':'No weight logged yet', '上面輸入今天的體重，累積兩筆之後這裡就會長出趨勢線':'Enter today’s weight above. After two entries a trend line appears here.',
     '再一筆就能畫圖':'One more entry to draw the chart', '趨勢線至少需要兩個時間點':'A trend line needs at least two points',
     '持平':'Flat', '{} 筆 · {}–{}': function(n, a, b){ return pl(n, 'entry', 'entries') + ' · ' + a + '–' + b; },
     '7 日平均':'7-day average', '單次量測':'Single reading',
@@ -243,12 +241,12 @@
     '匯入失敗：':'Import failed: ', '匯入失敗：無法讀取檔案':'Import failed: couldn’t read the file',
     '目前沒有任何紀錄':'There are no records yet',
     '清除全部 {} 筆紀錄？': function(n){ return 'Delete all ' + pl(n, 'record') + '?'; },
-    '訓練打勾、重量進度和體重紀錄都會清掉。':'Checked sets, weight progress and body weight will all be removed.',
-    '系統會先留一份快照，清除後仍可按「還原上一次變更」救回來。':'A snapshot is saved first, so you can still bring them back with “Undo last change”.',
+    '訓練打勾、重量進度和體重紀錄都會清掉':'Checked sets, weight progress and body weight will all be removed',
+    '系統會先留一份快照，清除後仍可按「還原上一次變更」救回來':'A snapshot is saved first, so you can still bring them back with “Undo last change”',
     '已清除 {} 筆紀錄，可按「還原上一次變更」救回': function(n){ return 'Deleted ' + pl(n, 'record') + '. “Undo last change” brings them back'; },
     '沒有可還原的快照':'Nothing to undo', '（{}）':' ({0})',
     '還原到「{}」之前的狀態？{}':'Restore to before “{0}”?{1}',
-    '目前的紀錄會被這份快照取代。':'Your current records will be replaced by this snapshot.',
+    '目前的紀錄會被這份快照取代':'Your current records will be replaced by this snapshot',
     '已還原 {} 筆紀錄': function(n){ return 'Restored ' + pl(n, 'record'); },
 
     /* ── 版本、安裝、圖片 ── */
@@ -257,16 +255,16 @@
     '更新還沒生效':'The update hasn’t applied yet', '伺服器上是 {}，這台裝置仍是 {}。':'The server has {0}; this device still has {1}.',
     '已經重新整理過一次。伺服器通常還在送舊檔案，過幾分鐘會自己更新。':'The app already reloaded once. The server is usually still sending old files, and it updates itself within a few minutes.',
     '可安裝到手機桌面，支援離線開啟':'Install on your home screen; works offline', '安裝 App':'Install app',
-    '儲存圖片':'Save image', '長按下方圖片 → 選「加入照片」或「儲存影像」即可存到相簿。':'Long-press the image below and choose “Save to Photos”.',
+    '儲存圖片':'Save image', '長按下方圖片 → 選「加入照片」或「儲存影像」即可存到相簿':'Long-press the image below and choose “Save to Photos”',
     '產生圖片失敗：':'Couldn’t create the image: ', '產生圖片失敗':'Couldn’t create the image', '無法產生預覽':'Couldn’t create a preview',
     '已匯出':'Exported', '已下載':'Downloaded', '儲存 / 分享':'Save / share',
 
     /* ── 引導、課表 ── */
     '每一組':'Every set', '都算數。':'counts.',
-    '自動漸進超負荷':'Automatic progressive overload', '同一個動作每組都做到次數上限，下次自動加重。':'Hit the top of the rep range on every set and the weight goes up next time.',
-    '看得見的進步':'Progress you can see', '每個動作的重量曲線、出席紀錄、每週訓練量。':'A weight curve for every lift, attendance and weekly volume.',
-    '資料只在你的手機':'Your data stays on your phone', '不用註冊、不用網路，隨時匯出備份。':'No sign-up, no internet needed, and you can export a backup anytime.',
-    '選一套課表':'Pick a program', '之後隨時可以在 設定 → 訓練計畫 修改動作、組數和每週排程。':'You can change exercises, sets and the weekly schedule anytime in Settings → Program.',
+    '自動漸進超負荷':'Automatic progressive overload', '同一個動作每組都做到次數上限，下次自動加重':'Hit the top of the rep range on every set and the weight goes up next time',
+    '看得見的進步':'Progress you can see', '每個動作的重量曲線、出席紀錄、每週訓練量':'A weight curve for every lift, attendance and weekly volume',
+    '資料只在你的手機':'Your data stays on your phone', '不用註冊、不用網路，隨時匯出備份':'No sign-up, no internet needed, and you can export a backup anytime',
+    '選一套課表':'Pick a program', '之後隨時可以在 設定 → 訓練計畫 修改動作、組數和每週排程':'You can change exercises, sets and the weekly schedule anytime in Settings → Program',
     '訓練計畫':'Program', '編輯課表':'Edit program', '儲存課表':'Save program', '課表已儲存':'Program saved',
     '天／週':'days a week', '＋':'+', '自訂':'custom', '自己排課表':'Build your own',
     '動作、組數、每週哪幾天練，全部自己決定':'Choose your own exercises, sets and training days',
@@ -281,7 +279,7 @@
     '起始重量':'Starting weight', '目前重量':'Current weight', '組數':'Sets', '次數':'Reps', '新增動作':'Add exercise',
     '新增 {} 日':'Add Day {0}', '每週排程':'Weekly schedule', '課表':'Workouts',
     '{} 日至少要有一個動作':'Day {0} needs at least one exercise', '排程裡至少要有一天訓練':'The schedule needs at least one training day',
-    '名稱，例如 上半身':'Name, for example Upper body', '{} 日名稱':'Day {0} name', '刪除 {} 日':'Delete Day {0}', '動作名稱':'Exercise name', '刪除 {}':'Remove {0}',
+    '名稱，例如 上半身':'Name, for example Upper body', '例如 上半身':'For example Upper body', '例如 胸推':'For example Chest press', '名稱':'Name', '{} 日名稱':'Day {0} name', '刪除 {} 日':'Delete Day {0}', '動作名稱':'Exercise name', '刪除 {}':'Remove {0}',
     '週{}：{}，點一下切換': function(w, v){ return (WD[w] || w) + ': ' + tr(v) + ', tap to change'; },
 
     /* 範本裡的課表與動作 */
@@ -316,21 +314,21 @@
     '減量日做滿不升重':'Light day: no weight increase',
     '{}還很痠，今天會練到（{}）。建議今天減量，或先做其他動作。':'{0}: still very sore, and today trains it ({1}). Lighten today, or start with other exercises.',
     '痠的是{}，今天練不到那裡，可以照計畫。':'The soreness is in: {0}. Today doesn’t train that, so go as planned.',
-    '身體還很痠：今天減量，把動作做標準就好。':'Still very sore: lighten today and focus on clean form.',
+    '身體還很痠：今天減量，把動作做標準就好':'Still very sore: lighten today and focus on clean form',
     '{}還在痠，今天會練到（{}）。熱身多做一組，第一組不對勁就減量。':'{0}: still sore, and today trains it ({1}). Add a warm-up set, and lighten if the first set feels off.',
-    '痠痛不在今天要練的部位，可以照計畫。':'The soreness isn’t in what you train today, so go as planned.',
-    '輕微痠痛可以照練，動起來通常會更舒服。':'Mild soreness is fine to train through. Moving usually helps.',
-    '睡眠不到 6 小時：依訓練規則，今天重量減 10%。':'Under 6 hours of sleep: by the training rules, take 10% off today.',
-    '精神不好：今天的目標是做完，不追求次數上限。':'Low energy: the goal today is to finish, not to hit the rep cap.',
-    '狀況不錯，照計畫進行。':'You’re in good shape. Go as planned.',
+    '痠痛不在今天要練的部位，可以照計畫':'The soreness isn’t in what you train today, so go as planned',
+    '輕微痠痛可以照練，動起來通常會更舒服':'Mild soreness is fine to train through. Moving usually helps.',
+    '睡眠不到 6 小時：依訓練規則，今天重量減 10%':'Under 6 hours of sleep: by the training rules, take 10% off today',
+    '精神不好：今天的目標是做完，不追求次數上限':'Low energy: the goal today is to finish, not to hit the rep cap',
+    '狀況不錯，照計畫進行':'You’re in good shape. Go as planned.',
     '今天是休息日，正好讓痠痛恢復。散步和伸展會比完全不動好得快。':'It’s a rest day, good timing for the soreness. A walk and some stretching recover faster than not moving at all.',
-    '昨晚睡不到 6 小時：今晚早點睡，下次訓練才推得動。':'Under 6 hours last night: get to bed early tonight so the next session goes well.',
-    '精神不好就好好休息，這也是計畫的一部分。':'Low energy? Rest properly. That’s part of the plan too.',
-    '狀況不錯，好好休息。':'You’re in good shape. Enjoy the rest.',
+    '昨晚睡不到 6 小時：今晚早點睡，下次訓練才推得動':'Under 6 hours last night: get to bed early tonight so the next session goes well',
+    '精神不好就好好休息，這也是計畫的一部分':'Low energy? Rest properly. That’s part of the plan too.',
+    '狀況不錯，好好休息':'You’re in good shape. Enjoy the rest.',
     '痠痛通常在訓練後一到兩天最明顯。如果是關節痛或刺痛，那不是痠痛，停下來不要再練。':'Soreness usually peaks one to two days after training. Joint pain or sharp pain is not soreness. Stop training if you feel it.',
     '回答上面的「今天狀況」，app 會幫你把當天的重量減下來':'Answer the check-in above and the app takes the weight off for you that day',
     '身體狀況':'Body check-in', '近 14 天':'Last 14 days', '還沒有狀況紀錄':'No check-ins yet',
-    '在「今日」回答痠痛、睡眠與精神之後，這裡會看到它們的變化。':'Answer the check-in on Today and you’ll see how soreness, sleep and energy change here.',
+    '在「今日」回答痠痛、睡眠與精神之後，這裡會看到它們的變化':'Answer the check-in on Today and you’ll see how soreness, sleep and energy change here',
     '好':'Good', '差':'Poor', '痠痛天數':'Sore days', '睡不足天數':'Short-sleep days', '最常痠':'Most often sore',
     '近 {} 天狀況：記錄 {} 天，明顯痠痛 {} 天，睡不足 {} 天':'Last {0} days: {1} logged, {2} sore, {3} short on sleep',
     '回答':'Answer', '修改回答':'Edit answers', '{}/{} 組完成':'{0}/{1} sets done',
@@ -450,6 +448,7 @@
 })();
 </script>
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&family=Noto+Sans+TC:wght@400;700;800&display=swap" rel="stylesheet">
@@ -3711,6 +3710,56 @@ p,.settings-desc,.ob-sub,.pe-hint,.empty-hint,.cond-advice li,.makeup-banner,.se
 /* 空狀態：靠左、不加框，用留白分隔 */
 .bw-empty{justify-items:start;text-align:left;border:none;background:none;padding:var(--s4) 0}
 .stat-empty{text-align:left;border:none;padding:var(--s3) 0}
+/* ══════════════════════════════════════════════════════════════
+   設計大全核對
+   ══════════════════════════════════════════════════════════════ */
+/* 顏色各管一件事：紅＝今天／目前與品牌（另留給破壞性動作），琥珀＝需要注意，綠＝正向結果。
+   體重的增減沒有好壞，用墨色，方向看正負號 */
+.set-check.cap,#screenToday .set-check.cap{background:var(--positive);border-color:var(--positive);color:var(--paper);box-shadow:none}
+.set-check.cap::after{border-color:var(--paper)}
+.sb-seg.is-cap,.mini-dot.is-cap{background:var(--positive-fill);border-color:var(--positive-fill)}
+.pg-session .is-bump,.finish-bump b{color:var(--positive)}
+.pg-key-bump{background:var(--positive-fill)}
+.finish-big{color:inherit}
+.week-dot.is-miss .week-dot-mark{color:var(--warn-text)}
+.ws-day.is-miss .ws-bar{background:color-mix(in srgb,var(--warn-fill) 60%,transparent)}
+.pg-cell.h-miss{background:color-mix(in srgb,var(--warn-fill) 30%,transparent)}
+.search-tag.warn{color:var(--warn-text);border-color:var(--warn-text)}
+.storage-value.warn,.pe-msg{color:var(--warn-text)}
+.bw-delta-up,.stat-cell-val.is-up,.stat-cell-val.is-down,.chart-foot-delta.is-up,.chart-foot-delta.is-down{color:var(--ink)}
+.ob-points li::before{background:var(--ink)}
+
+/* 文字按鈕：墨色粗體加箭頭，不靠顏色、不畫底線 */
+.cond-link,.bump-undo,.copy-btn{color:var(--ink);font-weight:var(--fw-strong);text-decoration:none}
+.cond-link::before{content:'›';margin-right:4px;color:var(--concrete)}
+.bump-undo{border:1px solid var(--line);border-radius:var(--r-pill);padding:1px 8px}
+
+/* 分隔線只分區塊，不分每一列；列與列靠間距 */
+.ex-row,#screenToday .ex-row,#screenToday .ex-row:last-of-type,.settings-row,.pg-lift,.pg-session,.week-row,#weeklyModal .week-row,
+.recovery-item,.pe-ex,.ob-points li,.ob-plan,.finish-bump,#weeklyModal .week-cell,#weeklyModal .week-day-link{border-top:none;border-bottom:none}
+.recovery-list,.ob-points,.ob-plans{border-top:none}
+
+/* 一個畫面一個主標題：只有它全力放大加粗 */
+.day-title,#screenToday .day-title,#screenCalendar .day-title,.ob-h{
+  font-size:calc(40px * var(--ts-lg));font-weight:800;line-height:1.15;letter-spacing:-.028em;
+}
+/* 多行的中文說明行高 1.5、行長約 30 個全形字 */
+p,.settings-desc,.ob-sub,.pe-hint,.empty-hint,.cond-advice li,.makeup-banner,.search-item-body,.img-save-hint,.confirm-body{line-height:1.5;max-width:30em}
+
+/* 多選的選項：選取除了底色再加勾號 */
+.cond-chip[aria-pressed="true"]::before{content:'✓';margin-right:4px}
+
+/* 欄位標籤永遠可見 */
+.pe-lab{display:grid;gap:3px;flex:1;min-width:0;font-size:calc(11px * var(--ts));font-weight:var(--fw-strong);color:var(--concrete)}
+.pe-w-head,.pe-ex-top{align-items:end}
+
+/* 確認對話框 */
+#confirmModal{z-index:90}
+.confirm-card{width:min(420px,100%);display:grid;gap:var(--s3);padding:var(--s5)}
+.confirm-body{display:grid;gap:var(--s2);color:var(--concrete);font-size:var(--fs-small)}
+.confirm-actions{justify-content:flex-end}
+.ws-day.is-selected.is-today .ws-dow{color:var(--paper)}
+.bw-unit{color:color-mix(in srgb,var(--ink) 72%,var(--paper))}
 </style>
 </head>
 <body>
@@ -3726,9 +3775,6 @@ p,.settings-desc,.ob-sub,.pe-hint,.empty-hint,.cond-advice li,.makeup-banner,.se
     <div class="app-bar-actions">
       <button type="button" id="searchOpenBtn" class="icon-btn" aria-label="搜尋">
         <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
-      </button>
-      <button type="button" id="themeToggle" class="icon-btn" aria-label="切換主題">
-        <i class="ph ph-monitor" aria-hidden="true"></i>
       </button>
       <button type="button" id="settingsBtn" class="icon-btn" aria-label="設定">
         <i class="ph ph-gear" aria-hidden="true"></i>
@@ -3839,8 +3885,8 @@ p,.settings-desc,.ob-sub,.pe-hint,.empty-hint,.cond-advice li,.makeup-banner,.se
       </div>
 
       <div class="action-row cal-actions">
-        <button type="button" id="calToday" class="btn btn-quiet"><i class="ph ph-arrow-u-up-left icon" aria-hidden="true"></i>本月</button>
-        <button type="button" id="weekReportBtn" class="btn btn-quiet"><i class="ph ph-list-checks icon" aria-hidden="true"></i>週報</button>
+        <button type="button" id="calToday" class="btn btn-quiet"><i class="ph ph-arrow-u-up-left icon" aria-hidden="true"></i>回到本月</button>
+        <button type="button" id="weekReportBtn" class="btn btn-quiet"><i class="ph ph-list-checks icon" aria-hidden="true"></i>看週報</button>
         <button type="button" id="exportCalBtn" class="btn btn-quiet"><i class="ph ph-image icon" aria-hidden="true"></i>匯出圖片</button>
       </div>
 
@@ -3921,7 +3967,7 @@ p,.settings-desc,.ob-sub,.pe-hint,.empty-hint,.cond-advice li,.makeup-banner,.se
               <span class="bw-unit">kg</span>
             </div>
           </div>
-          <button type="button" id="bwSaveBtn" class="btn btn-primary">紀錄</button>
+          <button type="button" id="bwSaveBtn" class="btn btn-primary">紀錄體重</button>
         </div>
         <div class="bw-entry-note" id="bwEntryDate">—</div>
         <span class="form-msg" id="bwSaveMsg" aria-live="polite"></span>
@@ -3959,7 +4005,7 @@ p,.settings-desc,.ob-sub,.pe-hint,.empty-hint,.cond-advice li,.makeup-banner,.se
   <div class="rest-timer-num" id="restTimerNum">1:30</div>
   <div class="rest-timer-label" id="restTimerLabel">組間休息</div>
   <button type="button" id="restTimerAdd">+30s</button>
-  <button type="button" id="restTimerStop">結束</button>
+  <button type="button" id="restTimerStop">結束休息</button>
   <div class="rest-timer-bar" id="restTimerBar"></div>
 </div>
 
@@ -4085,7 +4131,7 @@ p,.settings-desc,.ob-sub,.pe-hint,.empty-hint,.cond-advice li,.makeup-banner,.se
       </div>
       <div class="modal-actions">
         <button type="button" id="downloadCalBtn" class="btn-signal"><i class="ph ph-download-simple icon" aria-hidden="true"></i>下載圖片</button>
-        <button type="button" id="exportCalCloseBtn" class="btn"><i class="ph ph-x icon" aria-hidden="true"></i>關閉</button>
+        <button type="button" id="exportCalCloseBtn" class="btn"><i class="ph ph-x icon" aria-hidden="true"></i>完成</button>
       </div>
     </div>
     <div class="modal-body">
@@ -4103,7 +4149,7 @@ p,.settings-desc,.ob-sub,.pe-hint,.empty-hint,.cond-advice li,.makeup-banner,.se
     <div style="font-weight:700;font-size:calc(15px * var(--ts));margin-top:2px">已有新版本可用</div>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
-    <button type="button" id="pwaUpdateLaterBtn" class="btn">稍後</button>
+    <button type="button" id="pwaUpdateLaterBtn" class="btn">稍後更新</button>
     <button type="button" id="pwaUpdateBtn" class="btn-signal"><i class="ph ph-arrow-clockwise icon" aria-hidden="true"></i>立即更新</button>
   </div>
 </div>
@@ -4114,7 +4160,7 @@ p,.settings-desc,.ob-sub,.pe-hint,.empty-hint,.cond-advice li,.makeup-banner,.se
     <div style="font-weight:700;font-size:calc(15px * var(--ts));margin-top:2px">可安裝到手機桌面，支援離線開啟</div>
   </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-    <button type="button" id="pwaDismissBtn" class="btn">稍後</button>
+    <button type="button" id="pwaDismissBtn" class="btn">先不安裝</button>
     <button type="button" id="pwaInstallBtn" class="btn-signal"><i class="ph ph-download-simple icon" aria-hidden="true"></i>安裝 App</button>
   </div>
 </div>
@@ -4156,9 +4202,9 @@ p,.settings-desc,.ob-sub,.pe-hint,.empty-hint,.cond-advice li,.makeup-banner,.se
     </div>
     <div class="ob-body">
       <ul class="ob-points">
-        <li><b>自動漸進超負荷</b><span>同一個動作每組都做到次數上限，下次自動加重。</span></li>
-        <li><b>看得見的進步</b><span>每個動作的重量曲線、出席紀錄、每週訓練量。</span></li>
-        <li><b>資料只在你的手機</b><span>不用註冊、不用網路，隨時匯出備份。</span></li>
+        <li><b>自動漸進超負荷</b><span>同一個動作每組都做到次數上限，下次自動加重</span></li>
+        <li><b>看得見的進步</b><span>每個動作的重量曲線、出席紀錄、每週訓練量</span></li>
+        <li><b>資料只在你的手機</b><span>不用註冊、不用網路，隨時匯出備份</span></li>
       </ul>
       <button type="button" class="btn btn-primary ob-cta" id="obStartBtn">選一套課表 <i class="ph ph-arrow-right icon" aria-hidden="true"></i></button>
       <div class="range-switch lang-switch ob-lang" role="group" aria-label="Language" data-i18n-skip>
@@ -4172,7 +4218,7 @@ p,.settings-desc,.ob-sub,.pe-hint,.empty-hint,.cond-advice li,.makeup-banner,.se
       <button type="button" class="icon-btn ob-back" id="obBackBtn" aria-label="上一步"><i class="ph ph-arrow-left" aria-hidden="true"></i></button>
       <div class="kicker">第一步</div>
       <h2 class="ob-h">選一套課表</h2>
-      <p class="ob-sub">之後隨時可以在 設定 → 訓練計畫 修改動作、組數和每週排程。</p>
+      <p class="ob-sub">之後隨時可以在 設定 → 訓練計畫 修改動作、組數和每週排程</p>
       <div class="ob-plans" id="obPlans"></div>
     </div>
   </div>
@@ -4218,10 +4264,20 @@ p,.settings-desc,.ob-sub,.pe-hint,.empty-hint,.cond-advice li,.makeup-banner,.se
     </div>
   </div>
 </div>
+<div id="confirmModal" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmBody" aria-hidden="true">
+  <div class="modal-card confirm-card">
+    <div class="modal-title" role="heading" aria-level="2" id="confirmTitle">—</div>
+    <div class="confirm-body" id="confirmBody"></div>
+    <div class="modal-actions confirm-actions">
+      <button type="button" id="confirmCloseBtn" class="btn">取消</button>
+      <button type="button" id="confirmOkBtn" class="btn btn-danger">—</button>
+    </div>
+  </div>
+</div>
 <div id="toast" role="status" aria-live="polite">已複製</div>
 <script>
 'use strict';
-const APP_VERSION = 'v3.8.0';
+const APP_VERSION = 'v3.9.0';
 const SCHEMA_VERSION = 3;
 
 /* ── visible error banner ── */
@@ -4497,7 +4553,7 @@ function maybeShowBackupNag(){
         '<div class="muted" id="nagDetail"></div>' +
       '</div>' +
       '<div class="nag-actions">' +
-        '<button type="button" class="btn" id="nagLaterBtn">稍後</button>' +
+        '<button type="button" class="btn" id="nagLaterBtn">稍後備份</button>' +
         '<button type="button" class="btn-signal" id="nagBackupBtn">立即備份</button>' +
       '</div>';
     document.body.appendChild(banner);
@@ -4800,13 +4856,34 @@ function weekLabelFromOffset(offset){
   if(offset < -1) return `${Math.abs(offset)} 週前`;
   return `${offset} 週後`;
 }
+/* app 自己的確認對話框：標題說明會發生什麼，按鈕寫出結果；預設焦點在「取消」 */
+function askConfirm({ title, lines, ok }){
+  return new Promise(resolve => {
+    const m = document.getElementById('confirmModal');
+    const okBtn = document.getElementById('confirmOkBtn'), noBtn = document.getElementById('confirmCloseBtn');
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmBody').innerHTML = lines.map(l => `<p>${escapeHtml(l)}</p>`).join('');
+    okBtn.textContent = ok;
+    const done = v => {
+      m.classList.remove('show'); m.setAttribute('aria-hidden', 'true');
+      okBtn.onclick = noBtn.onclick = m.onclick = null; document.removeEventListener('keydown', onKey, true);
+      resolve(v);
+    };
+    const onKey = e => { if(e.key === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); done(false); } };
+    okBtn.onclick = () => done(true); noBtn.onclick = () => done(false);
+    m.onclick = e => { if(e.target === m) done(false); };
+    document.addEventListener('keydown', onKey, true);
+    m.classList.add('show'); m.setAttribute('aria-hidden', 'false');
+    noBtn.focus({ preventScroll:true });
+  });
+}
 function flashToast(msg){
   const el = document.getElementById('toast');
   if(!el) return;
   el.textContent = msg || '已複製';
   el.style.opacity = '1';
   clearTimeout(flashToast._t);
-  flashToast._t = setTimeout(() => el.style.opacity = '0', 1200);
+  flashToast._t = setTimeout(() => el.style.opacity = '0', 4000);
 }
 
 /* ────────────────────────────────────────────────
@@ -4841,9 +4918,9 @@ function showImageSaveLayer(dataUrl, title){
     layer.innerHTML =
       '<div class="img-save-box">' +
         '<div class="kicker" id="imgSaveTitle">儲存圖片</div>' +
-        '<div class="img-save-hint">長按下方圖片 → 選「加入照片」或「儲存影像」即可存到相簿。</div>' +
+        '<div class="img-save-hint">長按下方圖片 → 選「加入照片」或「儲存影像」即可存到相簿</div>' +
         '<img id="imgSaveTarget" alt="匯出的圖片">' +
-        '<button type="button" class="btn" id="imgSaveCloseBtn">關閉</button>' +
+        '<button type="button" class="btn" id="imgSaveCloseBtn">完成</button>' +
       '</div>';
     document.body.appendChild(layer);
     layer.addEventListener('click', e => {
@@ -5285,7 +5362,7 @@ function renderBwWeekly(){
     wrap.innerHTML = `<div class="bw-empty">
         <i class="ph ph-chart-bar empty-icon" aria-hidden="true"></i>
         <div class="empty-title">還需要跨兩週的紀錄</div>
-        <div class="empty-hint">這張圖比較每週的平均體重，至少要有兩個不同週次的資料。</div>
+        <div class="empty-hint">這張圖比較每週的平均體重，至少要有兩個不同週次的資料</div>
       </div>`;
     return;
   }
@@ -5357,7 +5434,7 @@ function renderBwChart(){
       ? `<div class="bw-empty">
            <i class="ph ph-chart-line empty-icon" aria-hidden="true"></i>
            <div class="empty-title">還沒有體重紀錄</div>
-           <div class="empty-hint">上面輸入今天的體重，累積兩筆之後這裡就會長出趨勢線。</div>
+           <div class="empty-hint">上面輸入今天的體重，累積兩筆之後這裡就會長出趨勢線</div>
          </div>`
       : `<div class="bw-empty">
            <i class="ph ph-chart-line empty-icon" aria-hidden="true"></i>
@@ -7021,7 +7098,7 @@ function showVersionUpdateBanner(remoteVer, stuck){
          <div class="muted">目前是 ${escapeHtml(APP_VERSION)}</div>
        </div>
        <div class="nag-actions">
-         <button type="button" id="versionLaterBtn" class="btn">稍後</button>
+         <button type="button" id="versionLaterBtn" class="btn">稍後更新</button>
          <button type="button" id="versionReloadBtn" class="btn-primary">更新</button>
        </div>`;
 
@@ -7064,60 +7141,21 @@ function initApp(){
   loadPlan.initial = loadPlan();
   /* ── Theme ── */
 (function initTheme(){
-  const THEME_KEY = 'recomp_theme';
+  /* 深淺色一律跟隨系統設定。舊版存的 recomp_theme 不再讀取（也不刪，資料原封不動） */
   const html = document.documentElement;
-  const btn = document.getElementById('themeToggle');
-
-  const modes = ['auto', 'light', 'dark'];
-  const icons = { auto:'ph-monitor', light:'ph-sun', dark:'ph-moon' };
-  const labels = { auto:'跟隨系統', light:'淺色', dark:'深色' };
-
-  function getStored(){
-    return lsGet(THEME_KEY, 'auto');
-  }
-
-  /* 「跟隨系統」在套用前先解析成實際的 light / dark。
-     原本直接把 data-theme 設成 auto，但深色樣式有 72 條寫在
-     [data-theme="dark"] 底下、auto 版只補了 8 條 —— 系統深色時
-     月曆的非本月格子還是米白色、A/B/休 標籤是白色方塊。
-     而 auto 是預設值，等於所有深色模式手機的使用者都看到半套深色。
-     解析之後兩種路徑共用同一份樣式，不必再維護兩套。 */
   const darkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-  function resolveTheme(mode){
-    if(mode === 'dark' || mode === 'light') return mode;
-    return darkMq && darkMq.matches ? 'dark' : 'light';
-  }
-
-  function applyTheme(mode){
-    html.setAttribute('data-theme', resolveTheme(mode));
-    html.dataset.themePref = mode;
-    /* 瀏覽器頂端的顏色跟著主題走（原本固定是紅色，跟米白色的畫面接不起來） */
+  function applyTheme(){
+    const mode = darkMq && darkMq.matches ? 'dark' : 'light';
+    html.setAttribute('data-theme', mode);
+    html.dataset.themePref = 'auto';
     const meta = document.getElementById('themeColorMeta');
-    if(meta) meta.setAttribute('content', resolveTheme(mode) === 'dark' ? '#1a1a1e' : '#F5F3F0');
-    if(btn){
-      btn.innerHTML = `<i class="ph ${icons[mode] || 'ph-monitor'} icon" aria-hidden="true"></i>`;
-      btn.title = labels[mode] || '';
-    }
+    if(meta) meta.setAttribute('content', mode === 'dark' ? '#1a1a1e' : '#F5F3F0');
   }
-
-  function cycleTheme(){
-    const current = getStored();
-    const idx = modes.indexOf(current);
-    const next = modes[(idx + 1) % modes.length];
-    lsSet(THEME_KEY, next);
-    applyTheme(next);
-  }
-
-  applyTheme(getStored());
-
-  if(btn){
-    btn.addEventListener('click', cycleTheme);
-  }
+  applyTheme();
   /* 系統在 app 開著的時候切換深淺色（例如日落自動切換），跟著換 */
   if(darkMq){
-    const onSystemChange = () => { if(getStored() === 'auto') applyTheme('auto'); };
-    if(darkMq.addEventListener) darkMq.addEventListener('change', onSystemChange);
-    else if(darkMq.addListener) darkMq.addListener(onSystemChange);
+    if(darkMq.addEventListener) darkMq.addEventListener('change', applyTheme);
+    else if(darkMq.addListener) darkMq.addListener(applyTheme);
   }
 })();
   migrateLegacyExerciseKeys();
@@ -7750,10 +7788,11 @@ searchClearBtn.addEventListener('click', () => {
     reader.readAsText(file); e.target.value = '';
   });
 
-  document.getElementById('resetBtn').addEventListener('click', () => {
+  document.getElementById('resetBtn').addEventListener('click', async () => {
     const n = allRecompKeys().length;
     if(!n){ showDataMsg('目前沒有任何紀錄'); return; }
-    if(!confirm(`清除全部 ${n} 筆紀錄？\n訓練打勾、重量進度和體重紀錄都會清掉。\n\n系統會先留一份快照，清除後仍可按「還原上一次變更」救回來。`)) return;
+    if(!await askConfirm({ title:`清除全部 ${n} 筆紀錄？`, ok:'清除紀錄',
+      lines:['訓練打勾、重量進度和體重紀錄都會清掉', '系統會先留一份快照，清除後仍可按「還原上一次變更」救回來'] })) return;
 
     takeSnapshot('reset');
     allRecompKeys().forEach(k => lsRemove(k));
@@ -7765,12 +7804,12 @@ searchClearBtn.addEventListener('click', () => {
     renderStorageStatus();
   });
 
-  document.getElementById('undoRestoreBtn').addEventListener('click', () => {
+  document.getElementById('undoRestoreBtn').addEventListener('click', async () => {
     const snap = getSnapshot();
     if(!snap){ showDataMsg('沒有可還原的快照'); refreshUndoButton(); return; }
     const when = new Date(snap.takenAt);
     const whenText = isNaN(when.getTime()) ? '' : `（${formatDateStrPad(when)}）`;
-    if(!confirm(`還原到「${snapshotReasonText(snap.reason)}」之前的狀態？${whenText}\n\n目前的紀錄會被這份快照取代。`)) return;
+    if(!await askConfirm({ title:`還原到「${snapshotReasonText(snap.reason)}」之前的狀態？${whenText}`, ok:'還原紀錄', lines:['目前的紀錄會被這份快照取代'] })) return;
 
     const n = restoreSnapshot();
     invalidateHistory();
@@ -8211,13 +8250,13 @@ function renderPlanEditor(){
     return `<div class="pe-workout" data-code="${code}">
       <div class="pe-w-head">
         <span class="pe-code">${code}</span>
-        <input class="pe-input pe-wname" data-field="wname" value="${escapeHtml(w.name)}" placeholder="名稱，例如 上半身" aria-label="${code} 日名稱">
+        <label class="pe-lab"><span>名稱</span><input class="pe-input pe-wname" data-field="wname" value="${escapeHtml(w.name)}" placeholder="例如 上半身" aria-label="${code} 日名稱"></label>
         ${codes.length > 1 ? `<button type="button" class="icon-btn" data-act="del-workout" aria-label="刪除 ${code} 日"><i class="ph ph-trash" aria-hidden="true"></i></button>` : ''}
       </div>
       ${w.exercises.map((e, i) => `
         <div class="pe-ex" data-i="${i}">
           <div class="pe-ex-top">
-            <input class="pe-input pe-name" data-field="name" value="${escapeHtml(e.name)}" placeholder="動作名稱" aria-label="動作名稱">
+            <label class="pe-lab"><span>動作名稱</span><input class="pe-input pe-name" data-field="name" value="${escapeHtml(e.name)}" placeholder="例如 胸推" aria-label="動作名稱"></label>
             <button type="button" class="icon-btn" data-act="del-ex" aria-label="刪除 ${escapeHtml(e.name || '這個動作')}"><i class="ph ph-x" aria-hidden="true"></i></button>
           </div>
           <div class="pe-ex-row">
@@ -8433,27 +8472,27 @@ function condAdvice(dateStr){
       }else if(c.p.length){
         items.push({ tone:'ok', text:`痠的是${parts}，今天練不到那裡，可以照計畫。` });
       }else{
-        items.push({ tone:'warn', text:'身體還很痠：今天減量，把動作做標準就好。' });
+        items.push({ tone:'warn', text:'身體還很痠：今天減量，把動作做標準就好' });
         suggestDeload = true;
       }
     }else if(c.s === 2){
       items.push(hit.length
         ? { tone:'info', text:`${parts}還在痠，今天會練到（${hitNames}）。熱身多做一組，第一組不對勁就減量。` }
-        : { tone:'ok', text:'痠痛不在今天要練的部位，可以照計畫。' });
+        : { tone:'ok', text:'痠痛不在今天要練的部位，可以照計畫' });
     }else if(c.s === 1){
-      items.push({ tone:'ok', text:'輕微痠痛可以照練，動起來通常會更舒服。' });
+      items.push({ tone:'ok', text:'輕微痠痛可以照練，動起來通常會更舒服' });
     }
     if(c.sl === 0){
-      items.push({ tone:'warn', text:'睡眠不到 6 小時：依訓練規則，今天重量減 10%。' });
+      items.push({ tone:'warn', text:'睡眠不到 6 小時：依訓練規則，今天重量減 10%' });
       suggestDeload = true;
     }
-    if(c.e === 0) items.push({ tone:'info', text:'精神不好：今天的目標是做完，不追求次數上限。' });
-    if(!items.length) items.push({ tone:'ok', text:'狀況不錯，照計畫進行。' });
+    if(c.e === 0) items.push({ tone:'info', text:'精神不好：今天的目標是做完，不追求次數上限' });
+    if(!items.length) items.push({ tone:'ok', text:'狀況不錯，照計畫進行' });
   }else{
     if(c.s >= 2) items.push({ tone:'info', text:'今天是休息日，正好讓痠痛恢復。散步和伸展會比完全不動好得快。' });
-    if(c.sl === 0) items.push({ tone:'info', text:'昨晚睡不到 6 小時：今晚早點睡，下次訓練才推得動。' });
-    if(c.e === 0 && c.sl !== 0) items.push({ tone:'info', text:'精神不好就好好休息，這也是計畫的一部分。' });
-    if(!items.length) items.push({ tone:'ok', text:'狀況不錯，好好休息。' });
+    if(c.sl === 0) items.push({ tone:'info', text:'昨晚睡不到 6 小時：今晚早點睡，下次訓練才推得動' });
+    if(c.e === 0 && c.sl !== 0) items.push({ tone:'info', text:'精神不好就好好休息，這也是計畫的一部分' });
+    if(!items.length) items.push({ tone:'ok', text:'狀況不錯，好好休息' });
   }
   if(c.s === 3) items.push({ tone:'note', text:'痠痛通常在訓練後一到兩天最明顯。如果是關節痛或刺痛，那不是痠痛，停下來不要再練。' });
   return { items, suggestDeload };
@@ -8621,7 +8660,7 @@ function conditionHistoryHtml(today){
     return `<div class="bw-empty">
         <i class="ph ph-heartbeat empty-icon" aria-hidden="true"></i>
         <div class="empty-title">還沒有狀況紀錄</div>
-        <div class="empty-hint">在「今日」回答痠痛、睡眠與精神之後，這裡會看到它們的變化。</div>
+        <div class="empty-hint">在「今日」回答痠痛、睡眠與精神之後，這裡會看到它們的變化</div>
       </div>`;
   }
   const row = (label, field, cls) => `<span class="cd-label">${label}</span>` + days.map(x => {
@@ -8976,7 +9015,7 @@ function renderProgress(){
     liftsEl.innerHTML = `<div class="bw-empty">
         <i class="ph ph-barbell empty-icon" aria-hidden="true"></i>
         <div class="empty-title">還沒有訓練紀錄</div>
-        <div class="empty-hint">在「今日」打勾完成第一組之後，這裡會開始畫出每個動作的重量曲線。</div>
+        <div class="empty-hint">在「今日」打勾完成第一組之後，這裡會開始畫出每個動作的重量曲線</div>
       </div>`;
   }else{
     let html = '';
@@ -9226,6 +9265,17 @@ document.addEventListener('keydown', e => {
   if(mq.addEventListener) mq.addEventListener('change', place); else if(mq.addListener) mq.addListener(place);
 })();
 
+/* 目前所在的分頁用填滿圖示，其餘用外框。填滿字型沒載到就維持外框，不會變成空白 */
+function syncTabIcons(){
+  let ok = false;
+  try{ ok = !!document.fonts && document.fonts.check('16px "Phosphor-Fill"'); }catch(e){}
+  document.querySelectorAll('.tabbar-btn').forEach(b => {
+    const i = b.querySelector('i'); if(!i) return;
+    const fill = ok && b.classList.contains('is-active');
+    i.classList.toggle('ph-fill', fill); i.classList.toggle('ph', !fill);
+  });
+}
+try{ if(document.fonts && document.fonts.load) document.fonts.load('16px "Phosphor-Fill"').then(syncTabIcons, () => {}); }catch(e){}
 function showScreen(name){
   const map = { today:'screenToday', calendar:'screenCalendar', progress:'screenProgress', weight:'screenWeight' };
   const targetId = map[name];
@@ -9243,6 +9293,7 @@ function showScreen(name){
     b.classList.toggle('is-active', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
+  syncTabIcons();
 
   /* 切到體重頁時重畫，因為隱藏時量不到寬度 */
   if(name === 'weight'){ renderBwStats(); renderBwChart(); renderBwWeekly(); }
