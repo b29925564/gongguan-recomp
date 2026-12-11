@@ -16,8 +16,10 @@
    深色模式的手機每次打開都會先閃一下淺色底再變暗。 */
 (function(){
   try{
-    /* 深淺色一律跟隨系統設定，app 不另外提供切換 */
-    var m = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    var m = localStorage.getItem('recomp_theme') || 'auto';
+    if(m !== 'light' && m !== 'dark'){
+      m = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
     document.documentElement.setAttribute('data-theme', m);
     var z = localStorage.getItem('rcmeta_textsize');
     /* 只放大文字，間距與沒有文字的元件不變。舊版存的 1.1 / 1.2（整頁縮放）對應到新的兩級 */
@@ -3760,6 +3762,38 @@ p,.settings-desc,.ob-sub,.pe-hint,.empty-hint,.cond-advice li,.makeup-banner,.se
 .confirm-actions{justify-content:flex-end}
 .ws-day.is-selected.is-today .ws-dow{color:var(--paper)}
 .bw-unit{color:color-mix(in srgb,var(--ink) 72%,var(--paper))}
+
+/* ══ 動畫：展開、底部面板、倒數列都有進場也有退場 ══ */
+.ex-detail,.ex-row.is-open .ex-detail{display:grid;padding-bottom:0}
+.ex-detail{grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows 340ms var(--ease-out),visibility 0s 340ms}
+.ex-row.is-open .ex-detail{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows 340ms var(--ease-out),visibility 0s}
+.ex-detail-in{min-height:0;overflow:hidden;margin:-4px -6px 0;padding-inline:6px;opacity:0;transition:opacity 160ms linear}
+.ex-row.is-open .ex-detail-in{opacity:1;transition:opacity 240ms linear 80ms}
+.ex-detail-in::before{content:'';display:block;height:4px}
+.ex-detail-in::after{content:'';display:block;height:var(--s4)}
+.ex-chev{transition:transform 340ms var(--ease-out)}
+.screen.is-active{animation:screenIn 320ms var(--ease-out) both}
+@keyframes screenIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#toast{transition:opacity 240ms var(--ease-out),transform 320ms var(--ease-out)}
+@media(max-width:640px){
+  .modal{transition:opacity 280ms linear,visibility 0s 280ms}
+  .modal.show{transition:opacity 220ms linear}
+  .modal-card,.modal.show .modal-card{animation:none;opacity:1}
+  .modal-card{transform:translateY(100%);transition:transform 280ms cubic-bezier(.4,0,1,1)}
+  .modal.show .modal-card{transform:none;transition:transform 460ms cubic-bezier(.32,.72,0,1)}
+}
+@supports (transition-behavior:allow-discrete){
+  #restTimer{opacity:0;transform:translateY(14px);
+    transition:opacity 220ms linear,transform 260ms cubic-bezier(.4,0,1,1),display 260ms allow-discrete}
+  #restTimer.show{animation:none;opacity:1;transform:none;
+    transition:opacity 220ms linear,transform 420ms var(--ease-out),display 420ms allow-discrete}
+  @starting-style{ #restTimer.show{opacity:0;transform:translateY(14px)} }
+}
+@media(prefers-reduced-motion:reduce){
+  .ex-detail,.ex-row.is-open .ex-detail,.ex-detail-in,.ex-row.is-open .ex-detail-in,.ex-chev,
+  .modal-card,.modal.show .modal-card,#restTimer,#restTimer.show,#toast{transition:none}
+  .screen.is-active{animation:none}
+}
 </style>
 </head>
 <body>
@@ -3775,6 +3809,9 @@ p,.settings-desc,.ob-sub,.pe-hint,.empty-hint,.cond-advice li,.makeup-banner,.se
     <div class="app-bar-actions">
       <button type="button" id="searchOpenBtn" class="icon-btn" aria-label="搜尋">
         <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+      </button>
+      <button type="button" id="themeToggle" class="icon-btn" aria-label="切換主題">
+        <i class="ph ph-monitor" aria-hidden="true"></i>
       </button>
       <button type="button" id="settingsBtn" class="icon-btn" aria-label="設定">
         <i class="ph ph-gear" aria-hidden="true"></i>
@@ -4277,7 +4314,7 @@ p,.settings-desc,.ob-sub,.pe-hint,.empty-hint,.cond-advice li,.makeup-banner,.se
 <div id="toast" role="status" aria-live="polite">已複製</div>
 <script>
 'use strict';
-const APP_VERSION = 'v3.9.0';
+const APP_VERSION = 'v3.9.1';
 const SCHEMA_VERSION = 3;
 
 /* ── visible error banner ── */
@@ -5871,7 +5908,7 @@ function renderWorkoutSection(plan, dateStr){
         <span class="ex-mini" data-ex-mini="${id}">${exMiniHtml(ex, dateStr)}</span>
         <i class="ph ph-caret-down ex-chev" aria-hidden="true"></i>
       </button>
-      <div class="ex-detail">
+      <div class="ex-detail"><div class="ex-detail-in">
         <div class="ex-sub">
           <span class="mono-num ex-weight-label weight-display" data-ex-weight="${id}">${weightLabelHtml(ex, dateStr)}</span>
           ${ex.note ? `<span class="ex-note">${escapeHtml(ex.note)}</span>` : ''}
@@ -5880,7 +5917,7 @@ function renderWorkoutSection(plan, dateStr){
           <div class="ex-checks">${setsHtml}</div>
           ${lastHtml}
         </div>
-      </div>
+      </div></div>
     </div>`;
   }).join('') +
   `<button type="button" id="exportTrainCardBtn" class="ex-export">
@@ -7141,21 +7178,60 @@ function initApp(){
   loadPlan.initial = loadPlan();
   /* ── Theme ── */
 (function initTheme(){
-  /* 深淺色一律跟隨系統設定。舊版存的 recomp_theme 不再讀取（也不刪，資料原封不動） */
+  const THEME_KEY = 'recomp_theme';
   const html = document.documentElement;
-  const darkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-  function applyTheme(){
-    const mode = darkMq && darkMq.matches ? 'dark' : 'light';
-    html.setAttribute('data-theme', mode);
-    html.dataset.themePref = 'auto';
-    const meta = document.getElementById('themeColorMeta');
-    if(meta) meta.setAttribute('content', mode === 'dark' ? '#1a1a1e' : '#F5F3F0');
+  const btn = document.getElementById('themeToggle');
+
+  const modes = ['auto', 'light', 'dark'];
+  const icons = { auto:'ph-monitor', light:'ph-sun', dark:'ph-moon' };
+  const labels = { auto:'跟隨系統', light:'淺色', dark:'深色' };
+
+  function getStored(){
+    return lsGet(THEME_KEY, 'auto');
   }
-  applyTheme();
+
+  /* 「跟隨系統」在套用前先解析成實際的 light / dark。
+     原本直接把 data-theme 設成 auto，但深色樣式有 72 條寫在
+     [data-theme="dark"] 底下、auto 版只補了 8 條 —— 系統深色時
+     月曆的非本月格子還是米白色、A/B/休 標籤是白色方塊。
+     而 auto 是預設值，等於所有深色模式手機的使用者都看到半套深色。
+     解析之後兩種路徑共用同一份樣式，不必再維護兩套。 */
+  const darkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function resolveTheme(mode){
+    if(mode === 'dark' || mode === 'light') return mode;
+    return darkMq && darkMq.matches ? 'dark' : 'light';
+  }
+
+  function applyTheme(mode){
+    html.setAttribute('data-theme', resolveTheme(mode));
+    html.dataset.themePref = mode;
+    /* 瀏覽器頂端的顏色跟著主題走（原本固定是紅色，跟米白色的畫面接不起來） */
+    const meta = document.getElementById('themeColorMeta');
+    if(meta) meta.setAttribute('content', resolveTheme(mode) === 'dark' ? '#1a1a1e' : '#F5F3F0');
+    if(btn){
+      btn.innerHTML = `<i class="ph ${icons[mode] || 'ph-monitor'} icon" aria-hidden="true"></i>`;
+      btn.title = labels[mode] || '';
+    }
+  }
+
+  function cycleTheme(){
+    const current = getStored();
+    const idx = modes.indexOf(current);
+    const next = modes[(idx + 1) % modes.length];
+    lsSet(THEME_KEY, next);
+    applyTheme(next);
+  }
+
+  applyTheme(getStored());
+
+  if(btn){
+    btn.addEventListener('click', cycleTheme);
+  }
   /* 系統在 app 開著的時候切換深淺色（例如日落自動切換），跟著換 */
   if(darkMq){
-    if(darkMq.addEventListener) darkMq.addEventListener('change', applyTheme);
-    else if(darkMq.addListener) darkMq.addListener(applyTheme);
+    const onSystemChange = () => { if(getStored() === 'auto') applyTheme('auto'); };
+    if(darkMq.addEventListener) darkMq.addEventListener('change', onSystemChange);
+    else if(darkMq.addListener) darkMq.addListener(onSystemChange);
   }
 })();
   migrateLegacyExerciseKeys();

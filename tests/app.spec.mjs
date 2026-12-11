@@ -858,8 +858,7 @@ test.describe('升級安全', () => {
     await page.click('.tabbar-btn[data-screen="progress"]');
     await expect(page.locator('#pgTitle')).toHaveText(/^\+\d/);
     await expect(page.locator('.pg-lift[data-lift="triceps_press"] .pg-lift-meta')).toContainText('45kg');
-    /* 深淺色改成一律跟隨系統：舊的手動設定不再套用（紀錄本身不動） */
-    await expect(page.locator('html')).toHaveAttribute('data-theme-pref', 'auto');
+    await expect(page.locator('html')).toHaveAttribute('data-theme-pref', 'light');
   });
 
   test('在新版打勾，只會新增紀錄，不會改到其他天', async ({ page }) => {
